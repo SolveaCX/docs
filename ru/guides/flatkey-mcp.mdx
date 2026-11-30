@@ -29,7 +29,10 @@ MCP-сервер Flatkey даёт любому MCP-клиенту пять ин�
     ```
   </Tab>
   <Tab title="Claude Desktop">
-    Откройте **Settings**, затем **Developer**, затем **Edit Config**. Добавьте сервер и перезапустите приложение.
+    Откройте файл конфигурации Claude Desktop в текстовом редакторе (создайте его, если его нет) и добавьте сервер. Затем полностью закройте Claude и откройте снова.
+
+    - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+    - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
 
     ```json claude_desktop_config.json
     {
@@ -217,6 +220,7 @@ MCP-сервер Flatkey даёт любому MCP-клиенту пять ин�
 | Недостаточно кредитов | Узнайте баланс через `get_credits` и пополните его в [консоли Flatkey](https://console.flatkey.ai) |
 | Видео так и не приходит | Попросите ассистента вызвать `get_video` с полученным идентификатором задачи |
 | Клиент не показывает инструменты | Убедитесь командой `node --version`, что установлен Node.js 20 или новее, и перезапустите клиент |
+| Инструменты по-прежнему не появляются в Claude Desktop | Замените `npx` в `command` на полный путь, который выводит `which npx`, затем закройте и снова откройте Claude |
 
 <Note>
   Удобнее в терминале? [Flatkey CLI](/ru/guides/flatkey-cli) даёт ту же генерацию в виде команд, а также аудио.

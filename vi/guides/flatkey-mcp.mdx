@@ -29,7 +29,10 @@ Máy chủ MCP của Flatkey cung cấp cho mọi MCP client năm công cụ t�
     ```
   </Tab>
   <Tab title="Claude Desktop">
-    Mở **Settings**, chọn **Developer**, rồi chọn **Edit Config**. Thêm máy chủ và khởi động lại ứng dụng.
+    Mở tệp cấu hình của Claude Desktop bằng trình soạn thảo văn bản, tạo tệp nếu chưa có, rồi thêm máy chủ. Sau đó thoát hẳn Claude và mở lại.
+
+    - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+    - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
 
     ```json claude_desktop_config.json
     {
@@ -217,6 +220,7 @@ Máy chủ từ chối những tệp media mà model không dùng được trư�
 | Không đủ credit | Xem số dư bằng `get_credits`, rồi nạp thêm tại [Flatkey Console](https://console.flatkey.ai) |
 | Video mãi không về | Yêu cầu trợ lý gọi `get_video` với task id đã nhận |
 | Client không hiện các công cụ | Dùng `node --version` để xác nhận Node.js 20 trở lên, rồi khởi động lại client |
+| Các công cụ vẫn không hiện trong Claude Desktop | Thay `npx` trong `command` bằng đường dẫn đầy đủ mà `which npx` in ra, rồi thoát và mở lại Claude |
 
 <Note>
   Bạn thích dùng terminal hơn? [Flatkey CLI](/vi/guides/flatkey-cli) cung cấp cùng khả năng tạo nội dung dưới dạng lệnh, kèm cả âm thanh.

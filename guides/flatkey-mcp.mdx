@@ -29,7 +29,10 @@ The Flatkey MCP server gives any MCP client five tools for image and video gener
     ```
   </Tab>
   <Tab title="Claude Desktop">
-    Open **Settings**, then **Developer**, then **Edit Config**. Add the server and restart the app.
+    Open the Claude Desktop config file in a text editor, creating it if it does not exist, and add the server. Then quit Claude completely and open it again.
+
+    - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+    - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
 
     ```json claude_desktop_config.json
     {
@@ -217,6 +220,7 @@ The server refuses media a model cannot use before it sends the request, so the 
 | Insufficient credits | Ask for your balance with `get_credits`, then top up in the [Flatkey Console](https://console.flatkey.ai) |
 | The video never arrives | Ask the assistant to call `get_video` with the task id it was given |
 | The client does not list the tools | Confirm Node.js 20 or newer with `node --version`, then restart the client |
+| The tools still do not appear in Claude Desktop | Replace `npx` in `command` with the full path that `which npx` prints, then quit and reopen Claude |
 
 <Note>
   Prefer the terminal? The [Flatkey CLI](/guides/flatkey-cli) offers the same generation as commands, plus audio.

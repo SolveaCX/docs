@@ -29,7 +29,10 @@ Server MCP Flatkey memberi setiap klien MCP lima alat untuk membuat gambar dan v
     ```
   </Tab>
   <Tab title="Claude Desktop">
-    Buka **Settings**, lalu **Developer**, lalu **Edit Config**. Tambahkan server dan mulai ulang aplikasinya.
+    Buka file konfigurasi Claude Desktop di editor teks, buat file itu jika belum ada, lalu tambahkan server. Setelah itu tutup Claude sepenuhnya dan buka lagi.
+
+    - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+    - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
 
     ```json claude_desktop_config.json
     {
@@ -217,6 +220,7 @@ Server menolak media yang tidak dapat dipakai model sebelum mengirim permintaan,
 | Kredit tidak cukup | Lihat saldo dengan `get_credits`, lalu isi ulang di [Konsol Flatkey](https://console.flatkey.ai) |
 | Video tidak kunjung datang | Minta asisten memanggil `get_video` dengan id tugas yang diterimanya |
 | Klien tidak menampilkan alat | Pastikan Node.js 20 atau lebih baru dengan `node --version`, lalu mulai ulang klien |
+| Alat tetap tidak muncul di Claude Desktop | Ganti `npx` pada `command` dengan path lengkap yang ditampilkan `which npx`, lalu tutup dan buka lagi Claude |
 
 <Note>
   Lebih suka terminal? [Flatkey CLI](/id/guides/flatkey-cli) menyediakan pembuatan yang sama dalam bentuk perintah, ditambah audio.
