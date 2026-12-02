@@ -29,7 +29,10 @@ Flatkey MCPサーバーは、あらゆるMCPクライアントに画像・動画
     ```
   </Tab>
   <Tab title="Claude Desktop">
-    **Settings**、**Developer**、**Edit Config** の順に開きます。サーバーを追加してアプリを再起動します。
+    Claude Desktopの設定ファイルをテキストエディターで開き（なければ作成し）、サーバーを追加します。その後、Claudeを完全に終了してから開き直します。
+
+    - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+    - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
 
     ```json claude_desktop_config.json
     {
@@ -217,6 +220,7 @@ Flatkey MCPサーバーは、あらゆるMCPクライアントに画像・動画
 | クレジット不足 | `get_credits` で残高を確認し、[Flatkeyコンソール](https://console.flatkey.ai)でチャージします |
 | 動画が届かない | 受け取ったタスクIDで `get_video` を呼び出すようアシスタントに頼みます |
 | クライアントにツールが表示されない | `node --version` でNode.js 20以降であることを確認し、クライアントを再起動します |
+| Claude Desktopにツールがまだ表示されない | `command` の `npx` を `which npx` が出力するフルパスに置き換え、Claudeを終了して開き直します |
 
 <Note>
   ターミナル派ですか？[Flatkey CLI](/ja/guides/flatkey-cli)なら同じ生成をコマンドで実行でき、音声にも対応しています。

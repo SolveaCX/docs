@@ -29,7 +29,10 @@ Der Flatkey-MCP-Server stellt jedem MCP-Client fünf Werkzeuge für die Bild- un
     ```
   </Tab>
   <Tab title="Claude Desktop">
-    Öffnen Sie **Settings**, dann **Developer**, dann **Edit Config**. Fügen Sie den Server hinzu und starten Sie die App neu.
+    Öffnen Sie die Konfigurationsdatei von Claude Desktop in einem Texteditor, legen Sie sie an, falls sie fehlt, und fügen Sie den Server hinzu. Beenden Sie Claude danach vollständig und öffnen Sie es erneut.
+
+    - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+    - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
 
     ```json claude_desktop_config.json
     {
@@ -217,6 +220,7 @@ Der Server lehnt Medien, die ein Modell nicht verwenden kann, ab, bevor er die A
 | Guthaben reicht nicht aus | Fragen Sie Ihr Guthaben mit `get_credits` ab und laden Sie es in der [Flatkey-Konsole](https://console.flatkey.ai) auf |
 | Das Video kommt nie an | Bitten Sie den Assistenten, `get_video` mit der erhaltenen Aufgaben-ID aufzurufen |
 | Der Client zeigt die Werkzeuge nicht an | Prüfen Sie mit `node --version`, ob Node.js 20 oder neuer installiert ist, und starten Sie den Client neu |
+| Die Werkzeuge erscheinen in Claude Desktop weiterhin nicht | Ersetzen Sie `npx` in `command` durch den vollständigen Pfad, den `which npx` ausgibt, und beenden und öffnen Sie Claude erneut |
 
 <Note>
   Lieber im Terminal? Die [Flatkey CLI](/de/guides/flatkey-cli) bietet dieselbe Erzeugung als Befehle, dazu Audio.

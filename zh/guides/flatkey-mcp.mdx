@@ -29,7 +29,10 @@ Flatkey MCP 服务器为任何 MCP 客户端提供五个图片和视频生成工
     ```
   </Tab>
   <Tab title="Claude Desktop">
-    打开 **Settings**，进入 **Developer**，点击 **Edit Config**。添加服务器后重启应用。
+    用文本编辑器打开 Claude Desktop 的配置文件（不存在就新建），把服务器加进去。然后完全退出 Claude 再重新打开。
+
+    - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+    - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
 
     ```json claude_desktop_config.json
     {
@@ -217,6 +220,7 @@ Flatkey MCP 服务器为任何 MCP 客户端提供五个图片和视频生成工
 | 额度不足 | 用 `get_credits` 查看余额，然后在 [Flatkey 控制台](https://console.flatkey.ai)充值 |
 | 视频一直没有返回 | 让助手用拿到的任务 ID 调用 `get_video` |
 | 客户端里看不到这些工具 | 用 `node --version` 确认 Node.js 为 20 或更高版本，然后重启客户端 |
+| Claude Desktop 里仍然看不到这些工具 | 把 `command` 里的 `npx` 换成 `which npx` 输出的完整路径，然后退出并重新打开 Claude |
 
 <Note>
   更习惯用终端？[Flatkey CLI](/zh/guides/flatkey-cli) 以命令的形式提供同样的生成能力，还支持音频。

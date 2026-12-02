@@ -29,7 +29,10 @@ O servidor MCP da Flatkey oferece a qualquer cliente MCP cinco ferramentas para 
     ```
   </Tab>
   <Tab title="Claude Desktop">
-    Abra **Settings**, depois **Developer** e então **Edit Config**. Adicione o servidor e reinicie o aplicativo.
+    Abra o arquivo de configuração do Claude Desktop em um editor de texto, crie-o se não existir e adicione o servidor. Depois feche o Claude por completo e abra de novo.
+
+    - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+    - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
 
     ```json claude_desktop_config.json
     {
@@ -217,6 +220,7 @@ O servidor recusa mídias que um modelo não consegue usar antes de enviar a req
 | Créditos insuficientes | Consulte seu saldo com `get_credits` e recarregue no [Console da Flatkey](https://console.flatkey.ai) |
 | O vídeo nunca chega | Peça ao assistente para chamar `get_video` com o id de tarefa que ele recebeu |
 | O cliente não lista as ferramentas | Confirme com `node --version` que você tem o Node.js 20 ou mais recente e reinicie o cliente |
+| As ferramentas ainda não aparecem no Claude Desktop | Troque `npx` em `command` pelo caminho completo que `which npx` mostra, depois feche e abra o Claude de novo |
 
 <Note>
   Prefere o terminal? A [CLI da Flatkey](/pt/guides/flatkey-cli) oferece a mesma geração em forma de comandos, além de áudio.
