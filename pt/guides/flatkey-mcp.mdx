@@ -71,9 +71,18 @@ O servidor MCP da Flatkey oferece a qualquer cliente MCP cinco ferramentas para 
 Para não instalar nada, conecte-se ao endpoint hospedado. Ele oferece as mesmas cinco ferramentas e recebe sua chave de API como token Bearer. As entradas precisam ser URLs públicas, e os resultados voltam como URLs.
 
 <Tabs>
+  <Tab title="Claude">
+    Adicione a Flatkey como conector personalizado no aplicativo do Claude.
+
+    1. Abra **Customize** e depois **Connectors**. Clique em **+ Add** e então em **Add custom connector**.
+    2. Informe o nome `Flatkey` e a URL `https://console.flatkey.ai/mcp`.
+    3. Em **Authentication**, escolha **No sign in**.
+    4. Em **Request headers**, adicione `Authorization` com o valor `Bearer sk-fk-your-flatkey-key`.
+    5. Clique em **Add**. Em um chat, abra o menu **+**, escolha **Connectors** e ative a Flatkey.
+  </Tab>
   <Tab title="Claude Code">
     ```bash
-    claude mcp add --transport http flatkey https://router.flatkey.ai/mcp \
+    claude mcp add --transport http flatkey https://console.flatkey.ai/mcp \
       --header "Authorization: Bearer sk-fk-your-flatkey-key"
     ```
   </Tab>
@@ -82,7 +91,7 @@ Para não instalar nada, conecte-se ao endpoint hospedado. Ele oferece as mesmas
     {
       "mcpServers": {
         "flatkey": {
-          "url": "https://router.flatkey.ai/mcp",
+          "url": "https://console.flatkey.ai/mcp",
           "headers": { "Authorization": "Bearer sk-fk-your-flatkey-key" }
         }
       }
