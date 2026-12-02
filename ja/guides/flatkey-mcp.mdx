@@ -74,9 +74,18 @@ Flatkey MCPサーバーは、あらゆるMCPクライアントに画像・動画
 何もインストールしたくない場合は、ホスト型エンドポイントに接続します。同じ5つのツールを提供し、APIキーをBearerトークンとして受け取ります。入力は公開URLである必要があり、結果もURLで返されます。
 
 <Tabs>
+  <Tab title="Claude">
+    ClaudeアプリでFlatkeyをカスタムコネクターとして追加します。
+
+    1. **Customize**、**Connectors** の順に開きます。**+ Add** をクリックし、**Add custom connector** を選びます。
+    2. 名前に `Flatkey`、URLに `https://console.flatkey.ai/mcp` を入力します。
+    3. **Authentication** で **No sign in** を選びます。
+    4. **Request headers** で `Authorization` を追加し、値に `Bearer sk-fk-your-flatkey-key` を入力します。
+    5. **Add** をクリックします。チャットで **+** メニューを開き、**Connectors** を選んでFlatkeyをオンにします。
+  </Tab>
   <Tab title="Claude Code">
     ```bash
-    claude mcp add --transport http flatkey https://router.flatkey.ai/mcp \
+    claude mcp add --transport http flatkey https://console.flatkey.ai/mcp \
       --header "Authorization: Bearer sk-fk-your-flatkey-key"
     ```
   </Tab>
@@ -85,7 +94,7 @@ Flatkey MCPサーバーは、あらゆるMCPクライアントに画像・動画
     {
       "mcpServers": {
         "flatkey": {
-          "url": "https://router.flatkey.ai/mcp",
+          "url": "https://console.flatkey.ai/mcp",
           "headers": { "Authorization": "Bearer sk-fk-your-flatkey-key" }
         }
       }
