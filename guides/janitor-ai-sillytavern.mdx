@@ -1,0 +1,110 @@
+---
+title: "Use DeepSeek on Janitor AI and SillyTavern with Flatkey"
+sidebarTitle: "Janitor AI and SillyTavern"
+description: "Set up DeepSeek in Janitor AI's proxy settings or SillyTavern in three minutes: the exact proxy URL, model name and key fields, what it costs per message, and fixes for common errors."
+---
+
+One Flatkey key works in both apps, because Flatkey speaks the same chat format as the OpenAI API. This guide sets up `deepseek-v4-1-flash`, which costs $0.12 per 1M input tokens and $0.48 per 1M output tokens off-peak, 20% under DeepSeek's own list price. You pay for the tokens you use. There is no subscription.
+
+<Card title="Create a Flatkey key" icon="key" href="https://console.flatkey.ai/?utm_source=community&utm_medium=organic_social&utm_campaign=dday_p4_guide_en">
+  New accounts can pay $1 and get $5 in credits on their first payment, until December 23, 2026.
+</Card>
+
+## What you need
+
+- A Flatkey account at console.flatkey.ai, with some balance.
+- A Flatkey API key. Keys start with `sk-fk-`.
+- A Janitor AI account, or SillyTavern installed on your computer.
+
+Everything you send through the key is covered by the [Flatkey Terms of Service](https://flatkey.ai/terms).
+
+## Step 1: Create a key
+
+1. Sign up at console.flatkey.ai and verify your email.
+2. Add balance. You have two ways:
+   - **First payment offer (until December 23, 2026, 23:59 Pacific Time).** A new account starts at $0. On your first payment you can pay **$1** and get **$5** in credits: $1 lands when you pay, and the other $4 after a payment check, usually within a minute. Card or Pix. One per person, first payment only.
+   - **Top-up.** From $10, by card or Pix. See [How to top up](#how-to-top-up).
+3. Open **API Keys** in the console and click **Create API Key**.
+4. Name the key, for example `janitor`. You can set a credit limit on the key, so one app can never spend more than you allow.
+5. Copy the key and keep it private. Use a separate key for each app. If a key leaks, delete it in the console and create a new one.
+
+## Step 2a: Janitor AI
+
+Janitor AI calls this a proxy.
+
+1. Log in at janitorai.com and open a chat.
+2. Click the gear icon at the top right of the chat and choose **API Settings**. If you are offered several API types, choose the proxy one.
+3. Click **Add Configuration** and fill in the fields:
+
+| Field | What to enter |
+| - | - |
+| Config Name | Any name, for example `Flatkey DeepSeek` |
+| Model Name | `deepseek-v4-1-flash` |
+| Proxy URL | `https://router.flatkey.ai/v1/chat/completions` |
+| API Key | Your Flatkey key |
+| Custom Prompt | Leave it blank |
+
+4. Click **Add**, then **Save Settings**.
+5. Refresh the page and send a test message.
+
+<Warning>
+In Janitor AI the Proxy URL must end in `/chat/completions`. The host is `router.flatkey.ai`, not `flatkey.ai`.
+</Warning>
+
+## Step 2b: SillyTavern
+
+1. Open SillyTavern's API connection settings.
+2. Set the API type to **Chat Completion**.
+3. Set **Chat Completion Source** to **Custom (OpenAI-compatible)**.
+4. In the endpoint URL field, enter `https://router.flatkey.ai/v1`. Do not add `/chat/completions` here. SillyTavern adds it.
+5. In the API key field, paste your Flatkey key.
+6. Choose the model. If a list loads, pick `deepseek-v4-1-flash`. If no list loads, type the model id.
+7. Click **Test Message**.
+
+If SillyTavern keeps warning that the API is not working while messages do go through, tick **Bypass API status check**.
+
+## What it costs
+
+Type the model id exactly, with hyphens: `deepseek-v4-1-flash`. Other DeepSeek models, including `deepseek-v4-pro`, are on [flatkey.ai/models](https://flatkey.ai/models) with their prices. Prices change, so check that page before you top up.
+
+**Peak hours cost double.** DeepSeek's peak hours are 01:00 to 04:00 UTC and 06:00 to 10:00 UTC, Monday to Friday for `deepseek-v4-1-flash`. In US Eastern time in winter that is 8 pm to 11 pm and 1 am to 5 am.
+
+**Rough cost of 1,000 messages** on `deepseek-v4-1-flash`, assuming each message sends 8,000 input tokens (character, persona and recent chat) and gets a 500-token reply, with no cache discount:
+
+| | Off-peak | Peak hours |
+| - | - | - |
+| 1,000 messages | about $1.20 | about $2.40 |
+
+With that assumption, the $5 from the first payment offer is about 4,000 messages off-peak, and a $10 top-up (which gives $11 in credits) is about 9,000.
+
+Your number will differ:
+
+- A bigger context sends more input tokens with every message. Halving the context size roughly halves the cost.
+- Long replies cost more.
+- The part of the chat that did not change since the last message can be billed at the much lower cached input price, so a real chat often costs less than the table.
+
+## Common errors and fixes
+
+| What you see | Likely cause | Fix |
+| - | - | - |
+| "Token not provided", or error 401 | The API key field is empty, or the key was not sent | Paste the key again, with no spaces or quotes. In Janitor AI, save and refresh. |
+| "Invalid token" | The key is mistyped or was deleted | Copy the key again, or create a new one |
+| An error about insufficient quota | Your balance is $0, or the key reached its credit limit | Top up, or raise the limit on the key |
+| "The model ... does not exist" or "No available channel for model" | A typo in the model id | Use hyphens: `deepseek-v4-1-flash` |
+| "Invalid URL", error 404, or a network error right away | The URL is wrong | Janitor AI: `https://router.flatkey.ai/v1/chat/completions`. SillyTavern: `https://router.flatkey.ai/v1`. |
+| Context length error, or the model forgets early messages | The chat is longer than the context you send | Lower the context size in the app's generation settings, or start a new chat with a short summary |
+| Error 429 | Too many requests at once | Wait a few seconds and try again |
+| Error 500 or 503 | The model is busy | Try again, or switch to another model id |
+| Janitor AI still answers with its own model | The configuration was not saved or not selected | Select it, click **Save Settings**, refresh the page |
+
+Requests that fail on Flatkey's side cost $0.
+
+## How to top up
+
+1. Open **Billing** in the console (console.flatkey.ai/wallet).
+2. Pick an amount. Top-ups start at **$10**: pay $10 and get $11 in credits, $30 for $33, $100 for $115, $300 for $360. See [flatkey.ai/pricing](https://flatkey.ai/pricing).
+3. Pay by **card** or **Pix** (in reais).
+
+It is a one-time payment. There is no subscription, and credits never expire.
+
+Questions: support@flatkey.ai
