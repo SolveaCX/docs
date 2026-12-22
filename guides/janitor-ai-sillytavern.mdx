@@ -5,7 +5,7 @@ sidebarTitle: "Janitor AI and SillyTavern"
 description: "Set up DeepSeek in Janitor AI's proxy settings or SillyTavern in three minutes: the exact proxy URL, model name and key fields, what it costs per message, and fixes for common errors."
 ---
 
-One Flatkey key works in both apps, because Flatkey speaks the same chat format as the OpenAI API. This guide sets up `deepseek-v4-1-flash`, which costs $0.12 per 1M input tokens and $0.48 per 1M output tokens off-peak, 20% under DeepSeek's own list price. You pay for the tokens you use. There is no subscription.
+One Flatkey key works in both apps, because Flatkey speaks the same chat format as the OpenAI API. This guide sets up `deepseek-v4-flash`, the cheapest DeepSeek model on Flatkey. It costs $0.09 per 1M input tokens and $0.36 per 1M output tokens off-peak, 40% under DeepSeek's own list price. You pay for the tokens you use. There is no subscription.
 
 <Card title="Create a Flatkey key" icon="key" href="https://console.flatkey.ai/?utm_source=community&utm_medium=organic_social&utm_campaign=dday_p4_guide_en">
   New accounts can pay $1 and get $5 in credits on their first payment, until December 31, 2026.
@@ -40,7 +40,7 @@ Janitor AI calls this a proxy.
 | Field | What to enter |
 | - | - |
 | Config Name | Any name, for example `Flatkey DeepSeek` |
-| Model Name | `deepseek-v4-1-flash` |
+| Model Name | `deepseek-v4-flash` |
 | Proxy URL | `https://router.flatkey.ai/v1/chat/completions` |
 | API Key | Your Flatkey key |
 | Custom Prompt | Leave it blank |
@@ -59,24 +59,25 @@ In Janitor AI the Proxy URL must end in `/chat/completions`. The host is `router
 3. Set **Chat Completion Source** to **Custom (OpenAI-compatible)**.
 4. In the endpoint URL field, enter `https://router.flatkey.ai/v1`. Do not add `/chat/completions` here. SillyTavern adds it.
 5. In the API key field, paste your Flatkey key.
-6. Choose the model. If a list loads, pick `deepseek-v4-1-flash`. If no list loads, type the model id.
+6. Choose the model. If a list loads, pick `deepseek-v4-flash`. If no list loads, type the model id.
 7. Click **Test Message**.
 
 If SillyTavern keeps warning that the API is not working while messages do go through, tick **Bypass API status check**.
 
 ## What it costs
 
-Type the model id exactly, with hyphens: `deepseek-v4-1-flash`. Other DeepSeek models, including `deepseek-v4-pro`, are on [flatkey.ai/models](https://flatkey.ai/models) with their prices. Prices change, so check that page before you top up.
+Type the model id exactly, with hyphens: `deepseek-v4-flash`. To switch models, change only the model name: `deepseek-v4-1-flash` is the newer Flash, and `deepseek-v4-pro` is the largest model. All prices are on [flatkey.ai/models](https://flatkey.ai/models). Prices change, so check that page before you top up.
 
-**Peak hours cost double.** DeepSeek's peak hours are 01:00 to 04:00 UTC and 06:00 to 10:00 UTC, Monday to Friday for `deepseek-v4-1-flash`. In US Eastern time in winter that is 8 pm to 11 pm and 1 am to 5 am.
+**Peak hours cost double.** DeepSeek's peak hours are 01:00 to 04:00 UTC and 06:00 to 10:00 UTC, Monday to Friday for these models. In US Eastern time in winter that is 8 pm to 11 pm and 1 am to 5 am.
 
-**Rough cost of 1,000 messages** on `deepseek-v4-1-flash`, assuming each message sends 8,000 input tokens (character, persona and recent chat) and gets a 500-token reply, with no cache discount:
+**Rough cost of 1,000 messages**, assuming each message sends 8,000 input tokens (character, persona and recent chat) and gets a 500-token reply, with no cache discount:
 
-| | Off-peak | Peak hours |
+| Model | Off-peak | Peak hours |
 | - | - | - |
-| 1,000 messages | about $1.20 | about $2.40 |
+| `deepseek-v4-flash` | about $0.90 | about $1.80 |
+| `deepseek-v4-1-flash` | about $1.20 | about $2.40 |
 
-With that assumption, the $5 from the first payment offer is about 4,000 messages off-peak, and a $10 top-up (which gives $11 in credits) is about 9,000.
+With that assumption, the $5 from the first payment offer is about 5,500 messages on `deepseek-v4-flash` off-peak, and a $10 top-up (which gives $11 in credits) is about 12,000.
 
 Your number will differ:
 
@@ -91,7 +92,7 @@ Your number will differ:
 | "Token not provided", or error 401 | The API key field is empty, or the key was not sent | Paste the key again, with no spaces or quotes. In Janitor AI, save and refresh. |
 | "Invalid token" | The key is mistyped or was deleted | Copy the key again, or create a new one |
 | An error about insufficient quota | Your balance is $0, or the key reached its credit limit | Top up, or raise the limit on the key |
-| "The model ... does not exist" or "No available channel for model" | A typo in the model id | Use hyphens: `deepseek-v4-1-flash` |
+| "The model ... does not exist" or "No available channel for model" | A typo in the model id | Use hyphens: `deepseek-v4-flash` |
 | "Invalid URL", error 404, or a network error right away | The URL is wrong | Janitor AI: `https://router.flatkey.ai/v1/chat/completions`. SillyTavern: `https://router.flatkey.ai/v1`. |
 | Context length error, or the model forgets early messages | The chat is longer than the context you send | Lower the context size in the app's generation settings, or start a new chat with a short summary |
 | Error 429 | Too many requests at once | Wait a few seconds and try again |
