@@ -40,8 +40,20 @@ const navigationPages = config.navigation.languages.flatMap((language) =>
 );
 const languageCodes = config.navigation.languages.map((language) => language.language);
 assert.deepEqual(languageCodes, ["en", "zh", "es", "fr", "pt", "ru", "ja", "vi", "de", "id"]);
+// These guides exist in English only so far.
+const englishOnlyPages = [
+  "guides/janitor-ai-sillytavern",
+  "guides/kling-4",
+  "guides/wan-3",
+];
+for (const page of englishOnlyPages) {
+  assert.ok(navigationPages.includes(page), `${page} is missing from navigation`);
+}
 // Every locale carries the same 33 navigation pages, its index included.
-assert.equal(navigationPages.length, languageCodes.length * 33);
+assert.equal(
+  navigationPages.length,
+  languageCodes.length * 33 + englishOnlyPages.length,
+);
 const indexPages = languageCodes.map((code) => (code === "en" ? "index" : `${code}/index`));
 for (const page of indexPages) {
   assert.ok(navigationPages.includes(page), `${page} is missing from navigation`);

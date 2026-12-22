@@ -57,6 +57,9 @@ Endpoint chấp nhận hai dạng khác nhau, và mỗi model chỉ dùng đúng
 | `seedance-2.5` | Mảng `content` |
 | `seedance-2.0-pro` | Mảng `content` |
 | `MiniMax-H3` | Mảng `content` |
+| `wan3.0-video`, `wan3.0-video-prime` | Mảng `content` |
+| `happywan`, `happywan-prime` | Mảng `content` |
+| `kling-4.0`, `kling-4.0-flash` | Chuỗi `prompt` |
 | `grok-imagine-video` | Chuỗi `prompt` |
 | `grok-imagine-video-1.5` | Chuỗi `prompt` |
 | `veo-3.1-generate-preview` | Chuỗi `prompt` |
@@ -105,13 +108,16 @@ Không có tập hợp giá trị độ phân giải chung. Gửi giá trị kh�
 
 | Model | Giá trị được chấp nhận | Ghi chú |
 | --- | --- | --- |
-| `seedance-2.5` | `480p`, `720p` | `1080p` trả về `unsupported resolution` |
+| `seedance-2.5` | `480p`, `720p`, `1080p` | |
+| `kling-4.0`, `kling-4.0-flash` | `720p`, `1080p` | |
+| `wan3.0-video`, `wan3.0-video-prime` | `480p`, `720p`, `1080p` | |
+| `happywan`, `happywan-prime` | `480p`, `720p`, `1080p` | |
 | `MiniMax-H3` | `768P`, `2K` | Chữ `P` viết hoa. Các giá trị khác trả về `resolution must be 768P or 2K` |
 | `grok-imagine-video` | `720p` | Đầu ra là `848x480` bất kể giá trị nào |
 | `veo-3.1-*` | `720p` | |
 
 <Warning>
-  Kiểm tra hướng dẫn riêng của model trước khi chọn độ phân giải. `1080p` bị từ chối bởi `seedance-2.5`, và `720p` bị từ chối bởi `MiniMax-H3`.
+  Kiểm tra hướng dẫn riêng của model trước khi chọn độ phân giải. `480p` bị từ chối bởi `kling-4.0`, và `720p` bị từ chối bởi `MiniMax-H3`.
 </Warning>
 
 ## Tham số request

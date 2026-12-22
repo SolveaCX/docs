@@ -57,6 +57,9 @@ curl --fail-with-body -sS https://router.flatkey.ai/v1/models \
 | `seedance-2.5` | `content` 配列 |
 | `seedance-2.0-pro` | `content` 配列 |
 | `MiniMax-H3` | `content` 配列 |
+| `wan3.0-video`, `wan3.0-video-prime` | `content` 配列 |
+| `happywan`, `happywan-prime` | `content` 配列 |
+| `kling-4.0`, `kling-4.0-flash` | `prompt` 文字列 |
 | `grok-imagine-video` | `prompt` 文字列 |
 | `grok-imagine-video-1.5` | `prompt` 文字列 |
 | `veo-3.1-generate-preview` | `prompt` 文字列 |
@@ -105,13 +108,16 @@ curl --fail-with-body -sS https://router.flatkey.ai/v1/videos \
 
 | モデル | 受け付ける値 | 備考 |
 | --- | --- | --- |
-| `seedance-2.5` | `480p`, `720p` | `1080p` は `unsupported resolution` を返す |
+| `seedance-2.5` | `480p`, `720p`, `1080p` | |
+| `kling-4.0`, `kling-4.0-flash` | `720p`, `1080p` | |
+| `wan3.0-video`, `wan3.0-video-prime` | `480p`, `720p`, `1080p` | |
+| `happywan`, `happywan-prime` | `480p`, `720p`, `1080p` | |
 | `MiniMax-H3` | `768P`, `2K` | 大文字の `P` を使用。他の値は `resolution must be 768P or 2K` を返す |
 | `grok-imagine-video` | `720p` | 実際の出力は常に `848x480` |
 | `veo-3.1-*` | `720p` | |
 
 <Warning>
-  解像度を選ぶ前に各モデルのガイドを確認してください。`1080p` は `seedance-2.5` では拒否され、`720p` は `MiniMax-H3` では拒否されます。
+  解像度を選ぶ前に各モデルのガイドを確認してください。`480p` は `kling-4.0` では拒否され、`720p` は `MiniMax-H3` では拒否されます。
 </Warning>
 
 ## リクエストパラメーター

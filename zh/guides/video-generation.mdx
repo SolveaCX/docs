@@ -57,6 +57,9 @@ curl --fail-with-body -sS https://router.flatkey.ai/v1/models \
 | `seedance-2.5` | `content` 数组 |
 | `seedance-2.0-pro` | `content` 数组 |
 | `MiniMax-H3` | `content` 数组 |
+| `wan3.0-video`、`wan3.0-video-prime` | `content` 数组 |
+| `happywan`、`happywan-prime` | `content` 数组 |
+| `kling-4.0`、`kling-4.0-flash` | `prompt` 字符串 |
 | `grok-imagine-video` | `prompt` 字符串 |
 | `grok-imagine-video-1.5` | `prompt` 字符串 |
 | `veo-3.1-generate-preview` | `prompt` 字符串 |
@@ -105,13 +108,16 @@ curl --fail-with-body -sS https://router.flatkey.ai/v1/videos \
 
 | 模型 | 可用取值 | 说明 |
 | --- | --- | --- |
-| `seedance-2.5` | `480p`、`720p` | `1080p` 会返回 `unsupported resolution` |
+| `seedance-2.5` | `480p`、`720p`、`1080p` | |
+| `kling-4.0`、`kling-4.0-flash` | `720p`、`1080p` | |
+| `wan3.0-video`、`wan3.0-video-prime` | `480p`、`720p`、`1080p` | |
+| `happywan`、`happywan-prime` | `480p`、`720p`、`1080p` | |
 | `MiniMax-H3` | `768P`、`2K` | `P` 是大写。其他值返回 `resolution must be 768P or 2K` |
 | `grok-imagine-video` | `720p` | 实际输出固定为 `848x480` |
 | `veo-3.1-*` | `720p` | |
 
 <Warning>
-  选分辨率前先看对应模型的指南。`1080p` 会被 `seedance-2.5` 拒绝，`720p` 会被 `MiniMax-H3` 拒绝。
+  选分辨率前先看对应模型的指南。`480p` 会被 `kling-4.0` 拒绝，`720p` 会被 `MiniMax-H3` 拒绝。
 </Warning>
 
 ## 请求参数

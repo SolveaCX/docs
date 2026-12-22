@@ -57,6 +57,9 @@ curl --fail-with-body -sS https://router.flatkey.ai/v1/models \
 | `seedance-2.5` | массив `content` |
 | `seedance-2.0-pro` | массив `content` |
 | `MiniMax-H3` | массив `content` |
+| `wan3.0-video`, `wan3.0-video-prime` | массив `content` |
+| `happywan`, `happywan-prime` | массив `content` |
+| `kling-4.0`, `kling-4.0-flash` | строка `prompt` |
 | `grok-imagine-video` | строка `prompt` |
 | `grok-imagine-video-1.5` | строка `prompt` |
 | `veo-3.1-generate-preview` | строка `prompt` |
@@ -105,13 +108,16 @@ curl --fail-with-body -sS https://router.flatkey.ai/v1/videos \
 
 | Модель | Допустимые значения | Примечания |
 | --- | --- | --- |
-| `seedance-2.5` | `480p`, `720p` | `1080p` возвращает `unsupported resolution` |
+| `seedance-2.5` | `480p`, `720p`, `1080p` | |
+| `kling-4.0`, `kling-4.0-flash` | `720p`, `1080p` | |
+| `wan3.0-video`, `wan3.0-video-prime` | `480p`, `720p`, `1080p` | |
+| `happywan`, `happywan-prime` | `480p`, `720p`, `1080p` | |
 | `MiniMax-H3` | `768P`, `2K` | Заглавная `P`. Другие значения возвращают `resolution must be 768P or 2K` |
 | `grok-imagine-video` | `720p` | Вывод всегда `848x480` |
 | `veo-3.1-*` | `720p` | |
 
 <Warning>
-  Перед выбором разрешения ознакомьтесь с руководством для конкретной модели. `1080p` отклоняется моделью `seedance-2.5`, а `720p` — моделью `MiniMax-H3`.
+  Перед выбором разрешения ознакомьтесь с руководством для конкретной модели. `480p` отклоняется моделью `kling-4.0`, а `720p` — моделью `MiniMax-H3`.
 </Warning>
 
 ## Параметры запроса

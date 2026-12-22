@@ -1,0 +1,185 @@
+---
+title: "Generate Wan 3.0 and HappyWan videos with Flatkey"
+sidebarTitle: "Wan 3.0 and HappyWan"
+description: "Create Wan 3.0 and HappyWan videos of up to 45 seconds from text, frames, or image, video, and audio references, then poll and download the MP4 through Flatkey."
+---
+
+Base URL: `https://router.flatkey.ai`
+
+Wan 3.0 and HappyWan make video from text, from first and last frames, or from image, video, and audio references. They share one request format. Every request follows the same asynchronous workflow: create a task, poll its status, then download the finished MP4.
+
+<CardGroup cols={2}>
+  <Card title="Up to 45 seconds" icon="clock">
+    HappyWan makes clips of up to 45 seconds in one request. Wan 3.0 makes up to 30 seconds.
+  </Card>
+  <Card title="Flexible inputs" icon="images">
+    Start from text, from frame images, or from reference images, videos, and audio.
+  </Card>
+</CardGroup>
+
+Use this header for every request on this page:
+
+```http
+Authorization: Bearer YOUR_FLATKEY_API_KEY
+```
+
+## Choose a model
+
+| Model | Clip length | Reference videos | Other references |
+| --- | --- | --- | --- |
+| `wan3.0-video` | 2 to 30 seconds | Up to 5 clips of 1 to 15 seconds, 15 seconds in total | Up to 10 images and audio files |
+| `wan3.0-video-prime` | 2 to 30 seconds | Up to 5 clips of 1 to 15 seconds, 15 seconds in total | Up to 10 images and audio files |
+| `happywan` | 2 to 45 seconds | Up to 10 clips of 2 to 45 seconds, 45 seconds in total | Up to 50 images and audio files |
+| `happywan-prime` | 2 to 45 seconds | Up to 10 clips of 2 to 45 seconds, 45 seconds in total | Up to 50 images and audio files |
+
+With Wan 3.0, the reference videos and the finished clip together can be 30 seconds at most.
+
+## Create a video from text
+
+Send `POST /v1/videos` with a `content` array that holds your prompt.
+
+```bash
+curl --fail-with-body -sS https://router.flatkey.ai/v1/videos \
+  -H "Authorization: Bearer YOUR_FLATKEY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "wan3.0-video",
+    "content": [
+      { "type": "text", "text": "A cyclist rides through a rainy city at night, neon reflections on the road" }
+    ],
+    "duration": 5,
+    "resolution": "720p",
+    "ratio": "16:9",
+    "generate_audio": true
+  }'
+```
+
+The response holds a `task_id`. Keep it to poll the task.
+
+To use another model from the table, change `model`. The rest of the request stays the same.
+
+## Start from a first and last frame
+
+Give each frame image its role. A last frame needs a first frame.
+
+```bash
+curl --fail-with-body -sS https://router.flatkey.ai/v1/videos \
+  -H "Authorization: Bearer YOUR_FLATKEY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "happywan",
+    "content": [
+      { "type": "text", "text": "The flower opens slowly as the sun rises" },
+      {
+        "type": "image_url",
+        "image_url": { "url": "https://example.com/first-frame.jpg" },
+        "role": "first_frame"
+      },
+      {
+        "type": "image_url",
+        "image_url": { "url": "https://example.com/last-frame.jpg" },
+        "role": "last_frame"
+      }
+    ],
+    "duration": 10,
+    "resolution": "1080p",
+    "ratio": "adaptive"
+  }'
+```
+
+## Use reference media
+
+References keep a character, a movement, or a sound consistent. Use frames or references in one request, not both.
+
+```bash
+curl --fail-with-body -sS https://router.flatkey.ai/v1/videos \
+  -H "Authorization: Bearer YOUR_FLATKEY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "wan3.0-video-prime",
+    "content": [
+      { "type": "text", "text": "The same character walks through a snowy market with the movement of the video" },
+      {
+        "type": "image_url",
+        "image_url": { "url": "https://example.com/character.jpg" },
+        "role": "reference_image"
+      },
+      {
+        "type": "video_url",
+        "video_url": { "url": "https://example.com/movement.mp4" },
+        "role": "reference_video"
+      }
+    ],
+    "duration": 10,
+    "resolution": "1080p",
+    "ratio": "adaptive"
+  }'
+```
+
+The media URLs must stay reachable while the task runs.
+
+## Request settings
+
+| Field | Required | Supported values |
+| --- | --- | --- |
+| `model` | Yes | One of the four model ids above |
+| `content` | Yes | A `text` item, frame images, or reference media. A plain `prompt` string also works for text-only requests |
+| `duration` | Recommended | A whole number of seconds in the model's range. The default differs by model, so send it every time |
+| `resolution` | No | `480p`, `720p`, or `1080p`. The default is `1080p` |
+| `ratio` | No | `adaptive`, `16:9`, `4:3`, `1:1`, `3:4`, `9:16`, or `21:9` |
+| `generate_audio` | No | `true` or `false` |
+
+### Roles for media items
+
+| `type` | `role` |
+| --- | --- |
+| `image_url` | `first_frame`, `last_frame`, or `reference_image` |
+| `video_url` | `reference_video` |
+| `audio_url` | `reference_audio` |
+
+## Poll the task and download the video
+
+```python
+import os, time, requests
+
+BASE = "https://router.flatkey.ai/v1"
+HEAD = {"Authorization": f"Bearer {os.environ['FLATKEY_API_KEY']}"}
+
+created = requests.post(f"{BASE}/videos", headers=HEAD, json={
+    "model": "wan3.0-video",
+    "content": [{"type": "text", "text": "A cyclist rides through a rainy city at night"}],
+    "duration": 5,
+    "resolution": "720p",
+    "ratio": "16:9",
+})
+created.raise_for_status()
+task_id = created.json()["task_id"]
+
+while True:
+    time.sleep(15)
+    task = requests.get(f"{BASE}/videos/{task_id}", headers=HEAD).json()
+    if task["status"] == "completed":
+        video = requests.get(task["metadata"]["url"], headers=HEAD)
+        open("wan.mp4", "wb").write(video.content)
+        break
+    if task["status"] == "failed":
+        raise RuntimeError(task)
+```
+
+For the list of task states, see [Poll the task](/guides/video-generation#poll-the-task).
+
+## Billing
+
+You pay for each second of the finished video, at the rate for its resolution. When you send a reference video, its seconds are billed too, at the model's rate for video input.
+
+See the live rates in the [model directory](https://flatkey.ai/models).
+
+## Troubleshooting
+
+| Message | What to do |
+| --- | --- |
+| `a prompt or media input is required` | Add a `text` item or a media item to `content`. |
+| `duration must be -1 or between 2 and 30 seconds` | Wan 3.0 stops at 30 seconds. Use HappyWan for longer clips. |
+| `duration must be -1 or between 2 and 45 seconds` | Send a whole number in that range. |
+| `resolution must be 480P, 720P or 1080P` | Use one of these three values. |
+| `invalid role ... for ...` | Match the role to the item type in the roles table above. |
