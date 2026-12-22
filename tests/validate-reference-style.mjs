@@ -46,13 +46,15 @@ const englishOnlyPages = [
   "guides/kling-4",
   "guides/wan-3",
 ];
-for (const page of englishOnlyPages) {
+// This guide exists in English and Portuguese only so far.
+const englishAndPortuguesePages = ["guides/opencode", "pt/guides/opencode"];
+for (const page of [...englishOnlyPages, ...englishAndPortuguesePages]) {
   assert.ok(navigationPages.includes(page), `${page} is missing from navigation`);
 }
 // Every locale carries the same 33 navigation pages, its index included.
 assert.equal(
   navigationPages.length,
-  languageCodes.length * 33 + englishOnlyPages.length,
+  languageCodes.length * 33 + englishOnlyPages.length + englishAndPortuguesePages.length,
 );
 const indexPages = languageCodes.map((code) => (code === "en" ? "index" : `${code}/index`));
 for (const page of indexPages) {
