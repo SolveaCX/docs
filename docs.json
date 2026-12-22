@@ -33,6 +33,11 @@
   "styling": {
     "codeblocks": "dark"
   },
+  "integrations": {
+    "ga4": {
+      "measurementId": "G-30RCEP2CVH"
+    }
+  },
   "redirects": [
     {
       "source": "/guides/seedance-reference-assets",
