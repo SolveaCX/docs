@@ -49,7 +49,7 @@ curl --fail-with-body -sS https://router.flatkey.ai/v1/chat/completions \
 | `GET /v1/credits` | 残高の確認 |
 
 <Warning>
-  `POST /v1/responses` は現在 OpenAI モデルで動作します。他のファミリーはこのエンドポイントでエラーを返すため、それらには `POST /v1/chat/completions` を使用してください。
+  `POST /v1/responses` は OpenAI モデルで動作します。他のファミリーの多くはまだ対応していないため、それらには `POST /v1/chat/completions` を使用してください。
 </Warning>
 
 ## 残高を確認する
@@ -68,13 +68,14 @@ curl --fail-with-body -sS https://router.flatkey.ai/v1/credits \
 エラーは対処可能なメッセージを含む JSON ボディを返します：
 
 ```json
-{ "error": { "message": "No available channel for model ..." } }
+{ "error": { "message": "Invalid token (request id: ...)", "type": "new_api_error", "code": "" } }
 ```
 
 | ステータス | 意味 | 対処方法 |
 | --- | --- | --- |
 | `400` | リクエストの形式が不正 | メッセージを読む。問題のあるフィールド名が記載されています |
 | `401` | 無効なキー | `Authorization` ヘッダーとキーの値を確認する |
+| `402`, `403` | `code` が `insufficient_user_quota`。残高またはキーの上限を使い切った状態 | チャージするか、キーの上限を上げる |
 | `429` | リクエスト過多 | バックオフして再試行する |
 | `500`, `503` | モデルまたはルートが利用不可 | モデルを切り替える。同じモデルで再試行しても解消されないことがほとんどです |
 

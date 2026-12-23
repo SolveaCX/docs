@@ -149,7 +149,7 @@ Xem các model và API của chúng tại [Tạo ảnh](/vi/guides/image-generat
 | Tham số | Ý nghĩa |
 | --- | --- |
 | `prompt` | Điều diễn ra trong video. Bắt buộc |
-| `model` | Model id tạo video. Mặc định là `seedance-2.0-pro` |
+| `model` | Model id tạo video. Hãy chỉ định trong mỗi lần gọi, ví dụ `seedance-2.0-mini`; giá trị mặc định có sẵn, `seedance-2.0-pro`, không còn được cung cấp |
 | `duration` | Độ dài tính bằng giây |
 | `ratio` | `16:9`, `9:16`, `4:3`, `3:4`, `21:9`, `1:1` hoặc `adaptive` |
 | `resolution` | Giá trị được chấp nhận khác nhau theo model |
@@ -171,7 +171,7 @@ Video được tạo bất đồng bộ, và một clip năm giây thường m�
 {
   "status": "processing",
   "task_id": "task_aaaaaaaaaaaaaaaa",
-  "model": "seedance-2.0-pro",
+  "model": "seedance-2.0-mini",
   "next": "The video is still rendering. Call get_video with task_id \"task_aaaaaaaaaaaaaaaa\" in about 30 seconds."
 }
 ```

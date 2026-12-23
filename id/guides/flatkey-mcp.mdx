@@ -149,7 +149,7 @@ Untuk model dan API-nya, lihat [Pembuatan gambar](/id/guides/image-generation).
 | Parameter | Arti |
 | --- | --- |
 | `prompt` | Apa yang terjadi di dalam video. Wajib |
-| `model` | Id model video. Bawaannya `seedance-2.0-pro` |
+| `model` | Id model video. Isi pada setiap panggilan, misalnya `seedance-2.0-mini`; bawaannya, `seedance-2.0-pro`, sudah tidak tersedia |
 | `duration` | Durasi dalam detik |
 | `ratio` | `16:9`, `9:16`, `4:3`, `3:4`, `21:9`, `1:1`, atau `adaptive` |
 | `resolution` | Nilai yang diterima berbeda per model |
@@ -171,7 +171,7 @@ Video bersifat asinkron, dan klip lima detik biasanya memakan waktu dua sampai e
 {
   "status": "processing",
   "task_id": "task_aaaaaaaaaaaaaaaa",
-  "model": "seedance-2.0-pro",
+  "model": "seedance-2.0-mini",
   "next": "The video is still rendering. Call get_video with task_id \"task_aaaaaaaaaaaaaaaa\" in about 30 seconds."
 }
 ```

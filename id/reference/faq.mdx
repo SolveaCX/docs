@@ -23,19 +23,19 @@ Halaman ini mencakup pertanyaan paling umum seputar penggunaan Flatkey. Jika ada
 ## Penagihan dan harga
 
 <Accordion title="Bagaimana cara kerja penagihan?">
-  Flatkey menggunakan sistem prabayar. Anda mengisi saldo Anda (\$10, \$20, \$200, atau enterprise kustom) dan biaya setiap permintaan API dipotong dari saldo Anda secara real time. Tidak ada langganan atau biaya berulang.
+  Flatkey menggunakan sistem prabayar. Anda mengisi saldo (\$10, \$30, \$100, \$300, atau jumlah khusus untuk enterprise), dan biaya setiap permintaan API dipotong dari saldo itu. Anda tidak perlu berlangganan, dan kami hanya menagih otomatis jika Anda mengaktifkan isi ulang otomatis.
 </Accordion>
 
 <Accordion title="Bagaimana cara kerja bonus isi ulang?">
-  Setiap isi ulang mendapatkan bonus kredit: +\$3 untuk \$10, +\$8 untuk \$20, +\$100 untuk \$200. Kredit bonus ditambahkan ke saldo Anda secara instan, tidak pernah kedaluwarsa, dan digunakan sama seperti kredit berbayar. Ini bukan kode diskon — ini adalah kredit nyata yang muncul di saldo Anda.
+  Setiap isi ulang mendapat kredit bonus: +\$1 untuk \$10, +\$3 untuk \$30, +\$15 untuk \$100, +\$60 untuk \$300. Bonus langsung masuk ke saldo, tidak pernah kedaluwarsa, dan dipakai seperti kredit berbayar. Ini bukan kode diskon. Beberapa akun lama melihat jumlah lain tanpa bonus.
 </Accordion>
 
 <Accordion title="Bisakah saya mengisi ulang beberapa kali?">
-  Ya. Anda dapat mengisi ulang sebanyak yang Anda inginkan, dan Anda mendapatkan bonus kredit di setiap isi ulang. Tiga kali isi ulang \$200 menghasilkan total \$300 bonus kredit.
+  Ya. Anda dapat mengisi ulang sesering yang Anda mau, dan setiap isi ulang mendapat bonus baru. Dua kali isi ulang \$100 menghasilkan kredit bonus \$30.
 </Accordion>
 
 <Accordion title="Apa yang terjadi jika saldo saya mencapai nol?">
-  Permintaan API mengembalikan error `401 Insufficient Balance`. Tidak ada biaya otomatis. Isi ulang saldo Anda untuk melanjutkan. Aktifkan notifikasi saldo rendah di **Settings → Notifications** untuk menghindari gangguan.
+  Permintaan API berhenti dengan kode error `insufficient_user_quota` sampai Anda mengisi ulang. Kami hanya menagih otomatis jika Anda telah mengaktifkan isi ulang otomatis. Agar menerima email sebelum itu terjadi, atur peringatan di **Profile → Notifications**.
 </Accordion>
 
 ## Kompatibilitas dan model
@@ -49,7 +49,7 @@ Halaman ini mencakup pertanyaan paling umum seputar penggunaan Flatkey. Jika ada
 </Accordion>
 
 <Accordion title="Nama model mana yang harus saya gunakan?">
-  Gunakan ID model kanonik yang sama seperti yang Anda gunakan dengan penyedia asli — misalnya `gpt-4o`, `claude-sonnet-4-5`, `gemini-2.5-flash`. Daftar lengkapnya ada di [Direktori Model](https://flatkey.ai/models).
+  Gunakan ID model kanonik yang sama seperti yang Anda gunakan dengan penyedia asli — misalnya `gpt-5.6-sol`, `claude-sonnet-5`, `gemini-3.6-flash`. Daftar lengkapnya ada di [Direktori Model](https://flatkey.ai/models).
 </Accordion>
 
 <Accordion title="Apakah Flatkey mendukung streaming?">

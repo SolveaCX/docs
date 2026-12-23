@@ -149,7 +149,7 @@ Flatkey MCP 服务器为任何 MCP 客户端提供五个图片和视频生成工
 | 参数 | 含义 |
 | --- | --- |
 | `prompt` | 视频里发生什么。必填 |
-| `model` | 视频模型 ID。默认 `seedance-2.0-pro` |
+| `model` | 视频模型 ID。每次调用都请指定，例如 `seedance-2.0-mini`；内置默认值 `seedance-2.0-pro` 已不再提供 |
 | `duration` | 时长，单位为秒 |
 | `ratio` | `16:9`、`9:16`、`4:3`、`3:4`、`21:9`、`1:1` 或 `adaptive` |
 | `resolution` | 可用取值因模型而异 |
@@ -171,7 +171,7 @@ Flatkey MCP 服务器为任何 MCP 客户端提供五个图片和视频生成工
 {
   "status": "processing",
   "task_id": "task_aaaaaaaaaaaaaaaa",
-  "model": "seedance-2.0-pro",
+  "model": "seedance-2.0-mini",
   "next": "The video is still rendering. Call get_video with task_id \"task_aaaaaaaaaaaaaaaa\" in about 30 seconds."
 }
 ```

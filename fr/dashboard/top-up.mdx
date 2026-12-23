@@ -4,31 +4,32 @@ sidebarTitle: "Recharge"
 description: "Ajoutez du crédit prépayé à votre compte Flatkey. Découvrez les paliers de recharge, les crédits bonus et comment gérer votre solde pour un accès API ininterrompu."
 ---
 
-Flatkey fonctionne sur un modèle de solde prépayé — vous ajoutez du crédit à votre compte et il est consommé au fur et à mesure que vos requêtes API utilisent les modèles. Il n'y a ni abonnement ni prélèvement récurrent. Chaque recharge génère un crédit bonus, crédité instantanément sur votre solde.
+Flatkey fonctionne avec un solde prépayé. Vous ajoutez du crédit à votre compte, et vos requêtes API le consomment. Vous n'avez pas besoin d'abonnement. Chaque recharge de cette page comprend un crédit bonus, ajouté aussitôt à votre solde.
 
 ## Paliers de recharge
 
 | Recharge | Bonus | Crédit total | Taux de crédit bonus |
 |---|---|---|---|
-| \$10 | +\$3 | \$13 | 30 % |
-| \$20 | +\$8 | \$28 | 40 % |
-| \$200 | +\$100 | \$300 | **50 % (meilleure offre)** |
+| \$10 | +\$1 | \$11 | 10 % |
+| \$30 | +\$3 | \$33 | 10 % |
+| \$100 | +\$15 | \$115 | 15 % |
+| \$300 | +\$60 | \$360 | 20 % |
 
 <Tip>
-  Le palier de recharge de \$200 inclut \$100 de crédit bonus. L'utilisation des API de modèles via Flatkey coûte au moins 20% de moins que le tarif API officiel du même modèle.
+  Avant de payer, vous voyez le prix dans votre devise et votre bonus. Certains comptes plus anciens voient d'autres montants, sans bonus.
 </Tip>
 
 ## Effectuer une recharge
 
 <Steps>
-  <Step title="Ouvrir le solde">
-    Dans la [console](https://console.flatkey.ai), cliquez sur **Solde** dans la barre latérale gauche.
+  <Step title="Ouvrir Factures">
+    Dans la [console](https://console.flatkey.ai/wallet), cliquez sur **Factures** dans la barre latérale gauche.
   </Step>
   <Step title="Sélectionner un montant de recharge">
-    Choisissez \$10, \$20 ou \$200. Le crédit bonus est affiché avant que vous confirmiez.
+    Choisissez un montant. Le bonus s'affiche avant le paiement.
   </Step>
   <Step title="Finaliser le paiement">
-    Saisissez les détails de votre carte et confirmez. Le paiement est traité via Stripe. Le crédit (bonus inclus) est ajouté à votre solde immédiatement.
+    Payez par carte, Pix, UPI ou Alipay. Stripe traite le paiement. Le crédit et le bonus arrivent sur votre solde dès que le paiement est confirmé.
   </Step>
 </Steps>
 
@@ -37,22 +38,22 @@ Flatkey fonctionne sur un modèle de solde prépayé — vous ajoutez du crédit
 - **Crédit instantané** : Le crédit bonus apparaît sur votre solde dès que le paiement est traité.
 - **Sans expiration** : Le crédit bonus et le crédit payant restent tous deux sur votre solde indéfiniment — il n'y a pas de date d'expiration.
 - **S'utilise comme du crédit normal** : Le crédit bonus est consommé de la même façon que le crédit payant. Il n'y a aucune restriction sur les modèles pour lesquels il peut être utilisé.
-- **S'accumule à chaque recharge** : Chaque recharge génère un nouveau bonus. Rechargez \$200 trois fois et obtenez \$300 de crédit bonus au total.
+- **S'accumule à chaque recharge** : Chaque recharge génère un nouveau bonus. Deux recharges de \$100 donnent \$30 de crédit bonus.
 
 ## Gestion du solde
 
-Votre solde est affiché dans la section **Solde** de la console. Vous pouvez :
+Votre solde se trouve dans la section **Factures** de la console. Vous pouvez :
 
-- Consulter la répartition entre crédit payant et crédit bonus
-- Voir l'historique de toutes les transactions de recharge avec les dates et les montants
-- Activer les alertes par e-mail en cas de solde faible depuis **Paramètres → Notifications**
+- Voir toutes vos recharges avec la date, le montant et le bonus
+- Ouvrir les reçus de vos paiements
+- Choisir à partir de quel solde nous vous prévenons par e-mail, dans **Profil → Notifications**
 
 ## Que se passe-t-il quand le solde est épuisé
 
-Si votre solde tombe à \$0.00, les requêtes API retourneront une erreur `401 Insufficient Balance` jusqu'à ce que vous rechargiez. Il n'y a ni prélèvement automatique ni découvert — vos requêtes s'arrêtent simplement jusqu'à ce que vous ajoutiez du crédit.
+Quand votre solde est épuisé, les requêtes API s'arrêtent avec le code d'erreur `insufficient_user_quota` jusqu'à ce que vous ajoutiez du crédit. Voir [Erreurs](/fr/api-reference/errors). Il n'y a pas de découvert, et nous ne prélevons automatiquement que si vous activez la recharge automatique dans **Factures**.
 
 <Warning>
-  Pour les charges de production, configurez une alerte de solde faible afin de recharger avant que le solde soit entièrement consommé. Rendez-vous dans **Paramètres → Notifications** pour configurer le seuil.
+  En production, configurez une alerte dans **Profil → Notifications** afin de recharger avant que le solde soit épuisé.
 </Warning>
 
 ## Facturation entreprise

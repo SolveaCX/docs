@@ -32,7 +32,7 @@ client = anthropic.Anthropic(
 
 ```python python
 message = client.messages.create(
-    model="claude-sonnet-4-5",
+    model="claude-sonnet-5-5",
     max_tokens=1024,
     messages=[
         {"role": "user", "content": "Write a Python function to reverse a linked list."}
@@ -46,7 +46,7 @@ print(message.content[0].text)
 
 ```python python
 message = client.messages.create(
-    model="claude-opus-4-5",
+    model="claude-opus-5-5",
     max_tokens=2048,
     system="You are a senior software engineer. Provide concise, idiomatic code.",
     messages=[
@@ -61,8 +61,8 @@ print(message.content[0].text)
 
 ```python python
 with client.messages.stream(
-    model="claude-haiku-4-5-20251001",
-    max_tokens=512,
+    model="claude-haiku-5-5",
+    max_tokens=1024,
     messages=[{"role": "user", "content": "Explain how HTTPS works."}],
 ) as stream:
     for text in stream.text_stream:
@@ -80,8 +80,8 @@ conversation = [
 ]
 
 response = client.messages.create(
-    model="claude-sonnet-4-5",
-    max_tokens=256,
+    model="claude-sonnet-5-5",
+    max_tokens=1024,
     messages=conversation,
 )
 
@@ -90,14 +90,14 @@ print(response.content[0].text)
 
 ## Verfügbare Claude-Modelle
 
-| Modell | Am besten geeignet für | Eingabepreis (nach Bonus) |
+| Modell | Am besten geeignet für | Eingabepreis |
 |---|---|---|
-| `claude-opus-4-5` | Komplexes Denken, langes Schreiben | ~\$3 / 1 Mio. Tokens |
-| `claude-sonnet-4-5` | Ausgewogene Qualität und Geschwindigkeit | ~\$1,6 / 1 Mio. Tokens |
-| `claude-haiku-4-5-20251001` | Schnelle, kosteneffiziente Aufgaben | ~\$0,53 / 1 Mio. Tokens |
+| `claude-opus-5-5` | Komplexes Denken, langes Schreiben | \$3,20 / 1 Mio. Tokens |
+| `claude-sonnet-5-5` | Ausgewogene Qualität und Geschwindigkeit | \$1,60 / 1 Mio. Tokens |
+| `claude-haiku-5-5` | Schnelle, kosteneffiziente Aufgaben | \$0,08 / 1 Mio. Tokens bei Anfragen bis 100.000 Eingabe-Tokens |
 
 Im [Modell-Verzeichnis](https://flatkey.ai/models) finden Sie alle Claude-Modelle und aktuelle Preise.
 
 <Tip>
-  Sie können Claude-Modelle auch mit dem OpenAI SDK über Flatkey verwenden — setzen Sie dazu einfach `model="claude-sonnet-4-5"` in einem `client.chat.completions.create()`-Aufruf. Verwenden Sie das SDK, das am besten zu Ihrem Projekt passt.
+  Sie können Claude-Modelle auch mit dem OpenAI SDK über Flatkey verwenden — setzen Sie dazu einfach `model="claude-sonnet-5-5"` in einem `client.chat.completions.create()`-Aufruf. Verwenden Sie das SDK, das am besten zu Ihrem Projekt passt.
 </Tip>

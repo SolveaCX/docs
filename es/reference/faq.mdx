@@ -23,19 +23,19 @@ Esta página recoge las preguntas más frecuentes sobre el uso de Flatkey. Si ti
 ## Facturación y precios
 
 <Accordion title="¿Cómo funciona la facturación?">
-  Flatkey funciona con prepago. Recargas tu saldo (10 $, 20 $, 200 $ o un importe personalizado para empresas) y el coste de cada solicitud a la API se descuenta de tu saldo en tiempo real. No hay suscripciones ni cargos recurrentes.
+  Flatkey funciona con prepago. Recargas tu saldo (10 \$, 30 \$, 100 \$, 300 \$ o un importe personalizado para empresas) y el coste de cada solicitud a la API se descuenta de él. No necesitas una suscripción, y solo cobramos de forma automática si activas la recarga automática.
 </Accordion>
 
 <Accordion title="¿Cómo funciona el bono por recarga?">
-  Cada recarga incluye crédito adicional: +3 $ en recargas de 10 $, +8 $ en recargas de 20 $, +100 $ en recargas de 200 $. El crédito adicional se añade a tu saldo al instante, nunca caduca y se gasta igual que el crédito de pago. No es un código de descuento: es crédito real que aparece en tu saldo.
+  Cada recarga incluye crédito adicional: +1 \$ en la de 10 \$, +3 \$ en la de 30 \$, +15 \$ en la de 100 \$ y +60 \$ en la de 300 \$. El adicional llega a tu saldo al instante, nunca caduca y se gasta igual que el crédito de pago. No es un código de descuento. Algunas cuentas antiguas ven otros importes, sin crédito adicional.
 </Accordion>
 
 <Accordion title="¿Puedo recargar varias veces?">
-  Sí. Puedes recargar tantas veces como quieras y obtienes crédito adicional en cada recarga. Tres recargas de 200 $ suponen 300 $ en crédito adicional en total.
+  Sí. Puedes recargar tantas veces como quieras, y cada recarga genera un nuevo adicional. Dos recargas de 100 \$ dan 30 \$ de crédito adicional.
 </Accordion>
 
 <Accordion title="¿Qué ocurre si mi saldo llega a cero?">
-  Las solicitudes a la API devuelven un error `401 Insufficient Balance`. No se realizan cargos automáticos. Recarga tu saldo para continuar. Activa las alertas de saldo bajo en **Ajustes → Notificaciones** para evitar interrupciones.
+  Las solicitudes a la API se detienen con el código de error `insufficient_user_quota` hasta que recargues. Solo cobramos de forma automática si activaste la recarga automática. Para recibir un correo antes de que ocurra, configura un aviso en **Profile → Notifications**.
 </Accordion>
 
 ## Compatibilidad y modelos
@@ -49,7 +49,7 @@ Esta página recoge las preguntas más frecuentes sobre el uso de Flatkey. Si ti
 </Accordion>
 
 <Accordion title="¿Qué nombres de modelo debo usar?">
-  Usa los mismos identificadores de modelo canónicos que usarías con el proveedor original; por ejemplo, `gpt-4o`, `claude-sonnet-4-5` o `gemini-2.5-flash`. La lista completa está en el [Directorio de modelos](https://flatkey.ai/models).
+  Usa los mismos identificadores de modelo canónicos que usarías con el proveedor original; por ejemplo, `gpt-5.6-sol`, `claude-sonnet-5` o `gemini-3.6-flash`. La lista completa está en el [Directorio de modelos](https://flatkey.ai/models).
 </Accordion>
 
 <Accordion title="¿Flatkey admite streaming?">

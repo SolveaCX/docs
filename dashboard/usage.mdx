@@ -25,7 +25,7 @@ The Flatkey **Usage** dashboard gives you full visibility into every API request
 | Field | Description |
 |---|---|
 | **Timestamp** | When the request was received by Flatkey |
-| **Model** | The model ID used (e.g., `gpt-4o-mini`, `claude-sonnet-4-5`) |
+| **Model** | The model ID used (e.g., `deepseek-v4-flash`, `claude-sonnet-5`) |
 | **Input tokens** | Number of tokens in the prompt |
 | **Output tokens** | Number of tokens in the completion |
 | **Cost** | Amount deducted from your balance for this request |
@@ -42,7 +42,7 @@ The sum of all request costs equals the total balance consumed in that period.
 
 ## Monitoring your balance
 
-Your current balance is shown at the top of the Usage page and in the **Balance** section. When balance drops below a threshold you set, you will receive an email alert. To configure alerts, go to **Settings → Notifications**.
+Your current balance is shown at the top of the Usage page and in the **Billing** section. When balance drops below a threshold you set, you will receive an email alert. To configure alerts, go to **Profile → Notifications**.
 
 <Note>
   Balance is deducted in real time as requests complete. If a request fails on the provider side, the cost may still be partially deducted depending on how many tokens were processed before the failure.
@@ -61,8 +61,8 @@ Exported logs contain all fields shown in the dashboard and are suitable for upl
 ## High-usage alerts
 
 To prevent runaway spend:
-- Set a **monthly spend cap** in **Settings → Billing** — requests are blocked once the cap is reached.
-- Use **Groups** to set per-key or per-application quotas.
+- Give each API key its own **Quota** in [API Keys](https://console.flatkey.ai/keys) and turn off **Unlimited Quota**. Once the quota is used up, Flatkey refuses that key's requests with `403` and the code `insufficient_user_quota`.
+- Set an email alert for a low balance in **Profile → Notifications**.
 
 <Tip>
   During development, use a separate key with a spend quota set to a small amount (e.g., $5). This prevents accidental high-cost requests from depleting your production balance.

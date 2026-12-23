@@ -84,7 +84,7 @@ Duyệt danh sách tương tự với giá cả, độ dài context và độ tr
 | --- | --- |
 | Lập trình và suy luận hàng ngày | `claude-sonnet-5`, `gpt-5.6-sol` |
 | Tài liệu dài hoặc toàn bộ repository | `deepseek-v4-pro`, `kimi-k3` |
-| Khối lượng lớn với chi phí thấp | `deepseek-v4-flash`, `gemini-2.5-flash-lite` |
+| Khối lượng lớn với chi phí thấp | `deepseek-v4-flash`, `gemini-3.1-flash-lite` |
 | Lập trình tác nhân tự động | `glm-5.3`, `claude-opus-5` |
 
 ## Stream phản hồi
@@ -93,7 +93,7 @@ Duyệt danh sách tương tự với giá cả, độ dài context và độ tr
 
 ```python
 stream = client.chat.completions.create(
-    model="gemini-2.5-flash",
+    model="gemini-3.6-flash",
     messages=[{"role": "user", "content": "Write a haiku about routing."}],
     stream=True,
 )

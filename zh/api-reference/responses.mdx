@@ -69,7 +69,7 @@ client = OpenAI(
 )
 
 response = client.responses.create(
-    model="gpt-4o",
+    model="gpt-5.6-sol",
     input="What is the capital of Japan?",
     instructions="Answer concisely.",
 )
@@ -90,13 +90,13 @@ client = OpenAI(
 
 # First turn
 response1 = client.responses.create(
-    model="gpt-4o",
+    model="gpt-5.6-sol",
     input="My name is Alice.",
 )
 
 # Second turn — continue from the first
 response2 = client.responses.create(
-    model="gpt-4o",
+    model="gpt-5.6-sol",
     input="What is my name?",
     previous_response_id=response1.id,
 )
@@ -111,7 +111,7 @@ print(response2.output_text)  # "Your name is Alice."
   "id": "resp_abc123",
   "object": "response",
   "created_at": 1710000000,
-  "model": "gpt-4o",
+  "model": "gpt-5.6-sol",
   "output": [
     {
       "type": "message",

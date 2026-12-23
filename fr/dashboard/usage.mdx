@@ -25,7 +25,7 @@ Le tableau de bord **Utilisation** de Flatkey vous donne une visibilité complè
 | Champ | Description |
 |---|---|
 | **Horodatage** | Quand la requête a été reçue par Flatkey |
-| **Modèle** | L'identifiant du modèle utilisé (ex. : `gpt-4o-mini`, `claude-sonnet-4-5`) |
+| **Modèle** | L'identifiant du modèle utilisé (ex. : `deepseek-v4-flash`, `claude-sonnet-5`) |
 | **Tokens en entrée** | Nombre de tokens dans le prompt |
 | **Tokens en sortie** | Nombre de tokens dans la complétion |
 | **Coût** | Montant déduit de votre solde pour cette requête |
@@ -42,7 +42,7 @@ La somme de tous les coûts de requêtes est égale au solde total consommé sur
 
 ## Surveiller votre solde
 
-Votre solde actuel est affiché en haut de la page Utilisation et dans la section **Solde**. Lorsque le solde descend en dessous d'un seuil que vous définissez, vous recevrez une alerte par e-mail. Pour configurer les alertes, accédez à **Paramètres → Notifications**.
+Votre solde actuel est affiché en haut de la page Utilisation et dans la section **Factures**. Lorsque le solde descend en dessous d'un seuil que vous définissez, vous recevrez une alerte par e-mail. Pour configurer les alertes, accédez à **Profil → Notifications**.
 
 <Note>
   Le solde est déduit en temps réel à mesure que les requêtes se terminent. Si une requête échoue côté fournisseur, le coût peut tout de même être partiellement déduit selon le nombre de tokens traités avant l'échec.
@@ -61,8 +61,8 @@ Les journaux exportés contiennent tous les champs affichés dans le tableau de 
 ## Alertes de haute utilisation
 
 Pour prévenir les dépenses incontrôlées :
-- Définissez un **plafond de dépenses mensuel** dans **Paramètres → Facturation** — les requêtes sont bloquées une fois le plafond atteint.
-- Utilisez les **Groupes** pour définir des quotas par clé ou par application.
+- Attribuez à chaque clé API son propre **Quota** dans [Clés API](https://console.flatkey.ai/keys) et désactivez **Quota illimité**. Une fois le quota épuisé, Flatkey refuse les requêtes de cette clé avec `403` et le code `insufficient_user_quota`.
+- Configurez une alerte de solde faible par e-mail dans **Profil → Notifications**.
 
 <Tip>
   Pendant le développement, utilisez une clé séparée avec un quota de dépenses fixé à un petit montant (ex. : 5 $). Cela évite que des requêtes accidentellement coûteuses ne vident votre solde de production.

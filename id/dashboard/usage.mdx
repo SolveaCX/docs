@@ -25,7 +25,7 @@ Dasbor **Penggunaan** Flatkey memberi Anda visibilitas penuh atas setiap permint
 | Kolom | Deskripsi |
 |---|---|
 | **Cap Waktu** | Kapan permintaan diterima oleh Flatkey |
-| **Model** | ID model yang digunakan (mis., `gpt-4o-mini`, `claude-sonnet-4-5`) |
+| **Model** | ID model yang digunakan (mis., `deepseek-v4-flash`, `claude-sonnet-5`) |
 | **Token input** | Jumlah token dalam prompt |
 | **Token output** | Jumlah token dalam penyelesaian |
 | **Biaya** | Jumlah yang dikurangi dari saldo Anda untuk permintaan ini |
@@ -42,7 +42,7 @@ Jumlah dari semua biaya permintaan sama dengan total saldo yang dikonsumsi dalam
 
 ## Memantau saldo Anda
 
-Saldo Anda saat ini ditampilkan di bagian atas halaman Penggunaan dan di bagian **Saldo**. Ketika saldo turun di bawah ambang batas yang Anda tetapkan, Anda akan menerima peringatan email. Untuk mengonfigurasi peringatan, buka **Pengaturan → Notifikasi**.
+Saldo Anda saat ini ditampilkan di bagian atas halaman Penggunaan dan di bagian **Billing**. Ketika saldo turun di bawah ambang batas yang Anda tetapkan, Anda akan menerima peringatan email. Untuk mengonfigurasi peringatan, buka **Profile → Notifications**.
 
 <Note>
   Saldo dikurangi secara real time saat permintaan selesai. Jika permintaan gagal di sisi penyedia, biaya mungkin masih dikurangi sebagian tergantung pada berapa banyak token yang diproses sebelum kegagalan terjadi.
@@ -61,8 +61,8 @@ Log yang diekspor berisi semua kolom yang ditampilkan di dasbor dan cocok untuk 
 ## Peringatan penggunaan tinggi
 
 Untuk mencegah pengeluaran yang tidak terkendali:
-- Tetapkan **batas pengeluaran bulanan** di **Pengaturan → Tagihan** — permintaan akan diblokir setelah batas tercapai.
-- Gunakan **Grup** untuk menetapkan kuota per kunci atau per aplikasi.
+- Beri setiap API key **Quota** sendiri di [API Keys](https://console.flatkey.ai/keys) dan nonaktifkan **Unlimited Quota**. Setelah kuota habis, Flatkey menolak permintaan dari key itu dengan `403` dan kode `insufficient_user_quota`.
+- Atur peringatan email untuk saldo rendah di **Profile → Notifications**.
 
 <Tip>
   Selama pengembangan, gunakan kunci terpisah dengan kuota pengeluaran yang ditetapkan ke jumlah kecil (mis., $5). Ini mencegah permintaan berbiaya tinggi yang tidak disengaja menguras saldo produksi Anda.

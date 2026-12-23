@@ -23,19 +23,19 @@ This page covers the most common questions about using Flatkey. If you have a qu
 ## Billing and pricing
 
 <Accordion title="How does billing work?">
-  Flatkey is prepaid. You top up your balance (\$10, \$20, \$200, or custom enterprise) and the cost of each API request is deducted from your balance in real time. There are no subscriptions or recurring charges.
+  Flatkey is prepaid. You top up your balance (\$10, \$30, \$100, \$300, or a custom enterprise amount), and the cost of each API request is deducted from it. You don't need a subscription, and we charge you automatically only if you turn on automatic top-up.
 </Accordion>
 
 <Accordion title="How does the top-up bonus work?">
-  Every top-up earns bonus credit: +\$3 on \$10, +\$8 on \$20, +\$100 on \$200. Bonus credit is added to your balance instantly, never expires, and spends just like paid credit. It is not a discount code — it is real credit that appears in your balance.
+  Each top-up comes with bonus credit: +\$1 on \$10, +\$3 on \$30, +\$15 on \$100, +\$60 on \$300. The bonus is in your balance at once, never expires, and spends like paid credit. It isn't a discount code. Some older accounts see other amounts without a bonus.
 </Accordion>
 
 <Accordion title="Can I top up multiple times?">
-  Yes. You can top up as many times as you like, and you earn bonus credit on each top-up. Three \$200 top-ups earn \$300 in bonus credit total.
+  Yes. You can top up as often as you like, and each top-up earns a new bonus. Two \$100 top-ups earn \$30 in bonus credit.
 </Accordion>
 
 <Accordion title="What happens if my balance hits zero?">
-  API requests return a `401 Insufficient Balance` error. There are no automatic charges. Top up your balance to resume. Enable low-balance alerts in **Settings → Notifications** to avoid interruptions.
+  API requests stop with the error code `insufficient_user_quota` until you top up. We charge you automatically only if you turned on automatic top-up. To get an email before that happens, set an alert under **Profile → Notifications**.
 </Accordion>
 
 ## Compatibility and models
@@ -49,7 +49,7 @@ This page covers the most common questions about using Flatkey. If you have a qu
 </Accordion>
 
 <Accordion title="Which model names should I use?">
-  Use the same canonical model IDs you would use with the original provider — for example `gpt-4o`, `claude-sonnet-4-5`, `gemini-2.5-flash`. The full list is in the [Model Directory](https://flatkey.ai/models).
+  Use the same canonical model IDs you would use with the original provider — for example `gpt-5.6-sol`, `claude-sonnet-5`, `gemini-3.6-flash`. The full list is in the [Model Directory](https://flatkey.ai/models).
 </Accordion>
 
 <Accordion title="Does Flatkey support streaming?">

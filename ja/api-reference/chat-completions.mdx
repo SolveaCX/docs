@@ -24,7 +24,7 @@ POST https://router.flatkey.ai/v1/chat/completions
 ### ボディパラメーター
 
 <ParamField body="model" type="string" required>
-  使用するモデル ID。有効な値の一覧は [モデルディレクトリ](https://flatkey.ai/models) を参照してください。例: `"gpt-4o"`、`"claude-sonnet-4-5"`、`"gemini-2.5-flash"`。
+  使用するモデル ID。有効な値の一覧は [モデルディレクトリ](https://flatkey.ai/models) を参照してください。例: `"gpt-5.6-sol"`、`"claude-sonnet-5"`、`"gemini-3.6-flash"`。
 </ParamField>
 
 <ParamField body="messages" type="array" required>
@@ -32,7 +32,7 @@ POST https://router.flatkey.ai/v1/chat/completions
 </ParamField>
 
 <ParamField body="max_tokens" type="integer">
-  生成するトークンの最大数。デフォルト値はモデルによって異なります。
+  生成するトークンの最大数。デフォルト値はモデルによって異なります。回答の前に思考するモデルでは、思考に使ったトークンもこの上限に含まれます。値が小さいと、回答が空になることがあります。DeepSeek V4 モデルで思考をオフにするには、`"thinking": {"type": "disabled"}` を送信します。
 </ParamField>
 
 <ParamField body="temperature" type="number">
@@ -72,12 +72,12 @@ client = OpenAI(
 )
 
 response = client.chat.completions.create(
-    model="gpt-4o",
+    model="deepseek-v4-flash",
     messages=[
         {"role": "system", "content": "You are a helpful assistant."},
         {"role": "user", "content": "What is the speed of light?"},
     ],
-    max_tokens=256,
+    max_tokens=1024,
     temperature=0.7,
 )
 
@@ -88,12 +88,12 @@ curl https://router.flatkey.ai/v1/chat/completions \
   -H "Authorization: Bearer $FLATKEY_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-4o",
+    "model": "deepseek-v4-flash",
     "messages": [
       {"role": "system", "content": "You are a helpful assistant."},
       {"role": "user", "content": "What is the speed of light?"}
     ],
-    "max_tokens": 256
+    "max_tokens": 1024
   }'
 ```
 </CodeGroup>
@@ -105,7 +105,7 @@ curl https://router.flatkey.ai/v1/chat/completions \
   "id": "chatcmpl-abc123",
   "object": "chat.completion",
   "created": 1710000000,
-  "model": "gpt-4o",
+  "model": "deepseek-v4-flash",
   "choices": [
     {
       "index": 0,
@@ -168,7 +168,7 @@ client = OpenAI(
 )
 
 stream = client.chat.completions.create(
-    model="gpt-4o-mini",
+    model="deepseek-v4-flash",
     messages=[{"role": "user", "content": "Tell me a story."}],
     stream=True,
 )

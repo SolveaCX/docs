@@ -1,10 +1,10 @@
 ---
 title: "Utiliser Flatkey avec l'agent de terminal OpenAI Codex CLI"
 sidebarTitle: "Codex CLI"
-description: "Acheminez le trafic d'OpenAI Codex CLI via Flatkey pour accéder à des modèles compatibles GPT, Claude, Gemini et d'autres modèles de texte lorsqu'ils sont disponibles."
+description: "Acheminez le trafic d'OpenAI Codex CLI via Flatkey pour accéder à des modèles compatibles GPT et d'autres modèles de texte lorsqu'ils sont disponibles."
 ---
 
-Codex CLI d'OpenAI est un assistant de codage IA qui s'exécute dans votre terminal. En définissant deux variables d'environnement, vous pouvez acheminer les requêtes de Codex CLI via Flatkey pour utiliser des modèles compatibles GPT, Claude, Gemini et d'autres modèles de texte lorsqu'ils sont disponibles via Flatkey.
+Codex CLI d'OpenAI est un assistant de codage IA qui s'exécute dans votre terminal. En ajoutant Flatkey comme fournisseur, vous pouvez acheminer les requêtes de Codex CLI via Flatkey pour utiliser des modèles compatibles GPT et d'autres modèles de texte lorsqu'ils sont disponibles via Flatkey.
 
 ## Prérequis
 
@@ -13,25 +13,36 @@ Codex CLI d'OpenAI est un assistant de codage IA qui s'exécute dans votre termi
 
 ## Configuration
 
-Définissez les variables d'environnement suivantes avant d'exécuter Codex CLI :
+Ajoutez Flatkey comme fournisseur dans `~/.codex/config.toml` :
+
+```toml ~/.codex/config.toml
+model = "gpt-5.6-sol"
+model_provider = "flatkey"
+
+[model_providers.flatkey]
+name = "Flatkey"
+base_url = "https://router.flatkey.ai/v1"
+env_key = "FLATKEY_API_KEY"
+wire_api = "responses"
+```
+
+Les deux premières lignes vont au début du fichier, avant toute `[section]`. `model` attend un identifiant exact du [répertoire de modèles](https://flatkey.ai/models). Codex communique avec les modèles par la Responses API : choisissez donc un modèle qui la prend en charge.
+
+Définissez ensuite votre clé. Ajoutez la ligne à votre profil shell (`~/.bashrc`, `~/.zshrc`) pour la conserver :
 
 ```bash
-export OPENAI_BASE_URL="https://router.flatkey.ai/v1"
-export OPENAI_API_KEY="sk-fk-..."
+export FLATKEY_API_KEY="sk-fk-..."
 ```
 
-Ou ajoutez-les à votre profil shell (`~/.bashrc`, `~/.zshrc`) pour rendre le réglage permanent :
-
-```bash ~/.zshrc
-export OPENAI_BASE_URL="https://router.flatkey.ai/v1"
-export OPENAI_API_KEY="sk-fk-..."
-```
+<Note>
+  Les versions actuelles de Codex ne lisent pas `OPENAI_BASE_URL`. Si vous configuriez Codex avec cette variable, passez aux lignes ci-dessus.
+</Note>
 
 ## Configurer avec CC Switch
 
 [CC Switch](https://ccswitch.io) est un gestionnaire de configuration de bureau tiers pour les assistants de codage. Il ne s'agit pas d'un produit Flatkey, et Flatkey n'y est pas intégré en tant que préréglage. Les étapes ci-dessous suivent l'interface actuelle de CC Switch.
 
-La méthode manuelle `OPENAI_BASE_URL` et `OPENAI_API_KEY` décrite ci-dessus et CC Switch sont des moyens alternatifs de configurer Codex. Pour un test clair avec CC Switch, ne réinitialisez que les valeurs `OPENAI_BASE_URL` ou `OPENAI_API_KEY` obsolètes qui pointent vers un autre fournisseur ou une autre clé. Les valeurs héritées de votre shell peuvent remplacer ou entrer en conflit avec le fournisseur que vous activez dans CC Switch.
+La configuration manuelle ci-dessus et CC Switch sont deux façons de faire la même chose. Utilisez l'une des deux. Pour un test clair avec CC Switch, ne réinitialisez que les valeurs `OPENAI_BASE_URL` ou `OPENAI_API_KEY` obsolètes qui pointent vers un autre fournisseur ou une autre clé. Les valeurs héritées de votre shell peuvent remplacer ou entrer en conflit avec le fournisseur que vous activez dans CC Switch.
 
 ### 1. Installer CC Switch
 
@@ -70,25 +81,25 @@ Trouvez **Flatkey** dans le panneau du fournisseur Codex dans CC Switch, puis cl
 Par exemple, vous pouvez saisir n'importe lequel de ces modèles de génération de texte dans le champ **Default Model** de CC Switch :
 
 ```text
-gpt-5.4
-claude-sonnet-4-6
-gemini-2.5-flash
+gpt-5.6-sol
+gpt-5.6-terra
+gpt-6-sol
 ```
 
 Pour ajouter ou modifier d'autres modèles dans CC Switch et les afficher dans le menu `/model` de Codex CLI, utilisez **Model Mapping** :
 
 1. Cliquez sur **Fetch Models** pour charger les modèles disponibles depuis Flatkey. Si le modèle dont vous avez besoin est manquant, cliquez sur **Add Model**.
 2. Modifiez le **Menu Display Name** de la correspondance. C'est le libellé affiché dans le menu `/model`.
-3. Définissez **Actual Request Model** sur l'ID exact du répertoire de modèles, tel que `claude-sonnet-4-6` ou `gemini-2.5-flash`. Codex envoie cet ID dans les requêtes, pas le libellé du menu.
+3. Définissez **Actual Request Model** sur l'ID exact du répertoire de modèles, tel que `gpt-5.6-sol` ou `gpt-5.6-terra`. Codex envoie cet ID dans les requêtes, pas le libellé du menu.
 
 Model Mapping contrôle l'entrée du menu `/model` et son ID de requête correspondant. Cela ne rend pas un modèle incompatible fonctionnel avec Codex. Après avoir modifié une correspondance, suivez les étapes ci-dessous pour enregistrer le fournisseur et redémarrer Codex avant que la liste de modèles mise à jour prenne effet.
 
 Après avoir enregistré et activé Flatkey, les nouvelles sessions Codex utilisent le **Default Model** défini dans CC Switch. Pour le remplacer pour une seule commande, passez le même ID exact :
 
 ```bash
-codex --model gpt-5.4 "Review this change"
-codex --model claude-sonnet-4-6 "Review this change"
-codex --model gemini-2.5-flash "Review this change"
+codex --model gpt-5.6-sol "Review this change"
+codex --model gpt-5.6-terra "Review this change"
+codex --model gpt-6-sol "Review this change"
 ```
 
 Choisissez un modèle de génération de texte disponible via Flatkey et compatible avec le format de requête de Codex. N'utilisez pas de modèles d'image, audio ou d'embedding avec Codex CLI. Après avoir envoyé une requête, considérez les [journaux d'utilisation](https://console.flatkey.ai/usage-logs/common) de Flatkey comme la référence pour le modèle réellement utilisé.
@@ -132,7 +143,7 @@ Ouvrez le panneau du fournisseur Codex dans CC Switch, sélectionnez le fourniss
 
 ## Exécuter Codex CLI
 
-Une fois les variables d'environnement définies, utilisez Codex normalement :
+Une fois Flatkey défini comme fournisseur, utilisez Codex normalement :
 
 ```bash
 codex "Refactor this function to use async/await"
@@ -146,21 +157,19 @@ codex
 
 Toutes les requêtes sont acheminées via Flatkey et facturées sur votre solde prépayé aux tarifs réduits de Flatkey.
 
-## Vérifier la configuration manuelle des variables d'environnement
+## Vérifier la configuration manuelle
 
-Cette section s'applique uniquement à la méthode manuelle `OPENAI_BASE_URL` et `OPENAI_API_KEY`. Si vous avez configuré Codex avec CC Switch, suivez plutôt [Redémarrer et vérifier](#6-redémarrer-et-vérifier) ci-dessus. Pour la méthode manuelle, exécutez une commande Codex et vérifiez les [journaux d'utilisation](https://console.flatkey.ai/usage-logs/common). Vous devriez voir la requête enregistrée avec le modèle et le nombre de tokens. Si aucune requête n'apparaît, confirmez que les deux variables sont correctement définies dans la session shell actuelle.
+Exécutez une commande Codex, puis ouvrez les [journaux d'utilisation](https://console.flatkey.ai/usage-logs/common). Vous devriez voir la requête avec son modèle et ses tokens. Si rien n'apparaît, vérifiez que `model_provider` vaut `flatkey` et que `FLATKEY_API_KEY` est définie dans le shell qui exécute Codex. Si vous avez configuré Codex avec CC Switch, suivez plutôt [Redémarrer et vérifier](#6-redémarrer-et-vérifier).
 
-<Tip>
-  Le palier de recharge de \$200 inclut \$100 de crédit bonus. L'utilisation des API de modèles via Flatkey coûte au moins 20% de moins que le tarif API officiel du même modèle.
-</Tip>
+## Résoudre les problèmes de la configuration manuelle
 
-## Résoudre les problèmes de la configuration manuelle des variables d'environnement
-
-Le tableau ci-dessous s'applique uniquement à la méthode manuelle `OPENAI_BASE_URL` et `OPENAI_API_KEY`. Si vous avez configuré Codex avec CC Switch, utilisez plutôt [Résolution des problèmes avec CC Switch](#résolution-des-problèmes-avec-cc-switch) ci-dessus.
+Ce tableau concerne la configuration manuelle. Si vous utilisez CC Switch, consultez [Résolution des problèmes avec CC Switch](#résolution-des-problèmes-avec-cc-switch).
 
 | Problème | Solution |
 |---|---|
-| `Authentication error` | Vérifiez que `OPENAI_API_KEY` est défini avec votre clé Flatkey (commence par `sk-fk-`) |
-| `Model not found` | Vérifiez l'ID du modèle dans le [répertoire de modèles](https://flatkey.ai/models) |
-| `Insufficient balance` | Rechargez votre solde sur [console.flatkey.ai](https://console.flatkey.ai) |
-| Les requêtes n'apparaissent pas dans le tableau de bord | Confirmez que `OPENAI_BASE_URL` est défini dans le shell actif |
+| `Missing environment variable: FLATKEY_API_KEY` | Définissez `FLATKEY_API_KEY` dans le shell qui exécute Codex, ou ajoutez-la à votre profil shell et ouvrez un nouveau terminal. |
+| `Invalid token` | Vérifiez que `FLATKEY_API_KEY` contient votre clé Flatkey entière. Elle commence par `sk-fk-`. |
+| `model_not_found` | Copiez l'identifiant exact du modèle depuis le [répertoire de modèles](https://flatkey.ai/models). |
+| `not implemented` | Le modèle ne prend pas en charge la Responses API. Choisissez-en un autre. |
+| `insufficient_user_quota` | Rechargez votre solde dans [Factures](https://console.flatkey.ai/wallet). |
+| Les requêtes n'apparaissent pas dans le tableau de bord | Vérifiez que `model_provider = "flatkey"` se trouve au début de `~/.codex/config.toml`. |

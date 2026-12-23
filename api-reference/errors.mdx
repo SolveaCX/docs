@@ -1,7 +1,7 @@
 ---
 title: "Flatkey API Errors: HTTP Status Codes and Troubleshooting"
 sidebarTitle: "Errors"
-description: "Reference for all Flatkey API HTTP error codes, error response formats, and recommended fixes for 400, 401, 403, 429, 500, and 503 responses."
+description: "Reference for all Flatkey API HTTP error codes, error response formats, and recommended fixes for 400, 401, 402, 403, 429, 500, and 503 responses."
 ---
 
 Flatkey returns standard HTTP status codes alongside a JSON error body that describes what went wrong. Error responses follow the same format as the OpenAI API, so existing error-handling code works without modification.
@@ -13,12 +13,17 @@ All errors return a JSON object with an `error` field:
 ```json
 {
   "error": {
-    "message": "A human-readable description of the error.",
-    "type": "invalid_request_error",
-    "code": "invalid_api_key"
+    "message": "Invalid token (request id: ...)",
+    "type": "new_api_error",
+    "code": ""
   }
 }
 ```
+
+- `message` says what went wrong and ends with a request ID. Send this ID along when you contact [support@flatkey.ai](mailto:support@flatkey.ai).
+- Don't compare `message` in your code: its text can change. Use the HTTP status and `code`.
+- `code` is empty for many errors. This page names it where it helps.
+- `/v1/messages` follows Anthropic's format. Its errors can arrive without a `code`, so check the HTTP status there.
 
 ## HTTP status codes
 
@@ -26,139 +31,78 @@ All errors return a JSON object with an `error` field:
 
 The request body is malformed or missing a required field.
 
-```json
-{
-  "error": {
-    "message": "Missing required field: model",
-    "type": "invalid_request_error",
-    "code": "missing_required_field"
-  }
-}
-```
-
-**Common causes:**
-- Missing `model` or `messages` field in chat completions
-- Invalid JSON in the request body
-- `messages` array is empty
+| `message` | Fix |
+|---|---|
+| `Model name not specified, model name cannot be empty` | Add `model` to the request body. |
+| `field messages is required` | Add `messages` with at least one message. |
+| `Invalid request: invalid JSON request body` | Send valid JSON and the header `Content-Type: application/json`. |
 
 ---
 
 ### 401 Unauthorized
 
-Authentication failed. Either the key is invalid, missing, or the account balance is zero.
+The request has no valid API key. An empty balance is not a `401`: see `insufficient_user_quota` below.
+
+| `message` | Fix |
+|---|---|
+| `Token not provided` | Send the header `Authorization: Bearer sk-fk-...`. |
+| `Invalid token` | Check the key for typos, or create a new one in [API Keys](https://console.flatkey.ai/keys). |
+| `This token has expired` | Create a new key in [API Keys](https://console.flatkey.ai/keys). |
+
+---
+
+### 402 / 403: `insufficient_user_quota`
+
+There is no credit left for this request. The status is `402` or `403`, so check `code`. Don't retry: the answer stays the same until you add credit or raise the limit.
 
 ```json
 {
   "error": {
-    "message": "Invalid API key provided.",
-    "type": "authentication_error",
-    "code": "invalid_api_key"
+    "message": "Insufficient user quota, remaining quota: ... (request id: ...)",
+    "type": "new_api_error",
+    "code": "insufficient_user_quota"
   }
 }
 ```
 
-**Common causes and fixes:**
-
-| `code` value | Cause | Fix |
-|---|---|---|
-| `invalid_api_key` | Key is missing, malformed, or revoked | Check and regenerate your key |
-| `insufficient_balance` | Account balance is $0.00 | Top up at [console.flatkey.ai](https://console.flatkey.ai) |
+| `message` | Fix |
+|---|---|
+| `Insufficient user quota` | Your balance is used up. Top up in [Billing](https://console.flatkey.ai/wallet). |
+| `This token has insufficient quota` | The key has reached its own spending limit. Raise it in [API Keys](https://console.flatkey.ai/keys), or use another key. |
 
 ---
 
 ### 403 Forbidden
 
-The API key does not have permission to access the requested model.
+The key is valid, but it isn't allowed to make this request. Common causes:
 
-```json
-{
-  "error": {
-    "message": "This key does not have access to model claude-opus-4-5.",
-    "type": "permission_error",
-    "code": "model_not_allowed"
-  }
-}
-```
-
-**Fix:** Check model access settings for this key in the [console](https://console.flatkey.ai/keys).
+- The key is limited to certain models. Add the model to the key in [API Keys](https://console.flatkey.ai/keys).
+- The key is disabled. Enable it, or use another key.
+- The key accepts only certain IP addresses. Add yours to its IP whitelist.
 
 ---
 
-### 404 Not Found
+### 404 / 503: `model_not_found`
 
-The model ID is not recognized by Flatkey.
-
-```json
-{
-  "error": {
-    "message": "Model 'gpt-unknown' not found.",
-    "type": "invalid_request_error",
-    "code": "model_not_found"
-  }
-}
-```
-
-**Fix:** Verify the model ID in the [Model Directory](https://flatkey.ai/models). IDs are case-sensitive.
+The model ID is unknown, or the model isn't available right now. Copy the exact ID from the [Model Directory](https://flatkey.ai/models): IDs are case-sensitive. If the ID is right, use another model.
 
 ---
 
 ### 429 Too Many Requests
 
-Your key has exceeded the rate limit.
-
-```json
-{
-  "error": {
-    "message": "Rate limit exceeded. Please retry after 1 second.",
-    "type": "rate_limit_error",
-    "code": "rate_limit_exceeded"
-  }
-}
-```
-
-**Fix:** Implement exponential backoff and retry. Contact [support@flatkey.ai](mailto:support@flatkey.ai) if you need higher rate limits.
+You sent too many requests in a short time, or the model is at capacity. Wait and retry with exponential backoff. Contact [support@flatkey.ai](mailto:support@flatkey.ai) if you need higher limits.
 
 ---
 
-### 500 Internal Server Error
+### 500, 502, 503, 504
 
-An unexpected error occurred while processing your request.
-
-```json
-{
-  "error": {
-    "message": "The model encountered an error processing your request.",
-    "type": "api_error",
-    "code": "internal_error"
-  }
-}
-```
-
-**Fix:** Retry the request. If the error persists, contact [support@flatkey.ai](mailto:support@flatkey.ai).
-
----
-
-### 503 Service Unavailable
-
-The model provider is temporarily unavailable.
-
-```json
-{
-  "error": {
-    "message": "Upstream provider temporarily unavailable. Please retry.",
-    "type": "service_error",
-    "code": "upstream_unavailable"
-  }
-}
-```
-
-**Fix:** Retry with exponential backoff. The issue typically resolves within seconds. If it persists, contact [support@flatkey.ai](mailto:support@flatkey.ai).
+The model failed or didn't answer in time. Wait a moment and send the request again. If it fails again, switch to another model. If the problem stays, send the request ID to [support@flatkey.ai](mailto:support@flatkey.ai).
 
 ---
 
 ## Retry strategy
 
-For `429`, `500`, and `503` errors, implement exponential backoff:
+Retry `429`, `500`, `502`, `503`, and `504` with exponential backoff, but not `model_not_found`:
 
 ```python python
 import time
@@ -181,7 +125,7 @@ def call_with_retry(model, messages, max_retries=5):
             wait = (2 ** attempt) + random.uniform(0, 1)
             time.sleep(wait)
         except APIStatusError as e:
-            if e.status_code in (500, 503):
+            if e.status_code in (500, 502, 503, 504) and e.code != "model_not_found":
                 wait = (2 ** attempt) + random.uniform(0, 1)
                 time.sleep(wait)
             else:

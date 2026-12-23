@@ -23,19 +23,19 @@ Trang này giải đáp các câu hỏi phổ biến nhất khi sử dụng Flat
 ## Thanh toán và giá cả
 
 <Accordion title="Cách thanh toán hoạt động như thế nào?">
-  Flatkey hoạt động theo hình thức trả trước. Bạn nạp tiền vào số dư (\$10, \$20, \$200 hoặc gói doanh nghiệp tùy chỉnh) và chi phí của mỗi yêu cầu API sẽ được trừ khỏi số dư của bạn theo thời gian thực. Không có gói đăng ký hay phí định kỳ.
+  Flatkey hoạt động theo hình thức trả trước. Bạn nạp tiền vào số dư (\$10, \$30, \$100, \$300 hoặc số tiền riêng cho doanh nghiệp), và chi phí của mỗi yêu cầu API được trừ vào số dư đó. Bạn không cần gói đăng ký, và chúng tôi chỉ tự động thu tiền nếu bạn bật tự động nạp.
 </Accordion>
 
 <Accordion title="Ưu đãi nạp tiền hoạt động như thế nào?">
-  Mỗi lần nạp tiền đều nhận được tín dụng thưởng: +\$3 khi nạp \$10, +\$8 khi nạp \$20, +\$100 khi nạp \$200. Tín dụng thưởng được cộng vào số dư ngay lập tức, không bao giờ hết hạn và sử dụng giống như tín dụng đã thanh toán. Đây không phải mã giảm giá — đây là tín dụng thực sự xuất hiện trong số dư của bạn.
+  Mỗi lần nạp đều có tín dụng thưởng: +\$1 khi nạp \$10, +\$3 khi nạp \$30, +\$15 khi nạp \$100, +\$60 khi nạp \$300. Tiền thưởng vào số dư ngay, không bao giờ hết hạn và được dùng như tín dụng đã trả tiền. Đây không phải mã giảm giá. Một số tài khoản cũ thấy các mức khác, không có tiền thưởng.
 </Accordion>
 
 <Accordion title="Tôi có thể nạp tiền nhiều lần không?">
-  Có. Bạn có thể nạp tiền bao nhiêu lần tùy thích và nhận tín dụng thưởng cho mỗi lần nạp. Ba lần nạp \$200 sẽ nhận được tổng cộng \$300 tín dụng thưởng.
+  Có. Bạn có thể nạp bao nhiêu lần tùy thích, và mỗi lần nạp đều có tiền thưởng mới. Hai lần nạp \$100 mang lại \$30 tín dụng thưởng.
 </Accordion>
 
 <Accordion title="Điều gì xảy ra nếu số dư của tôi về không?">
-  Các yêu cầu API sẽ trả về lỗi `401 Insufficient Balance`. Không có khoản phí tự động nào. Hãy nạp tiền vào số dư để tiếp tục sử dụng. Bật cảnh báo số dư thấp trong **Cài đặt → Thông báo** để tránh bị gián đoạn.
+  Các yêu cầu API dừng lại với mã lỗi `insufficient_user_quota` cho đến khi bạn nạp tiền. Chúng tôi chỉ tự động thu tiền nếu bạn đã bật tự động nạp. Để nhận email trước khi điều đó xảy ra, hãy đặt cảnh báo trong **Hồ sơ → Thông báo**.
 </Accordion>
 
 ## Khả năng tương thích và mô hình
@@ -49,7 +49,7 @@ Trang này giải đáp các câu hỏi phổ biến nhất khi sử dụng Flat
 </Accordion>
 
 <Accordion title="Tôi nên sử dụng tên mô hình nào?">
-  Sử dụng các model ID chuẩn giống như khi dùng trực tiếp với nhà cung cấp gốc — ví dụ `gpt-4o`, `claude-sonnet-4-5`, `gemini-2.5-flash`. Danh sách đầy đủ có trong [Thư mục Mô hình](https://flatkey.ai/models).
+  Sử dụng các model ID chuẩn giống như khi dùng trực tiếp với nhà cung cấp gốc — ví dụ `gpt-5.6-sol`, `claude-sonnet-5`, `gemini-3.6-flash`. Danh sách đầy đủ có trong [Thư mục Mô hình](https://flatkey.ai/models).
 </Accordion>
 
 <Accordion title="Flatkey có hỗ trợ streaming không?">

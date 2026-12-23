@@ -4,31 +4,32 @@ sidebarTitle: "Aufladen"
 description: "Fügen Sie Ihrem Flatkey-Konto Prepaid-Guthaben hinzu. Erfahren Sie mehr über Aufladeoptionen, Bonusguthaben und die Verwaltung Ihres Guthabens für einen unterbrechungsfreien API-Zugriff."
 ---
 
-Flatkey verwendet ein Prepaid-Guthabenmodell — Sie laden Guthaben auf Ihr Konto und es wird verbraucht, wenn Ihre API-Anfragen Modelle nutzen. Es gibt keine Abonnements oder wiederkehrende Gebühren. Jede Aufladung bringt Bonusguthaben, das sofort Ihrem Guthaben gutgeschrieben wird.
+Flatkey arbeitet mit Prepaid-Guthaben. Sie laden Guthaben auf Ihr Konto, und Ihre API-Anfragen verbrauchen es. Ein Abonnement brauchen Sie nicht. Jede Aufladung auf dieser Seite enthält Bonusguthaben, das sofort auf Ihrem Konto ist.
 
 ## Aufladeoptionen
 
 | Aufladebetrag | Bonus | Gesamtguthaben | Bonusguthabenquote |
 |---|---|---|---|
-| \$10 | +\$3 | \$13 | 30% |
-| \$20 | +\$8 | \$28 | 40% |
-| \$200 | +\$100 | \$300 | **50% (bestes Preis-Leistungs-Verhältnis)** |
+| \$10 | +\$1 | \$11 | 10% |
+| \$30 | +\$3 | \$33 | 10% |
+| \$100 | +\$15 | \$115 | 15% |
+| \$300 | +\$60 | \$360 | 20% |
 
 <Tip>
-  Die Aufladestufe von \$200 enthält \$100 Bonusguthaben. Die Nutzung von Modell-APIs über Flatkey kostet mindestens 20% weniger als der offizielle API-Preis desselben Modells.
+  Vor der Zahlung sehen Sie den Preis in Ihrer Währung und Ihren Bonus. Einige ältere Konten sehen andere Beträge ohne Bonus.
 </Tip>
 
 ## Guthaben aufladen
 
 <Steps>
-  <Step title="Guthaben öffnen">
-    Klicken Sie in der [Konsole](https://console.flatkey.ai) in der linken Seitenleiste auf **Guthaben**.
+  <Step title="Billing öffnen">
+    Klicken Sie in der [Konsole](https://console.flatkey.ai/wallet) in der linken Seitenleiste auf **Billing**.
   </Step>
   <Step title="Aufladebetrag auswählen">
-    Wählen Sie \$10, \$20 oder \$200. Das Bonusguthaben wird vor der Bestätigung angezeigt.
+    Wählen Sie einen Betrag. Sie sehen den Bonus vor der Zahlung.
   </Step>
   <Step title="Zahlung abschließen">
-    Geben Sie Ihre Kartendaten ein und bestätigen Sie. Die Zahlung wird über Stripe abgewickelt. Das Guthaben (einschließlich Bonus) wird sofort Ihrem Konto gutgeschrieben.
+    Zahlen Sie per Karte, Pix, UPI oder Alipay. Stripe wickelt die Zahlung ab. Guthaben und Bonus sind auf Ihrem Konto, sobald die Zahlung bestätigt ist.
   </Step>
 </Steps>
 
@@ -37,22 +38,22 @@ Flatkey verwendet ein Prepaid-Guthabenmodell — Sie laden Guthaben auf Ihr Kont
 - **Sofortige Gutschrift**: Das Bonusguthaben erscheint auf Ihrem Konto, sobald die Zahlung verarbeitet wurde.
 - **Kein Ablaufdatum**: Bonusguthaben und bezahltes Guthaben verbleiben dauerhaft auf Ihrem Konto — es gibt kein Ablaufdatum.
 - **Wie normales Guthaben nutzbar**: Bonusguthaben wird auf die gleiche Weise verbraucht wie bezahltes Guthaben. Es gibt keine Einschränkung, für welche Modelle es verwendet werden kann.
-- **Stapelt sich bei jeder Aufladung**: Jede Aufladung bringt neues Bonusguthaben. Laden Sie dreimal \$200 auf und erhalten Sie insgesamt \$300 Bonusguthaben.
+- **Stapelt sich bei jeder Aufladung**: Jede Aufladung bringt neues Bonusguthaben. Zwei Aufladungen von \$100 bringen \$30 Bonusguthaben.
 
 ## Guthabenverwaltung
 
-Ihr Guthaben wird im Bereich **Guthaben** der Konsole angezeigt. Sie können:
+Ihr Guthaben steht im Bereich **Billing** der Konsole. Sie können:
 
-- Die Aufschlüsselung zwischen bezahltem Guthaben und Bonusguthaben einsehen
-- Den Verlauf aller Aufladetransaktionen mit Datum und Betrag anzeigen
-- E-Mail-Benachrichtigungen bei niedrigem Guthaben unter **Einstellungen → Benachrichtigungen** aktivieren
+- Alle Aufladungen mit Datum, Betrag und Bonus einsehen
+- Die Belege Ihrer Zahlungen öffnen
+- Unter **Profile → Notifications** festlegen, ab welchem Guthaben wir Ihnen eine E-Mail schicken
 
 ## Was passiert, wenn das Guthaben aufgebraucht ist
 
-Wenn Ihr Guthaben auf \$0,00 sinkt, geben API-Anfragen einen `401 Insufficient Balance`-Fehler zurück, bis Sie aufladen. Es gibt keine automatischen Abbuchungen oder Überziehungen — Ihre Anfragen werden einfach gestoppt, bis Sie weiteres Guthaben hinzufügen.
+Wenn Ihr Guthaben aufgebraucht ist, stoppen API-Anfragen mit dem Fehlercode `insufficient_user_quota`, bis Sie Guthaben aufladen. Siehe [Fehler](/de/api-reference/errors). Eine Überziehung gibt es nicht, und wir buchen nur dann automatisch ab, wenn Sie unter **Billing** die automatische Aufladung einschalten.
 
 <Warning>
-  Richten Sie für produktive Workloads eine Benachrichtigung bei niedrigem Guthaben ein, um sicherzustellen, dass Sie aufladen, bevor das Guthaben vollständig aufgebraucht ist. Gehen Sie zu **Einstellungen → Benachrichtigungen**, um den Schwellenwert zu konfigurieren.
+  Richten Sie für produktive Workloads unter **Profile → Notifications** eine Benachrichtigung ein, damit Sie aufladen können, bevor das Guthaben aufgebraucht ist.
 </Warning>
 
 ## Enterprise-Abrechnung

@@ -149,7 +149,7 @@ MCP-сервер Flatkey даёт любому MCP-клиенту пять ин�
 | Параметр | Значение |
 | --- | --- |
 | `prompt` | Что происходит в видео. Обязательный |
-| `model` | Идентификатор видеомодели. По умолчанию `seedance-2.0-pro` |
+| `model` | Идентификатор видеомодели. Указывайте его в каждом вызове, например `seedance-2.0-mini`; встроенное значение по умолчанию, `seedance-2.0-pro`, больше недоступно |
 | `duration` | Длительность в секундах |
 | `ratio` | `16:9`, `9:16`, `4:3`, `3:4`, `21:9`, `1:1` или `adaptive` |
 | `resolution` | Допустимые значения зависят от модели |
@@ -171,7 +171,7 @@ MCP-сервер Flatkey даёт любому MCP-клиенту пять ин�
 {
   "status": "processing",
   "task_id": "task_aaaaaaaaaaaaaaaa",
-  "model": "seedance-2.0-pro",
+  "model": "seedance-2.0-mini",
   "next": "The video is still rendering. Call get_video with task_id \"task_aaaaaaaaaaaaaaaa\" in about 30 seconds."
 }
 ```

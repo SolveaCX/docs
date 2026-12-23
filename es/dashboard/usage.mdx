@@ -25,7 +25,7 @@ El panel de control **Uso** de Flatkey te ofrece visibilidad completa de cada so
 | Campo | Descripción |
 |---|---|
 | **Marca de tiempo** | Cuándo recibió Flatkey la solicitud |
-| **Modelo** | El ID de modelo utilizado (p. ej., `gpt-4o-mini`, `claude-sonnet-4-5`) |
+| **Modelo** | El ID de modelo utilizado (p. ej., `deepseek-v4-flash`, `claude-sonnet-5`) |
 | **Tokens de entrada** | Número de tokens en el prompt |
 | **Tokens de salida** | Número de tokens en la respuesta |
 | **Coste** | Importe deducido de tu saldo por esta solicitud |
@@ -42,7 +42,7 @@ La suma de todos los costes de las solicitudes equivale al saldo total consumido
 
 ## Supervisar tu saldo
 
-Tu saldo actual se muestra en la parte superior de la página Uso y en la sección **Saldo**. Cuando el saldo caiga por debajo de un umbral que tú configures, recibirás una alerta por correo electrónico. Para configurar las alertas, ve a **Configuración → Notificaciones**.
+Tu saldo actual se muestra en la parte superior de la página Uso y en la sección **Facturas**. Cuando el saldo caiga por debajo de un umbral que tú configures, recibirás una alerta por correo electrónico. Para configurar las alertas, ve a **Profile → Notifications**.
 
 <Note>
   El saldo se deduce en tiempo real a medida que se completan las solicitudes. Si una solicitud falla en el lado del proveedor, el coste puede deducirse parcialmente dependiendo de cuántos tokens se procesaron antes del fallo.
@@ -61,8 +61,8 @@ Los registros exportados contienen todos los campos que se muestran en el panel 
 ## Alertas de uso elevado
 
 Para evitar un gasto descontrolado:
-- Establece un **límite de gasto mensual** en **Configuración → Facturación**: las solicitudes se bloquean una vez alcanzado el límite.
-- Usa **Grupos** para establecer cuotas por clave o por aplicación.
+- Asigna a cada clave de API su propia **Quota** en [Claves API](https://console.flatkey.ai/keys) y desactiva **Unlimited Quota**. Cuando la cuota se agota, Flatkey rechaza las solicitudes de esa clave con `403` y el código `insufficient_user_quota`.
+- Configura un aviso de saldo bajo por correo electrónico en **Profile → Notifications**.
 
 <Tip>
   Durante el desarrollo, usa una clave separada con una cuota de gasto establecida en un importe pequeño (p. ej., 5 $). Esto evita que solicitudes accidentales de alto coste agoten tu saldo de producción.

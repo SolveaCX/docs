@@ -32,7 +32,7 @@ client = anthropic.Anthropic(
 
 ```python python
 message = client.messages.create(
-    model="claude-sonnet-4-5",
+    model="claude-sonnet-5-5",
     max_tokens=1024,
     messages=[
         {"role": "user", "content": "Write a Python function to reverse a linked list."}
@@ -46,7 +46,7 @@ print(message.content[0].text)
 
 ```python python
 message = client.messages.create(
-    model="claude-opus-4-5",
+    model="claude-opus-5-5",
     max_tokens=2048,
     system="You are a senior software engineer. Provide concise, idiomatic code.",
     messages=[
@@ -61,8 +61,8 @@ print(message.content[0].text)
 
 ```python python
 with client.messages.stream(
-    model="claude-haiku-4-5-20251001",
-    max_tokens=512,
+    model="claude-haiku-5-5",
+    max_tokens=1024,
     messages=[{"role": "user", "content": "Explain how HTTPS works."}],
 ) as stream:
     for text in stream.text_stream:
@@ -80,8 +80,8 @@ conversation = [
 ]
 
 response = client.messages.create(
-    model="claude-sonnet-4-5",
-    max_tokens=256,
+    model="claude-sonnet-5-5",
+    max_tokens=1024,
     messages=conversation,
 )
 
@@ -90,14 +90,14 @@ print(response.content[0].text)
 
 ## 可用的 Claude 模型
 
-| 模型 | 适用场景 | 输入价格（奖励后） |
+| 模型 | 适用场景 | 输入价格 |
 |---|---|---|
-| `claude-opus-4-5` | 复杂推理、长篇写作 | 约 \$3 / 100 万 tokens |
-| `claude-sonnet-4-5` | 质量与速度均衡 | 约 \$1.6 / 100 万 tokens |
-| `claude-haiku-4-5-20251001` | 快速、经济高效的任务 | 约 \$0.53 / 100 万 tokens |
+| `claude-opus-5-5` | 复杂推理、长篇写作 | \$3.20 / 100 万 tokens |
+| `claude-sonnet-5-5` | 质量与速度均衡 | \$1.60 / 100 万 tokens |
+| `claude-haiku-5-5` | 快速、经济高效的任务 | \$0.08 / 100 万 tokens（单次请求输入不超过 10 万 tokens） |
 
 所有 Claude 模型和最新价格请参阅[模型目录](https://flatkey.ai/models)。
 
 <Tip>
-  你也可以通过 Flatkey 使用 OpenAI SDK 调用 Claude 模型，只需在 `client.chat.completions.create()` 调用中设置 `model="claude-sonnet-4-5"`。请选择最适合项目的 SDK。
+  你也可以通过 Flatkey 使用 OpenAI SDK 调用 Claude 模型，只需在 `client.chat.completions.create()` 调用中设置 `model="claude-sonnet-5-5"`。请选择最适合项目的 SDK。
 </Tip>

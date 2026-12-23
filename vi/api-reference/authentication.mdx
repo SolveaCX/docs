@@ -21,7 +21,7 @@ curl https://router.flatkey.ai/v1/chat/completions \
   -H "Authorization: Bearer $FLATKEY_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-4o-mini",
+    "model": "deepseek-v4-flash",
     "messages": [{"role": "user", "content": "Hello!"}]
   }'
 ```
@@ -41,7 +41,7 @@ Nếu bạn mất key, bạn phải tạo một key mới. Các key cũ vẫn c�
 |---|---|---|
 | `401 Unauthorized` | Key bị thiếu trong yêu cầu | Thêm header `Authorization: Bearer sk-fk-...` |
 | `401 Unauthorized` | Key không hợp lệ hoặc đã bị thu hồi | Tạo key mới trong console |
-| `401 Unauthorized` | Số dư là $0.00 | Nạp tiền tại [console.flatkey.ai](https://console.flatkey.ai) |
+| `402` hoặc `403`, `code` `insufficient_user_quota` | Đã hết số dư hoặc hạn mức của khóa | Nạp tiền trong [Hóa đơn](https://console.flatkey.ai/wallet) hoặc tăng hạn mức trong [Khóa API](https://console.flatkey.ai/keys) |
 | `403 Forbidden` | Key không có quyền truy cập model | Kiểm tra quyền của key trong console |
 
 ### Định dạng phản hồi lỗi
@@ -49,9 +49,9 @@ Nếu bạn mất key, bạn phải tạo một key mới. Các key cũ vẫn c�
 ```json
 {
   "error": {
-    "message": "Invalid API key provided.",
-    "type": "invalid_request_error",
-    "code": "invalid_api_key"
+    "message": "Invalid token (request id: ...)",
+    "type": "new_api_error",
+    "code": ""
   }
 }
 ```

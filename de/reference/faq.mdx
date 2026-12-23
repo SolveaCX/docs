@@ -23,19 +23,19 @@ Diese Seite behandelt die häufigsten Fragen zur Nutzung von Flatkey. Wenn Ihre 
 ## Abrechnung und Preise
 
 <Accordion title="Wie funktioniert die Abrechnung?">
-  Flatkey ist prepaid. Sie laden Ihr Guthaben auf (10 $, 20 $, 200 $ oder individuelle Enterprise-Beträge), und die Kosten jeder API-Anfrage werden in Echtzeit von Ihrem Guthaben abgezogen. Es gibt keine Abonnements oder wiederkehrenden Abbuchungen.
+  Flatkey ist prepaid. Sie laden Ihr Guthaben auf (10 \$, 30 \$, 100 \$, 300 \$ oder einen individuellen Enterprise-Betrag), und die Kosten jeder API-Anfrage werden davon abgezogen. Sie brauchen kein Abonnement, und wir buchen nur dann automatisch ab, wenn Sie die automatische Aufladung einschalten.
 </Accordion>
 
 <Accordion title="Wie funktioniert der Auflade-Bonus?">
-  Jede Aufladung bringt Bonusguthaben: +3 $ auf 10 $, +8 $ auf 20 $, +100 $ auf 200 $. Das Bonusguthaben wird sofort zu Ihrem Guthaben hinzugefügt, läuft nie ab und wird genauso wie bezahltes Guthaben verwendet. Es ist kein Rabattcode – es handelt sich um echtes Guthaben, das in Ihrem Kontostand erscheint.
+  Zu jeder Aufladung gibt es Bonusguthaben: +1 \$ auf 10 \$, +3 \$ auf 30 \$, +15 \$ auf 100 \$, +60 \$ auf 300 \$. Der Bonus ist sofort in Ihrem Guthaben, läuft nie ab und wird wie bezahltes Guthaben verwendet. Es ist kein Rabattcode. Einige ältere Konten sehen andere Beträge ohne Bonus.
 </Accordion>
 
 <Accordion title="Kann ich mehrmals aufladen?">
-  Ja. Sie können so oft aufladen wie Sie möchten, und Sie erhalten bei jeder Aufladung Bonusguthaben. Drei Aufladungen à 200 $ bringen insgesamt 300 $ Bonusguthaben.
+  Ja. Sie können beliebig oft aufladen, und jede Aufladung bringt einen neuen Bonus. Zwei Aufladungen zu je 100 \$ bringen 30 \$ Bonusguthaben.
 </Accordion>
 
 <Accordion title="Was passiert, wenn mein Guthaben auf null sinkt?">
-  API-Anfragen geben einen `401 Insufficient Balance`-Fehler zurück. Es erfolgen keine automatischen Abbuchungen. Laden Sie Ihr Guthaben auf, um fortzufahren. Aktivieren Sie Benachrichtigungen bei niedrigem Guthaben unter **Einstellungen → Benachrichtigungen**, um Unterbrechungen zu vermeiden.
+  API-Anfragen enden mit dem Fehlercode `insufficient_user_quota`, bis Sie aufladen. Automatisch abgebucht wird nur, wenn Sie die automatische Aufladung eingeschaltet haben. Damit Sie vorher eine E-Mail bekommen, richten Sie unter **Profile → Notifications** eine Benachrichtigung ein.
 </Accordion>
 
 ## Kompatibilität und Modelle
@@ -49,7 +49,7 @@ Diese Seite behandelt die häufigsten Fragen zur Nutzung von Flatkey. Wenn Ihre 
 </Accordion>
 
 <Accordion title="Welche Modellnamen soll ich verwenden?">
-  Verwenden Sie dieselben kanonischen Modell-IDs, die Sie auch beim ursprünglichen Anbieter verwenden würden – zum Beispiel `gpt-4o`, `claude-sonnet-4-5`, `gemini-2.5-flash`. Die vollständige Liste finden Sie im [Modellverzeichnis](https://flatkey.ai/models).
+  Verwenden Sie dieselben kanonischen Modell-IDs, die Sie auch beim ursprünglichen Anbieter verwenden würden – zum Beispiel `gpt-5.6-sol`, `claude-sonnet-5`, `gemini-3.6-flash`. Die vollständige Liste finden Sie im [Modellverzeichnis](https://flatkey.ai/models).
 </Accordion>
 
 <Accordion title="Unterstützt Flatkey Streaming?">

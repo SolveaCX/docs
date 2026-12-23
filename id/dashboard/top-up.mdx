@@ -4,31 +4,32 @@ sidebarTitle: "Isi Saldo"
 description: "Tambahkan kredit prabayar ke akun Flatkey Anda. Pelajari tentang tingkatan isi saldo, kredit bonus, dan cara mengelola saldo Anda untuk akses API tanpa gangguan."
 ---
 
-Flatkey menggunakan model saldo prabayar — Anda menambahkan kredit ke akun Anda dan kredit tersebut dikonsumsi seiring penggunaan model oleh permintaan API Anda. Tidak ada langganan atau tagihan berulang. Setiap isi saldo mendapatkan kredit bonus yang langsung dikreditkan ke saldo Anda.
+Flatkey menggunakan saldo prabayar. Anda menambahkan kredit ke akun, dan permintaan API Anda memakainya. Anda tidak perlu berlangganan. Setiap isi saldo di halaman ini disertai kredit bonus yang langsung masuk ke saldo Anda.
 
 ## Tingkatan isi saldo
 
 | Isi saldo | Bonus | Total kredit | Persentase kredit bonus |
 |---|---|---|---|
-| \$10 | +\$3 | \$13 | 30% |
-| \$20 | +\$8 | \$28 | 40% |
-| \$200 | +\$100 | \$300 | **50% (nilai terbaik)** |
+| \$10 | +\$1 | \$11 | 10% |
+| \$30 | +\$3 | \$33 | 10% |
+| \$100 | +\$15 | \$115 | 15% |
+| \$300 | +\$60 | \$360 | 20% |
 
 <Tip>
-  Tingkat isi saldo \$200 mencakup kredit bonus \$100. Penggunaan API model melalui Flatkey berbiaya minimal 20% lebih rendah dari harga API resmi model yang sama.
+  Sebelum membayar, Anda melihat harga dalam mata uang Anda dan bonus Anda. Beberapa akun lama melihat jumlah lain tanpa bonus.
 </Tip>
 
 ## Menambahkan isi saldo
 
 <Steps>
-  <Step title="Buka Saldo">
-    Di [konsol](https://console.flatkey.ai), klik **Saldo** di bilah sisi kiri.
+  <Step title="Buka Billing">
+    Di [konsol](https://console.flatkey.ai/wallet), klik **Billing** di bilah sisi kiri.
   </Step>
   <Step title="Pilih jumlah isi saldo">
-    Pilih \$10, \$20, atau \$200. Kredit bonus ditampilkan sebelum Anda mengonfirmasi.
+    Pilih jumlahnya. Anda melihat bonus sebelum membayar.
   </Step>
   <Step title="Selesaikan pembayaran">
-    Masukkan detail kartu Anda dan konfirmasi. Pembayaran diproses melalui Stripe. Kredit (termasuk bonus) ditambahkan ke saldo Anda segera.
+    Bayar dengan kartu, Pix, UPI, atau Alipay. Stripe memproses pembayaran. Kredit dan bonus masuk ke saldo Anda segera setelah pembayaran dikonfirmasi.
   </Step>
 </Steps>
 
@@ -37,22 +38,22 @@ Flatkey menggunakan model saldo prabayar — Anda menambahkan kredit ke akun And
 - **Kredit instan**: Kredit bonus muncul di saldo Anda segera setelah pembayaran diproses.
 - **Tidak pernah kedaluwarsa**: Kredit bonus dan kredit berbayar keduanya tetap ada di saldo Anda tanpa batas waktu — tidak ada tanggal kedaluwarsa.
 - **Digunakan seperti kredit biasa**: Kredit bonus dikonsumsi dengan cara yang sama seperti kredit berbayar. Tidak ada batasan model mana yang dapat digunakan.
-- **Bertambah setiap saat**: Setiap isi saldo mendapatkan bonus baru. Isi saldo \$200 tiga kali dan dapatkan total \$300 kredit bonus.
+- **Bertambah setiap saat**: Setiap isi saldo mendapatkan bonus baru. Dua kali isi saldo \$100 menghasilkan \$30 kredit bonus.
 
 ## Manajemen saldo
 
-Saldo Anda ditampilkan di bagian **Saldo** pada konsol. Anda dapat:
+Saldo Anda ada di bagian **Billing** pada konsol. Anda dapat:
 
-- Melihat rincian antara kredit berbayar dan kredit bonus
-- Melihat riwayat semua transaksi isi saldo beserta tanggal dan jumlahnya
-- Mengaktifkan notifikasi email saldo rendah dari **Pengaturan → Notifikasi**
+- Melihat semua isi saldo beserta tanggal, jumlah, dan bonusnya
+- Membuka tanda terima pembayaran Anda
+- Mengatur pada saldo berapa kami mengirim email, di **Profile → Notifications**
 
 ## Yang terjadi saat saldo habis
 
-Jika saldo Anda turun ke \$0,00, permintaan API akan mengembalikan error `401 Insufficient Balance` hingga Anda mengisi saldo. Tidak ada tagihan otomatis atau overdraft — permintaan Anda hanya berhenti hingga Anda menambahkan lebih banyak kredit.
+Saat saldo Anda habis, permintaan API berhenti dengan kode kesalahan `insufficient_user_quota` sampai Anda menambahkan kredit. Lihat [Kesalahan](/id/api-reference/errors). Tidak ada overdraft, dan kami hanya menagih secara otomatis jika Anda mengaktifkan isi saldo otomatis di **Billing**.
 
 <Warning>
-  Untuk beban kerja produksi, atur notifikasi saldo rendah untuk memastikan Anda mengisi saldo sebelum saldo habis sepenuhnya. Buka **Pengaturan → Notifikasi** untuk mengonfigurasi ambang batasnya.
+  Untuk beban kerja produksi, atur notifikasi di **Profile → Notifications** agar Anda bisa mengisi saldo sebelum habis.
 </Warning>
 
 ## Penagihan enterprise
