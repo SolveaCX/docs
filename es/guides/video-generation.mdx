@@ -57,6 +57,9 @@ El endpoint acepta dos formatos distintos, y cada modelo solo admite uno de ello
 | `seedance-2.5` | array `content` |
 | `seedance-2.0-pro` | array `content` |
 | `MiniMax-H3` | array `content` |
+| `wan3.0-video`, `wan3.0-video-prime` | array `content` |
+| `happywan`, `happywan-prime` | array `content` |
+| `kling-4.0`, `kling-4.0-flash` | cadena `prompt` |
 | `grok-imagine-video` | cadena `prompt` |
 | `grok-imagine-video-1.5` | cadena `prompt` |
 | `veo-3.1-generate-preview` | cadena `prompt` |
@@ -105,13 +108,16 @@ No existe un conjunto de valores de resolución compartido. Enviar uno no compat
 
 | Modelo | Valores aceptados | Notas |
 | --- | --- | --- |
-| `seedance-2.5` | `480p`, `720p` | `1080p` devuelve `unsupported resolution` |
+| `seedance-2.5` | `480p`, `720p`, `1080p` | |
+| `kling-4.0`, `kling-4.0-flash` | `720p`, `1080p` | |
+| `wan3.0-video`, `wan3.0-video-prime` | `480p`, `720p`, `1080p` | |
+| `happywan`, `happywan-prime` | `480p`, `720p`, `1080p` | |
 | `MiniMax-H3` | `768P`, `2K` | `P` en mayúscula. Otros valores devuelven `resolution must be 768P or 2K` |
 | `grok-imagine-video` | `720p` | La salida es `848x480` independientemente |
 | `veo-3.1-*` | `720p` | |
 
 <Warning>
-  Consulta la guía propia del modelo antes de elegir una resolución. `1080p` es rechazado por `seedance-2.5`, y `720p` es rechazado por `MiniMax-H3`.
+  Consulta la guía propia del modelo antes de elegir una resolución. `480p` es rechazado por `kling-4.0`, y `720p` es rechazado por `MiniMax-H3`.
 </Warning>
 
 ## Parámetros de la solicitud

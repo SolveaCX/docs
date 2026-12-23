@@ -367,6 +367,7 @@
                 "pages": [
                   "guides/codex-cli",
                   "guides/claude-code",
+                  "guides/opencode",
                   "guides/codex-desktop",
                   "guides/janitor-ai-sillytavern"
                 ]
@@ -388,6 +389,8 @@
                     "root": "guides/video-generation",
                     "pages": [
                       "guides/seedance",
+                      "guides/kling-4",
+                      "guides/wan-3",
                       "guides/minimax-h3"
                     ]
                   }
@@ -767,6 +770,7 @@
                 "pages": [
                   "pt/guides/codex-cli",
                   "pt/guides/claude-code",
+                  "pt/guides/opencode",
                   "pt/guides/codex-desktop"
                 ]
               },

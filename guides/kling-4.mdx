@@ -1,0 +1,127 @@
+---
+title: "Generate Kling 4.0 videos with Flatkey"
+sidebarTitle: "Kling 4.0"
+description: "Create Kling 4.0 and Kling 4.0 Flash videos from a prompt or from first and last frames, poll the task, and download the MP4 through Flatkey."
+---
+
+Base URL: `https://router.flatkey.ai`
+
+Use `kling-4.0` or `kling-4.0-flash` to turn a prompt into a video, or to animate between a first and a last frame. Every request follows the same asynchronous workflow: create a task, poll its status, then download the finished MP4.
+
+<CardGroup cols={2}>
+  <Card title="Up to 30 seconds" icon="clock">
+    One request makes a clip of 3 to 30 seconds in `720p` or `1080p`.
+  </Card>
+  <Card title="First and last frame" icon="images">
+    Send one image to start from, and a second one to end on.
+  </Card>
+</CardGroup>
+
+Use this header for every request on this page:
+
+```http
+Authorization: Bearer YOUR_FLATKEY_API_KEY
+```
+
+## Create a video from text
+
+Send `POST /v1/videos` with a `prompt` string. Kling does not use the `content` array that Seedance and MiniMax H3 use.
+
+```bash
+curl --fail-with-body -sS https://router.flatkey.ai/v1/videos \
+  -H "Authorization: Bearer YOUR_FLATKEY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "kling-4.0",
+    "prompt": "A sailboat crosses a calm bay at sunrise, slow aerial shot",
+    "duration": 5,
+    "resolution": "1080p"
+  }'
+```
+
+The response holds a `task_id`. Keep it to poll the task.
+
+To use the lower-cost version, change `model` to `kling-4.0-flash`. The rest of the request stays the same.
+
+## Start from an image
+
+Put the URL of the first frame in `image`. To control where the clip ends, add the URL of the last frame as `metadata.image_tail`.
+
+```bash
+curl --fail-with-body -sS https://router.flatkey.ai/v1/videos \
+  -H "Authorization: Bearer YOUR_FLATKEY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "kling-4.0",
+    "prompt": "The light changes from morning to night while the camera stays still",
+    "image": "https://example.com/first-frame.jpg",
+    "metadata": { "image_tail": "https://example.com/last-frame.jpg" },
+    "duration": 5,
+    "resolution": "1080p"
+  }'
+```
+
+The image URLs must stay reachable while the task runs.
+
+## Request settings
+
+| Field | Required | Supported values |
+| --- | --- | --- |
+| `model` | Yes | `kling-4.0` or `kling-4.0-flash` |
+| `prompt` | Yes | Text |
+| `duration` | Recommended | A whole number from `3` through `30`, in seconds. If you leave it out, the model picks the length |
+| `resolution` | No | `720p` or `1080p`. The default is `1080p` |
+| `image` | No | URL of the first frame |
+| `metadata.image_tail` | No | URL of the last frame. It needs `image` as well |
+
+<Warning>
+  Kling requests are checked strictly. A field that Kling does not use, such as `content`, `video_url`, `ratio`, or `callback_url`, returns `400` before a task is created.
+</Warning>
+
+Kling 4.0 on Flatkey does not take reference videos. For video references or video editing, use [Wan 3.0 and HappyWan](/guides/wan-3) or [Seedance](/guides/seedance).
+
+## Poll the task and download the video
+
+```python
+import os, time, requests
+
+BASE = "https://router.flatkey.ai/v1"
+HEAD = {"Authorization": f"Bearer {os.environ['FLATKEY_API_KEY']}"}
+
+created = requests.post(f"{BASE}/videos", headers=HEAD, json={
+    "model": "kling-4.0",
+    "prompt": "A sailboat crosses a calm bay at sunrise, slow aerial shot",
+    "duration": 5,
+    "resolution": "1080p",
+})
+created.raise_for_status()
+task_id = created.json()["task_id"]
+
+while True:
+    time.sleep(15)
+    task = requests.get(f"{BASE}/videos/{task_id}", headers=HEAD).json()
+    if task["status"] == "completed":
+        video = requests.get(task["metadata"]["url"], headers=HEAD)
+        open("kling.mp4", "wb").write(video.content)
+        break
+    if task["status"] == "failed":
+        raise RuntimeError(task)
+```
+
+For the list of task states, see [Poll the task](/guides/video-generation#poll-the-task).
+
+## Billing
+
+You pay for each second of the finished video, at the rate for its resolution. While a task runs without a `duration`, Flatkey reserves credit for 30 seconds and returns what the clip does not use.
+
+See the live rates in the [model directory](https://flatkey.ai/models).
+
+## Troubleshooting
+
+| Message | What to do |
+| --- | --- |
+| `prompt is required` | Send `prompt` as a string. |
+| `duration must be between 3 and 30 seconds` | Send a whole number in that range. |
+| `resolution must be 720p or 1080p` | Use one of these two values. |
+| `image is required when metadata.image_tail is set` | Add the first frame as `image`. |
+| `provide one first frame and an optional metadata.image_tail` | Send one first frame only. |

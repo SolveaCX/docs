@@ -1,0 +1,101 @@
+---
+title: "Use o DeepSeek no OpenCode com uma chave do Flatkey"
+sidebarTitle: "OpenCode"
+description: "Adicione o Flatkey ao OpenCode com um único arquivo de configuração e continue programando com o DeepSeek V4.1 Flash quando a cota grátis do OpenCode acabar. Você paga pelos tokens que usa, sem plano mensal."
+---
+
+O [OpenCode](https://opencode.ai) é um agente de programação de código aberto que roda no seu terminal. Ele oferece alguns modelos de graça, até um limite. Quando você chega a esse limite, pode conectar o seu próprio provedor. Com uma chave do Flatkey você continua programando com o DeepSeek V4.1 Flash e paga só pelos tokens que usar.
+
+<Card title="Criar uma chave do Flatkey" icon="key" href="https://console.flatkey.ai/sign-up?redirect=%2Fkeys&lng=pt&utm_source=docs&utm_medium=guide&utm_campaign=docs_opencode_pt">
+  Contas novas podem pagar R$ 5 (US$ 1) e receber R$ 25 (US$ 5) em créditos no primeiro pagamento, até 31 de dezembro de 2026.
+</Card>
+
+## O que você precisa
+
+- OpenCode, versão 1 ou 2.
+- Uma conta Flatkey com saldo. Você pode pagar com Pix ou cartão.
+- Uma chave de API do Flatkey. As chaves começam com `sk-fk-`.
+
+## Passo 1: Crie o arquivo de configuração
+
+Salve este arquivo como `~/.config/opencode/opencode.json` e troque `sk-fk-...` pela sua chave:
+
+```json ~/.config/opencode/opencode.json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "flatkey/deepseek-v4-1-flash-1214",
+  "provider": {
+    "flatkey": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Flatkey",
+      "options": {
+        "baseURL": "https://router.flatkey.ai/v1",
+        "apiKey": "sk-fk-..."
+      },
+      "models": {
+        "deepseek-v4-1-flash-1214": { "name": "DeepSeek V4.1 Flash", "limit": { "context": 200000, "output": 32000 } },
+        "deepseek-v4-flash": { "name": "DeepSeek V4 Flash", "limit": { "context": 200000, "output": 32000 } },
+        "glm-5.4": { "name": "GLM 5.4", "limit": { "context": 200000, "output": 32000 } },
+        "qwen4-max": { "name": "Qwen4 Max", "limit": { "context": 200000, "output": 32000 } },
+        "kimi-k3.1-pro": { "name": "Kimi K3.1 Pro", "limit": { "context": 200000, "output": 32000 } }
+      }
+    }
+  }
+}
+```
+
+No Windows, a pasta `.config` fica dentro da sua pasta de usuário. Se você já tem esse arquivo, copie só o bloco `"flatkey"` para dentro da sua seção `"provider"`.
+
+<Warning>
+  A sua chave fica nesse arquivo. Não envie o arquivo para um repositório e não mostre a chave em vídeo. Para deixar a chave fora do arquivo, escreva `"apiKey": "{env:FLATKEY_API_KEY}"` e defina a variável `FLATKEY_API_KEY` no seu terminal.
+</Warning>
+
+## Passo 2: Faça um teste
+
+Rode este comando no terminal:
+
+```bash
+opencode run -m flatkey/deepseek-v4-1-flash-1214 "Diga oi"
+```
+
+Se vier uma resposta, a chave e o arquivo estão certos. Depois abra o OpenCode no seu projeto:
+
+```bash
+opencode
+```
+
+O DeepSeek V4.1 Flash já vem selecionado. Digite `/models` para trocar por outro modelo do grupo **Flatkey**.
+
+## Quanto custa
+
+Preços do `deepseek-v4-1-flash-1214` em 22 de dezembro de 2026, em dólares:
+
+| 1 milhão de tokens | Fora do pico | Horário de pico |
+| - | - | - |
+| Entrada | US$ 0,12 | US$ 0,24 |
+| Entrada em cache | US$ 0,0024 | US$ 0,0048 |
+| Saída | US$ 0,48 | US$ 0,96 |
+
+O horário de pico vai das 01:00 às 04:00 e das 06:00 às 10:00 UTC, de segunda a sexta, menos nos feriados da China. No horário de Brasília, isso é das 22h à 1h (de domingo a quinta) e das 3h às 7h (de segunda a sexta). Todos os preços atuais estão em [flatkey.ai/pt/models](https://flatkey.ai/pt/models).
+
+A cada passo, o OpenCode envia de novo a conversa e os arquivos que leu. A maior parte disso se repete, então costuma ser cobrada como entrada em cache. Segundo as estatísticas do próprio OpenCode, uma sessão média no DeepSeek V4.1 Flash usa 4,1 milhões de tokens, e 97% da entrada vem do cache. Com 10 mil tokens de saída, uma sessão assim custa cerca de US$ 0,03 (R$ 0,15) no Flatkey, fora do pico.
+
+Para gastar menos:
+
+- Comece uma sessão nova para cada tarefa. Uma sessão muito longa envia o histórico inteiro a cada passo.
+- Mantenha o limite de `context` em 200.000 tokens. Assim o OpenCode resume uma conversa longa mais cedo, e os próximos passos custam menos. Os modelos deste arquivo aceitam cerca de 1 milhão de tokens, então aumente o número se o seu projeto precisar.
+- Dê à chave do OpenCode um limite de crédito próprio em **Chaves de API**. Quando o limite acaba, a chave para, e o resto do seu saldo fica guardado.
+
+Cada requisição aparece com tokens e custo em **Registros de uso** no [Console do Flatkey](https://console.flatkey.ai/usage-logs/common).
+
+## Erros comuns e soluções
+
+| O que aparece | Causa provável | O que fazer |
+| - | - | - |
+| "Invalid token" ou "Token inválido" | A chave tem um erro, está incompleta ou foi excluída | Copie a chave de novo ou crie outra em [Chaves de API](https://console.flatkey.ai/keys) |
+| Um erro de cota ou de saldo | O seu saldo é zero, ou a chave chegou ao limite de crédito | [Recarregue](https://console.flatkey.ai/wallet) ou aumente o limite da chave |
+| O grupo **Flatkey** não aparece em `/models` | O arquivo está na pasta errada, ou falta uma vírgula ou uma chave `}` | Confira o caminho `~/.config/opencode/opencode.json` e copie o arquivo de novo |
+
+<Note>
+  O OpenCode é um projeto independente. Ele não é um produto do Flatkey.
+</Note>
