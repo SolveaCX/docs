@@ -12,16 +12,20 @@ Flatkey ofrece dos familias de API de imagen. Usa los endpoints `/v1/images/gene
 
 ## Modelos de imagen compatibles
 
-| Modelo | API | Precio oficial | Precio con bonificación |
-|---|---|---|---|
-| `gpt-image-2` | OpenAI Images API | $6.65 / 1M tokens | ~$3.99 / 1M tokens |
-| `gemini-3-pro-image` | API nativa de Gemini | $2.00 / 1M tokens | ~$1.20 / 1M tokens |
-| `gemini-2.5-flash-image` | API nativa de Gemini | $0.30 / 1M tokens | ~$0.18 / 1M tokens |
-| `gemini-3.1-flash-image` | API nativa de Gemini | Ver el panel | Ver el panel |
-| `gemini-3.1-flash-lite-image` | API nativa de Gemini | Ver el panel | Ver el panel |
-| `nano-banana-pro-preview` | API nativa de Gemini | Ver el panel | Ver el panel |
+| Modelo | API |
+|---|---|
+| `gpt-image-2.6-flare` | OpenAI Images API |
+| `gpt-image-2.6-sunburst` | OpenAI Images API |
+| `gpt-image-2` | OpenAI Images API |
+| `gemini-nano-banana-3` | API nativa de Gemini |
+| `gemini-3-pro-image` | API nativa de Gemini |
+| `gemini-2.5-flash-image` | API nativa de Gemini |
+| `gemini-3.1-flash-image` | API nativa de Gemini |
+| `gemini-3.1-flash-lite-image` | API nativa de Gemini |
 
 Consulta el [Directorio de modelos](https://flatkey.ai/models) para ver la lista completa de modelos y los precios actuales.
+
+OpenAI desactiva `gpt-image-2` el 10 de febrero de 2027. Para proyectos nuevos, usa `gpt-image-2.6-flare` con la misma solicitud.
 
 ## Usar gpt-image-2
 
@@ -221,6 +225,10 @@ writeFileSync(`generated.${suffix}`, Buffer.from(image.data, "base64"));
 
 <ParamField body="generationConfig.responseModalities" type="array" required>
   Modalidades de respuesta. Usa `["TEXT", "IMAGE"]` para texto e imágenes, o `["IMAGE"]` para solicitar solo imágenes.
+</ParamField>
+
+<ParamField body="generationConfig.imageConfig" type="object">
+  Formato y tamaño de la imagen. `aspectRatio` recibe una proporción como `"16:9"`, `"9:16"` o `"1:1"`. `imageSize` recibe `"1K"`, `"2K"` o `"4K"`. `gemini-3.1-flash-lite-image` solo genera imágenes de 1K, y `gemini-2.5-flash-image` ignora ambos campos.
 </ParamField>
 
 <ParamField body="model" type="string" required>

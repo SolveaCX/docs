@@ -12,16 +12,20 @@ Flatkey предоставляет два семейства API для рабо
 
 ## Поддерживаемые модели для работы с изображениями
 
-| Модель | API | Официальная цена | Цена после бонуса |
-|---|---|---|---|
-| `gpt-image-2` | OpenAI Images API | $6.65 / 1M токенов | ~$3.99 / 1M токенов |
-| `gemini-3-pro-image` | Нативный Gemini API | $2.00 / 1M токенов | ~$1.20 / 1M токенов |
-| `gemini-2.5-flash-image` | Нативный Gemini API | $0.30 / 1M токенов | ~$0.18 / 1M токенов |
-| `gemini-3.1-flash-image` | Нативный Gemini API | См. панель управления | См. панель управления |
-| `gemini-3.1-flash-lite-image` | Нативный Gemini API | См. панель управления | См. панель управления |
-| `nano-banana-pro-preview` | Нативный Gemini API | См. панель управления | См. панель управления |
+| Модель | API |
+|---|---|
+| `gpt-image-2.6-flare` | OpenAI Images API |
+| `gpt-image-2.6-sunburst` | OpenAI Images API |
+| `gpt-image-2` | OpenAI Images API |
+| `gemini-nano-banana-3` | Нативный Gemini API |
+| `gemini-3-pro-image` | Нативный Gemini API |
+| `gemini-2.5-flash-image` | Нативный Gemini API |
+| `gemini-3.1-flash-image` | Нативный Gemini API |
+| `gemini-3.1-flash-lite-image` | Нативный Gemini API |
 
 Полный список моделей и актуальные цены см. в [Каталоге моделей](https://flatkey.ai/models).
+
+OpenAI отключает `gpt-image-2` 10 февраля 2027 года. Для новых проектов используйте `gpt-image-2.6-flare` с тем же запросом.
 
 ## Использование gpt-image-2
 
@@ -221,6 +225,10 @@ writeFileSync(`generated.${suffix}`, Buffer.from(image.data, "base64"));
 
 <ParamField body="generationConfig.responseModalities" type="array" required>
   Модальности ответа. Используйте `["TEXT", "IMAGE"]` для текста и изображений или `["IMAGE"]`, чтобы запросить только изображения.
+</ParamField>
+
+<ParamField body="generationConfig.imageConfig" type="object">
+  Формат и размер изображения. `aspectRatio` принимает соотношение сторон, например `"16:9"`, `"9:16"` или `"1:1"`. `imageSize` принимает `"1K"`, `"2K"` или `"4K"`. `gemini-3.1-flash-lite-image` создаёт изображения только в 1K, а `gemini-2.5-flash-image` игнорирует оба поля.
 </ParamField>
 
 <ParamField body="model" type="string" required>

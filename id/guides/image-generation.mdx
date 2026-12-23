@@ -12,16 +12,20 @@ Flatkey menyediakan dua keluarga API gambar. Gunakan endpoint `/v1/images/genera
 
 ## Model gambar yang didukung
 
-| Model | API | Harga resmi | Harga setelah bonus |
-|---|---|---|---|
-| `gpt-image-2` | OpenAI Images API | $6.65 / 1M token | ~$3.99 / 1M token |
-| `gemini-3-pro-image` | Native Gemini API | $2.00 / 1M token | ~$1.20 / 1M token |
-| `gemini-2.5-flash-image` | Native Gemini API | $0.30 / 1M token | ~$0.18 / 1M token |
-| `gemini-3.1-flash-image` | Native Gemini API | Lihat dasbor | Lihat dasbor |
-| `gemini-3.1-flash-lite-image` | Native Gemini API | Lihat dasbor | Lihat dasbor |
-| `nano-banana-pro-preview` | Native Gemini API | Lihat dasbor | Lihat dasbor |
+| Model | API |
+|---|---|
+| `gpt-image-2.6-flare` | OpenAI Images API |
+| `gpt-image-2.6-sunburst` | OpenAI Images API |
+| `gpt-image-2` | OpenAI Images API |
+| `gemini-nano-banana-3` | Native Gemini API |
+| `gemini-3-pro-image` | Native Gemini API |
+| `gemini-2.5-flash-image` | Native Gemini API |
+| `gemini-3.1-flash-image` | Native Gemini API |
+| `gemini-3.1-flash-lite-image` | Native Gemini API |
 
 Lihat [Direktori Model](https://flatkey.ai/models) untuk daftar model lengkap dan harga terkini.
+
+OpenAI menonaktifkan `gpt-image-2` pada 10 Februari 2027. Untuk proyek baru, gunakan `gpt-image-2.6-flare` dengan permintaan yang sama.
 
 ## Gunakan gpt-image-2
 
@@ -221,6 +225,10 @@ writeFileSync(`generated.${suffix}`, Buffer.from(image.data, "base64"));
 
 <ParamField body="generationConfig.responseModalities" type="array" required>
   Modalitas respons. Gunakan `["TEXT", "IMAGE"]` untuk teks dan gambar, atau `["IMAGE"]` untuk meminta gambar saja.
+</ParamField>
+
+<ParamField body="generationConfig.imageConfig" type="object">
+  Format dan ukuran gambar. `aspectRatio` menerima rasio seperti `"16:9"`, `"9:16"`, atau `"1:1"`. `imageSize` menerima `"1K"`, `"2K"`, atau `"4K"`. `gemini-3.1-flash-lite-image` hanya membuat gambar 1K, dan `gemini-2.5-flash-image` mengabaikan kedua field tersebut.
 </ParamField>
 
 <ParamField body="model" type="string" required>

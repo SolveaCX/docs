@@ -12,16 +12,20 @@ Flatkeyは2つの画像APIファミリーを提供しています。`gpt-image-2
 
 ## サポートされている画像モデル
 
-| モデル | API | 公式価格 | ボーナス適用後の価格 |
-|---|---|---|---|
-| `gpt-image-2` | OpenAI Images API | $6.65 / 1Mトークン | 約$3.99 / 1Mトークン |
-| `gemini-3-pro-image` | ネイティブGemini API | $2.00 / 1Mトークン | 約$1.20 / 1Mトークン |
-| `gemini-2.5-flash-image` | ネイティブGemini API | $0.30 / 1Mトークン | 約$0.18 / 1Mトークン |
-| `gemini-3.1-flash-image` | ネイティブGemini API | ダッシュボードを参照 | ダッシュボードを参照 |
-| `gemini-3.1-flash-lite-image` | ネイティブGemini API | ダッシュボードを参照 | ダッシュボードを参照 |
-| `nano-banana-pro-preview` | ネイティブGemini API | ダッシュボードを参照 | ダッシュボードを参照 |
+| モデル | API |
+|---|---|
+| `gpt-image-2.6-flare` | OpenAI Images API |
+| `gpt-image-2.6-sunburst` | OpenAI Images API |
+| `gpt-image-2` | OpenAI Images API |
+| `gemini-nano-banana-3` | ネイティブGemini API |
+| `gemini-3-pro-image` | ネイティブGemini API |
+| `gemini-2.5-flash-image` | ネイティブGemini API |
+| `gemini-3.1-flash-image` | ネイティブGemini API |
+| `gemini-3.1-flash-lite-image` | ネイティブGemini API |
 
 完全なモデル一覧と最新の料金については[モデルディレクトリ](https://flatkey.ai/models)をご覧ください。
+
+OpenAIは2027年2月10日に`gpt-image-2`の提供を終了します。新しいプロジェクトでは、同じリクエストで`gpt-image-2.6-flare`を使用してください。
 
 ## gpt-image-2を使用する
 
@@ -221,6 +225,10 @@ writeFileSync(`generated.${suffix}`, Buffer.from(image.data, "base64"));
 
 <ParamField body="generationConfig.responseModalities" type="array" required>
   レスポンスのモダリティ。テキストと画像には`["TEXT", "IMAGE"]`を、画像のみを要求する場合は`["IMAGE"]`を使用してください。
+</ParamField>
+
+<ParamField body="generationConfig.imageConfig" type="object">
+  画像の比率とサイズ。`aspectRatio`には`"16:9"`、`"9:16"`、`"1:1"`などの比率を、`imageSize`には`"1K"`、`"2K"`、`"4K"`のいずれかを指定します。`gemini-3.1-flash-lite-image`は1Kの画像のみを生成し、`gemini-2.5-flash-image`はどちらのフィールドも無視します。
 </ParamField>
 
 <ParamField body="model" type="string" required>

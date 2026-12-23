@@ -12,16 +12,20 @@ Flatkey stellt zwei Bild-API-Familien bereit. Verwenden Sie die OpenAI-kompatibl
 
 ## Unterstützte Bildmodelle
 
-| Modell | API | Offizieller Preis | Preis nach Bonus |
-|---|---|---|---|
-| `gpt-image-2` | OpenAI Images API | $6.65 / 1M Tokens | ~$3.99 / 1M Tokens |
-| `gemini-3-pro-image` | Native Gemini API | $2.00 / 1M Tokens | ~$1.20 / 1M Tokens |
-| `gemini-2.5-flash-image` | Native Gemini API | $0.30 / 1M Tokens | ~$0.18 / 1M Tokens |
-| `gemini-3.1-flash-image` | Native Gemini API | Siehe Dashboard | Siehe Dashboard |
-| `gemini-3.1-flash-lite-image` | Native Gemini API | Siehe Dashboard | Siehe Dashboard |
-| `nano-banana-pro-preview` | Native Gemini API | Siehe Dashboard | Siehe Dashboard |
+| Modell | API |
+|---|---|
+| `gpt-image-2.6-flare` | OpenAI Images API |
+| `gpt-image-2.6-sunburst` | OpenAI Images API |
+| `gpt-image-2` | OpenAI Images API |
+| `gemini-nano-banana-3` | Native Gemini API |
+| `gemini-3-pro-image` | Native Gemini API |
+| `gemini-2.5-flash-image` | Native Gemini API |
+| `gemini-3.1-flash-image` | Native Gemini API |
+| `gemini-3.1-flash-lite-image` | Native Gemini API |
 
 Die vollständige Modellliste und aktuelle Preise finden Sie im [Modellverzeichnis](https://flatkey.ai/models).
+
+OpenAI schaltet `gpt-image-2` am 10. Februar 2027 ab. Verwenden Sie für neue Projekte `gpt-image-2.6-flare` mit derselben Anfrage.
 
 ## gpt-image-2 verwenden
 
@@ -221,6 +225,10 @@ writeFileSync(`generated.${suffix}`, Buffer.from(image.data, "base64"));
 
 <ParamField body="generationConfig.responseModalities" type="array" required>
   Antwort-Modalitäten. Verwenden Sie `["TEXT", "IMAGE"]` für Text und Bilder oder `["IMAGE"]`, um nur Bilder anzufordern.
+</ParamField>
+
+<ParamField body="generationConfig.imageConfig" type="object">
+  Format und Größe des Bildes. `aspectRatio` erwartet ein Seitenverhältnis wie `"16:9"`, `"9:16"` oder `"1:1"`. `imageSize` erwartet `"1K"`, `"2K"` oder `"4K"`. `gemini-3.1-flash-lite-image` erzeugt nur 1K-Bilder, und `gemini-2.5-flash-image` ignoriert beide Felder.
 </ParamField>
 
 <ParamField body="model" type="string" required>
