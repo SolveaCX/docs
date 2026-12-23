@@ -1,7 +1,7 @@
 ---
 title: "Flatkey API-Fehler: HTTP-Statuscodes und Fehlerbehebung"
 sidebarTitle: "Fehler"
-description: "Referenz für alle HTTP-Fehlercodes der Flatkey API, Fehlerantwortformate und empfohlene Lösungen für 400-, 401-, 403-, 429-, 500- und 503-Antworten."
+description: "Referenz für alle HTTP-Fehlercodes der Flatkey API, Fehlerantwortformate und empfohlene Lösungen für 400-, 401-, 402-, 403-, 429-, 500- und 503-Antworten."
 ---
 
 Flatkey gibt standardmäßige HTTP-Statuscodes zusammen mit einem JSON-Fehlerobjekt zurück, das beschreibt, was schiefgelaufen ist. Fehlerantworten folgen demselben Format wie die OpenAI API, sodass vorhandener Fehlerbehandlungscode ohne Änderungen funktioniert.
@@ -13,12 +13,17 @@ Alle Fehler geben ein JSON-Objekt mit einem `error`-Feld zurück:
 ```json
 {
   "error": {
-    "message": "A human-readable description of the error.",
-    "type": "invalid_request_error",
-    "code": "invalid_api_key"
+    "message": "Invalid token (request id: ...)",
+    "type": "new_api_error",
+    "code": ""
   }
 }
 ```
+
+- `message` sagt, was schiefgelaufen ist, und endet mit einer Anfrage-ID. Geben Sie diese ID an, wenn Sie an [support@flatkey.ai](mailto:support@flatkey.ai) schreiben.
+- Vergleichen Sie `message` nicht im Code: Der Text kann sich ändern. Verwenden Sie den HTTP-Status und `code`.
+- `code` ist bei vielen Fehlern leer. Diese Seite nennt den Wert dort, wo er hilft.
+- `/v1/messages` folgt dem Format von Anthropic. Fehler kommen dort teils ohne `code` an. Prüfen Sie dann den HTTP-Status.
 
 ## HTTP-Statuscodes
 
@@ -26,139 +31,78 @@ Alle Fehler geben ein JSON-Objekt mit einem `error`-Feld zurück:
 
 Der Anfrage-Body ist fehlerhaft oder es fehlt ein Pflichtfeld.
 
-```json
-{
-  "error": {
-    "message": "Missing required field: model",
-    "type": "invalid_request_error",
-    "code": "missing_required_field"
-  }
-}
-```
-
-**Häufige Ursachen:**
-- Fehlendes `model`- oder `messages`-Feld bei Chat-Completions
-- Ungültiges JSON im Anfrage-Body
-- Das `messages`-Array ist leer
+| `message` | Lösung |
+|---|---|
+| `Model name not specified, model name cannot be empty` | Fügen Sie `model` zum Anfragetext hinzu. |
+| `field messages is required` | Fügen Sie `messages` mit mindestens einer Nachricht hinzu. |
+| `Invalid request: invalid JSON request body` | Senden Sie gültiges JSON und den Header `Content-Type: application/json`. |
 
 ---
 
 ### 401 Unauthorized
 
-Die Authentifizierung ist fehlgeschlagen. Entweder ist der Schlüssel ungültig, fehlt oder das Kontoguthaben beträgt null.
+Die Anfrage enthält keinen gültigen API-Schlüssel. Ein leeres Guthaben ist kein `401`: siehe `insufficient_user_quota` weiter unten.
+
+| `message` | Lösung |
+|---|---|
+| `Token not provided` | Senden Sie den Header `Authorization: Bearer sk-fk-...`. |
+| `Invalid token` | Prüfen Sie den Schlüssel auf Tippfehler oder erstellen Sie unter [API Keys](https://console.flatkey.ai/keys) einen neuen. |
+| `This token has expired` | Erstellen Sie unter [API Keys](https://console.flatkey.ai/keys) einen neuen Schlüssel. |
+
+---
+
+### 402 / 403: `insufficient_user_quota`
+
+Für diese Anfrage ist kein Guthaben mehr da. Der Status ist `402` oder `403`, prüfen Sie deshalb `code`. Wiederholen Sie die Anfrage nicht: Die Antwort ändert sich erst, wenn Sie Guthaben aufladen oder das Limit erhöhen.
 
 ```json
 {
   "error": {
-    "message": "Invalid API key provided.",
-    "type": "authentication_error",
-    "code": "invalid_api_key"
+    "message": "Insufficient user quota, remaining quota: ... (request id: ...)",
+    "type": "new_api_error",
+    "code": "insufficient_user_quota"
   }
 }
 ```
 
-**Häufige Ursachen und Lösungen:**
-
-| `code`-Wert | Ursache | Lösung |
-|---|---|---|
-| `invalid_api_key` | Schlüssel fehlt, ist fehlerhaft oder wurde widerrufen | Schlüssel prüfen und neu generieren |
-| `insufficient_balance` | Kontoguthaben beträgt $0.00 | Guthaben aufladen unter [console.flatkey.ai](https://console.flatkey.ai) |
+| `message` | Lösung |
+|---|---|
+| `Insufficient user quota` | Ihr Guthaben ist aufgebraucht. Laden Sie es unter [Billing](https://console.flatkey.ai/wallet) auf. |
+| `This token has insufficient quota` | Der Schlüssel hat sein eigenes Ausgabenlimit erreicht. Erhöhen Sie es unter [API Keys](https://console.flatkey.ai/keys) oder verwenden Sie einen anderen Schlüssel. |
 
 ---
 
 ### 403 Forbidden
 
-Der API-Schlüssel hat keine Berechtigung, auf das angeforderte Modell zuzugreifen.
+Der Schlüssel ist gültig, darf diese Anfrage aber nicht stellen. Häufige Ursachen:
 
-```json
-{
-  "error": {
-    "message": "This key does not have access to model claude-opus-4-5.",
-    "type": "permission_error",
-    "code": "model_not_allowed"
-  }
-}
-```
-
-**Lösung:** Überprüfen Sie die Modellzugriffseinstellungen für diesen Schlüssel in der [Konsole](https://console.flatkey.ai/keys).
+- Der Schlüssel ist auf bestimmte Modelle beschränkt. Fügen Sie das Modell unter [API Keys](https://console.flatkey.ai/keys) zum Schlüssel hinzu.
+- Der Schlüssel ist deaktiviert. Aktivieren Sie ihn oder verwenden Sie einen anderen.
+- Der Schlüssel akzeptiert nur bestimmte IP-Adressen. Fügen Sie Ihre zur IP-Whitelist des Schlüssels hinzu.
 
 ---
 
-### 404 Not Found
+### 404 / 503: `model_not_found`
 
-Die Modell-ID wird von Flatkey nicht erkannt.
-
-```json
-{
-  "error": {
-    "message": "Model 'gpt-unknown' not found.",
-    "type": "invalid_request_error",
-    "code": "model_not_found"
-  }
-}
-```
-
-**Lösung:** Überprüfen Sie die Modell-ID im [Modellverzeichnis](https://flatkey.ai/models). IDs sind Groß-/Kleinschreibung-sensitiv.
+Die Modell-ID ist unbekannt, oder das Modell ist gerade nicht verfügbar. Kopieren Sie die genaue ID aus dem [Modellverzeichnis](https://flatkey.ai/models): Groß- und Kleinschreibung zählt. Wenn die ID stimmt, verwenden Sie ein anderes Modell.
 
 ---
 
 ### 429 Too Many Requests
 
-Ihr Schlüssel hat das Ratenlimit überschritten.
-
-```json
-{
-  "error": {
-    "message": "Rate limit exceeded. Please retry after 1 second.",
-    "type": "rate_limit_error",
-    "code": "rate_limit_exceeded"
-  }
-}
-```
-
-**Lösung:** Implementieren Sie exponentielles Backoff und wiederholen Sie die Anfrage. Kontaktieren Sie [support@flatkey.ai](mailto:support@flatkey.ai), wenn Sie höhere Ratenlimits benötigen.
+Sie haben in kurzer Zeit zu viele Anfragen gesendet, oder das Modell ist ausgelastet. Warten Sie und wiederholen Sie die Anfrage mit exponentiellem Backoff. Schreiben Sie an [support@flatkey.ai](mailto:support@flatkey.ai), wenn Sie höhere Limits brauchen.
 
 ---
 
-### 500 Internal Server Error
+### 500, 502, 503, 504
 
-Beim Verarbeiten Ihrer Anfrage ist ein unerwarteter Fehler aufgetreten.
-
-```json
-{
-  "error": {
-    "message": "The model encountered an error processing your request.",
-    "type": "api_error",
-    "code": "internal_error"
-  }
-}
-```
-
-**Lösung:** Wiederholen Sie die Anfrage. Wenn der Fehler weiterhin besteht, kontaktieren Sie [support@flatkey.ai](mailto:support@flatkey.ai).
-
----
-
-### 503 Service Unavailable
-
-Der Modellanbieter ist vorübergehend nicht verfügbar.
-
-```json
-{
-  "error": {
-    "message": "Upstream provider temporarily unavailable. Please retry.",
-    "type": "service_error",
-    "code": "upstream_unavailable"
-  }
-}
-```
-
-**Lösung:** Wiederholen Sie die Anfrage mit exponentiellem Backoff. Das Problem löst sich in der Regel innerhalb von Sekunden. Wenn es weiterhin besteht, kontaktieren Sie [support@flatkey.ai](mailto:support@flatkey.ai).
+Das Modell ist ausgefallen oder hat nicht rechtzeitig geantwortet. Warten Sie einen Moment und senden Sie die Anfrage erneut. Wenn sie wieder fehlschlägt, wechseln Sie das Modell. Wenn das Problem bleibt, senden Sie die Anfrage-ID an [support@flatkey.ai](mailto:support@flatkey.ai).
 
 ---
 
 ## Wiederholungsstrategie
 
-Bei `429`-, `500`- und `503`-Fehlern sollten Sie exponentielles Backoff implementieren:
+Wiederholen Sie `429`, `500`, `502`, `503` und `504` mit exponentiellem Backoff, nicht aber `model_not_found`:
 
 ```python python
 import time
@@ -181,7 +125,7 @@ def call_with_retry(model, messages, max_retries=5):
             wait = (2 ** attempt) + random.uniform(0, 1)
             time.sleep(wait)
         except APIStatusError as e:
-            if e.status_code in (500, 503):
+            if e.status_code in (500, 502, 503, 504) and e.code != "model_not_found":
                 wait = (2 ** attempt) + random.uniform(0, 1)
                 time.sleep(wait)
             else:

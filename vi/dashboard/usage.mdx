@@ -25,7 +25,7 @@ Bảng điều khiển **Sử dụng** của Flatkey cho bạn toàn quyền the
 | Trường | Mô tả |
 |---|---|
 | **Dấu thời gian** | Thời điểm Flatkey nhận yêu cầu |
-| **Model** | ID model được dùng (ví dụ: `gpt-4o-mini`, `claude-sonnet-4-5`) |
+| **Model** | ID model được dùng (ví dụ: `deepseek-v4-flash`, `claude-sonnet-5`) |
 | **Token đầu vào** | Số lượng token trong câu lệnh |
 | **Token đầu ra** | Số lượng token trong kết quả trả về |
 | **Chi phí** | Số tiền trừ từ số dư cho yêu cầu này |
@@ -42,7 +42,7 @@ Tổng chi phí của tất cả yêu cầu bằng tổng số dư đã tiêu th
 
 ## Theo dõi số dư
 
-Số dư hiện tại của bạn được hiển thị ở đầu trang Sử dụng và trong mục **Số dư**. Khi số dư giảm xuống dưới ngưỡng bạn đã đặt, bạn sẽ nhận được cảnh báo qua email. Để cấu hình cảnh báo, vào **Cài đặt → Thông báo**.
+Số dư hiện tại của bạn được hiển thị ở đầu trang Sử dụng và trong mục **Hóa đơn**. Khi số dư giảm xuống dưới ngưỡng bạn đã đặt, bạn sẽ nhận được cảnh báo qua email. Để cấu hình cảnh báo, vào **Hồ sơ → Thông báo**.
 
 <Note>
   Số dư bị trừ theo thời gian thực khi yêu cầu hoàn tất. Nếu một yêu cầu thất bại ở phía nhà cung cấp, chi phí vẫn có thể bị trừ một phần tùy thuộc vào số lượng token đã được xử lý trước khi xảy ra lỗi.
@@ -61,8 +61,8 @@ Nhật ký đã xuất chứa tất cả các trường hiển thị trên bản
 ## Cảnh báo sử dụng cao
 
 Để tránh chi tiêu vượt mức:
-- Đặt **hạn mức chi tiêu hàng tháng** trong **Cài đặt → Thanh toán** — các yêu cầu sẽ bị chặn khi đạt hạn mức.
-- Dùng **Nhóm** để đặt hạn ngạch theo khóa hoặc theo ứng dụng.
+- Đặt **Hạn ngạch** riêng cho từng khóa API trong [Khóa API](https://console.flatkey.ai/keys) và tắt **Hạn mức không giới hạn**. Khi hạn ngạch đã hết, Flatkey từ chối các yêu cầu của khóa đó với `403` và mã `insufficient_user_quota`.
+- Đặt cảnh báo số dư thấp qua email trong **Hồ sơ → Thông báo**.
 
 <Tip>
   Trong quá trình phát triển, hãy dùng một khóa riêng với hạn mức chi tiêu được đặt ở mức nhỏ (ví dụ: $5). Điều này ngăn các yêu cầu vô tình có chi phí cao làm cạn kiệt số dư sản xuất của bạn.

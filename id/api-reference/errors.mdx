@@ -1,7 +1,7 @@
 ---
 title: "Kesalahan API Flatkey: Kode Status HTTP dan Pemecahan Masalah"
 sidebarTitle: "Kesalahan"
-description: "Referensi untuk semua kode kesalahan HTTP API Flatkey, format respons kesalahan, dan perbaikan yang direkomendasikan untuk respons 400, 401, 403, 429, 500, dan 503."
+description: "Referensi untuk semua kode kesalahan HTTP API Flatkey, format respons kesalahan, dan perbaikan yang direkomendasikan untuk respons 400, 401, 402, 403, 429, 500, dan 503."
 ---
 
 Flatkey mengembalikan kode status HTTP standar beserta body kesalahan JSON yang menjelaskan apa yang salah. Respons kesalahan mengikuti format yang sama dengan OpenAI API, sehingga kode penanganan kesalahan yang sudah ada dapat bekerja tanpa modifikasi.
@@ -13,12 +13,17 @@ Semua kesalahan mengembalikan objek JSON dengan field `error`:
 ```json
 {
   "error": {
-    "message": "A human-readable description of the error.",
-    "type": "invalid_request_error",
-    "code": "invalid_api_key"
+    "message": "Invalid token (request id: ...)",
+    "type": "new_api_error",
+    "code": ""
   }
 }
 ```
+
+- `message` menjelaskan apa yang salah dan diakhiri dengan ID permintaan. Sertakan ID ini saat Anda menghubungi [support@flatkey.ai](mailto:support@flatkey.ai).
+- Jangan bandingkan `message` di kode Anda: teksnya bisa berubah. Gunakan status HTTP dan `code`.
+- `code` kosong pada banyak kesalahan. Halaman ini menyebutkannya bila berguna.
+- `/v1/messages` mengikuti format Anthropic. Kesalahannya bisa datang tanpa `code`; dalam kasus itu, periksa status HTTP.
 
 ## Kode status HTTP
 
@@ -26,139 +31,78 @@ Semua kesalahan mengembalikan objek JSON dengan field `error`:
 
 Body permintaan tidak sesuai format atau tidak memiliki field yang wajib diisi.
 
-```json
-{
-  "error": {
-    "message": "Missing required field: model",
-    "type": "invalid_request_error",
-    "code": "missing_required_field"
-  }
-}
-```
-
-**Penyebab umum:**
-- Field `model` atau `messages` tidak ada dalam chat completions
-- JSON tidak valid dalam body permintaan
-- Array `messages` kosong
+| `message` | Perbaikan |
+|---|---|
+| `Model name not specified, model name cannot be empty` | Tambahkan `model` ke body permintaan. |
+| `field messages is required` | Tambahkan `messages` dengan setidaknya satu pesan. |
+| `Invalid request: invalid JSON request body` | Kirim JSON yang valid dan header `Content-Type: application/json`. |
 
 ---
 
 ### 401 Unauthorized
 
-Autentikasi gagal. Kunci tidak valid, tidak ada, atau saldo akun nol.
+Permintaan tidak memiliki kunci API yang valid. Saldo kosong bukan `401`: lihat `insufficient_user_quota` di bawah.
+
+| `message` | Perbaikan |
+|---|---|
+| `Token not provided` | Kirim header `Authorization: Bearer sk-fk-...`. |
+| `Invalid token` | Periksa apakah kunci disalin dengan benar, atau buat kunci baru di [API Keys](https://console.flatkey.ai/keys). |
+| `This token has expired` | Buat kunci baru di [API Keys](https://console.flatkey.ai/keys). |
+
+---
+
+### 402 / 403: `insufficient_user_quota`
+
+Tidak ada kredit tersisa untuk permintaan ini. Statusnya `402` atau `403`, jadi periksa `code`. Jangan coba lagi: jawabannya tetap sama sampai Anda menambah kredit atau menaikkan batas.
 
 ```json
 {
   "error": {
-    "message": "Invalid API key provided.",
-    "type": "authentication_error",
-    "code": "invalid_api_key"
+    "message": "Insufficient user quota, remaining quota: ... (request id: ...)",
+    "type": "new_api_error",
+    "code": "insufficient_user_quota"
   }
 }
 ```
 
-**Penyebab umum dan perbaikan:**
-
-| Nilai `code` | Penyebab | Perbaikan |
-|---|---|---|
-| `invalid_api_key` | Kunci tidak ada, tidak sesuai format, atau telah dicabut | Periksa dan buat ulang kunci Anda |
-| `insufficient_balance` | Saldo akun adalah $0.00 | Isi ulang di [console.flatkey.ai](https://console.flatkey.ai) |
+| `message` | Perbaikan |
+|---|---|
+| `Insufficient user quota` | Saldo Anda habis. Isi ulang di [Billing](https://console.flatkey.ai/wallet). |
+| `This token has insufficient quota` | Kunci sudah mencapai batas pengeluarannya sendiri. Naikkan batasnya di [API Keys](https://console.flatkey.ai/keys), atau gunakan kunci lain. |
 
 ---
 
 ### 403 Forbidden
 
-Kunci API tidak memiliki izin untuk mengakses model yang diminta.
+Kunci valid, tetapi tidak diizinkan membuat permintaan ini. Penyebab umum:
 
-```json
-{
-  "error": {
-    "message": "This key does not have access to model claude-opus-4-5.",
-    "type": "permission_error",
-    "code": "model_not_allowed"
-  }
-}
-```
-
-**Perbaikan:** Periksa pengaturan akses model untuk kunci ini di [konsol](https://console.flatkey.ai/keys).
+- Kunci dibatasi untuk model tertentu. Tambahkan model ke kunci di [API Keys](https://console.flatkey.ai/keys).
+- Kunci dinonaktifkan. Aktifkan, atau gunakan kunci lain.
+- Kunci hanya menerima alamat IP tertentu. Tambahkan alamat Anda ke daftar putih IP kunci itu.
 
 ---
 
-### 404 Not Found
+### 404 / 503: `model_not_found`
 
-ID model tidak dikenali oleh Flatkey.
-
-```json
-{
-  "error": {
-    "message": "Model 'gpt-unknown' not found.",
-    "type": "invalid_request_error",
-    "code": "model_not_found"
-  }
-}
-```
-
-**Perbaikan:** Verifikasi ID model di [Direktori Model](https://flatkey.ai/models). ID bersifat case-sensitive.
+ID model tidak dikenal, atau model sedang tidak tersedia. Salin ID yang persis dari [Direktori Model](https://flatkey.ai/models): huruf besar dan kecil dibedakan. Jika ID sudah benar, gunakan model lain.
 
 ---
 
 ### 429 Too Many Requests
 
-Kunci Anda telah melampaui batas rate limit.
-
-```json
-{
-  "error": {
-    "message": "Rate limit exceeded. Please retry after 1 second.",
-    "type": "rate_limit_error",
-    "code": "rate_limit_exceeded"
-  }
-}
-```
-
-**Perbaikan:** Terapkan exponential backoff dan coba lagi. Hubungi [support@flatkey.ai](mailto:support@flatkey.ai) jika Anda membutuhkan rate limit yang lebih tinggi.
+Anda mengirim terlalu banyak permintaan dalam waktu singkat, atau model sedang penuh. Tunggu, lalu coba lagi dengan exponential backoff. Hubungi [support@flatkey.ai](mailto:support@flatkey.ai) jika Anda membutuhkan batas yang lebih tinggi.
 
 ---
 
-### 500 Internal Server Error
+### 500, 502, 503, 504
 
-Terjadi kesalahan tak terduga saat memproses permintaan Anda.
-
-```json
-{
-  "error": {
-    "message": "The model encountered an error processing your request.",
-    "type": "api_error",
-    "code": "internal_error"
-  }
-}
-```
-
-**Perbaikan:** Coba lagi permintaan tersebut. Jika kesalahan terus berlanjut, hubungi [support@flatkey.ai](mailto:support@flatkey.ai).
-
----
-
-### 503 Service Unavailable
-
-Penyedia model untuk sementara tidak tersedia.
-
-```json
-{
-  "error": {
-    "message": "Upstream provider temporarily unavailable. Please retry.",
-    "type": "service_error",
-    "code": "upstream_unavailable"
-  }
-}
-```
-
-**Perbaikan:** Coba lagi dengan exponential backoff. Masalah ini biasanya teratasi dalam hitungan detik. Jika terus berlanjut, hubungi [support@flatkey.ai](mailto:support@flatkey.ai).
+Model gagal atau tidak menjawab tepat waktu. Tunggu sebentar dan kirim permintaan lagi. Jika gagal lagi, ganti ke model lain. Jika masalah berlanjut, kirim ID permintaan ke [support@flatkey.ai](mailto:support@flatkey.ai).
 
 ---
 
 ## Strategi percobaan ulang
 
-Untuk kesalahan `429`, `500`, dan `503`, terapkan exponential backoff:
+Coba lagi `429`, `500`, `502`, `503`, dan `504` dengan exponential backoff, tetapi tidak untuk `model_not_found`:
 
 ```python python
 import time
@@ -181,7 +125,7 @@ def call_with_retry(model, messages, max_retries=5):
             wait = (2 ** attempt) + random.uniform(0, 1)
             time.sleep(wait)
         except APIStatusError as e:
-            if e.status_code in (500, 503):
+            if e.status_code in (500, 502, 503, 504) and e.code != "model_not_found":
                 wait = (2 ** attempt) + random.uniform(0, 1)
                 time.sleep(wait)
             else:

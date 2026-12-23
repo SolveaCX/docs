@@ -1,10 +1,10 @@
 ---
 title: "Sử dụng Flatkey với Codex CLI Terminal Agent của OpenAI"
 sidebarTitle: "Codex CLI"
-description: "Định tuyến lưu lượng OpenAI Codex CLI qua Flatkey để truy cập các mô hình GPT, Claude, Gemini và các mô hình văn bản tương thích khác khi có sẵn."
+description: "Định tuyến lưu lượng OpenAI Codex CLI qua Flatkey để truy cập các mô hình GPT và các mô hình văn bản tương thích khác khi có sẵn."
 ---
 
-Codex CLI của OpenAI là một trợ lý mã hóa AI chạy trong terminal của bạn. Bằng cách thiết lập hai biến môi trường, bạn có thể định tuyến các yêu cầu Codex CLI qua Flatkey để sử dụng các mô hình GPT, Claude, Gemini và các mô hình văn bản tương thích khác khi chúng có sẵn thông qua Flatkey.
+Codex CLI của OpenAI là một trợ lý mã hóa AI chạy trong terminal của bạn. Bằng cách thêm Flatkey làm nhà cung cấp, bạn có thể định tuyến các yêu cầu Codex CLI qua Flatkey để sử dụng các mô hình GPT và các mô hình văn bản tương thích khác khi chúng có sẵn thông qua Flatkey.
 
 ## Yêu cầu tiên quyết
 
@@ -13,25 +13,36 @@ Codex CLI của OpenAI là một trợ lý mã hóa AI chạy trong terminal c�
 
 ## Cấu hình
 
-Thiết lập các biến môi trường sau trước khi chạy Codex CLI:
+Thêm Flatkey làm nhà cung cấp trong `~/.codex/config.toml`:
+
+```toml ~/.codex/config.toml
+model = "gpt-5.6-sol"
+model_provider = "flatkey"
+
+[model_providers.flatkey]
+name = "Flatkey"
+base_url = "https://router.flatkey.ai/v1"
+env_key = "FLATKEY_API_KEY"
+wire_api = "responses"
+```
+
+Đặt hai dòng đầu ở đầu tệp, trước mọi `[phần]`. `model` cần đúng ID từ [Model Directory](https://flatkey.ai/models). Codex giao tiếp với mô hình qua Responses API, vì vậy hãy chọn mô hình có hỗ trợ.
+
+Sau đó đặt khóa của bạn. Thêm dòng này vào shell profile (`~/.bashrc`, `~/.zshrc`) để giữ lại thiết lập:
 
 ```bash
-export OPENAI_BASE_URL="https://router.flatkey.ai/v1"
-export OPENAI_API_KEY="sk-fk-..."
+export FLATKEY_API_KEY="sk-fk-..."
 ```
 
-Hoặc thêm chúng vào shell profile của bạn (`~/.bashrc`, `~/.zshrc`) để thiết lập cố định vĩnh viễn:
-
-```bash ~/.zshrc
-export OPENAI_BASE_URL="https://router.flatkey.ai/v1"
-export OPENAI_API_KEY="sk-fk-..."
-```
+<Note>
+  Các phiên bản Codex hiện nay không đọc `OPENAI_BASE_URL`. Nếu trước đây bạn cấu hình Codex bằng biến đó, hãy chuyển sang các dòng ở trên.
+</Note>
 
 ## Cấu hình với CC Switch
 
 [CC Switch](https://ccswitch.io) là một trình quản lý cấu hình desktop của bên thứ ba dành cho các trợ lý mã hóa. Đây không phải là sản phẩm của Flatkey, và Flatkey không phải là một preset tích hợp sẵn. Các bước dưới đây tuân theo giao diện CC Switch hiện tại.
 
-Phương pháp thủ công `OPENAI_BASE_URL` và `OPENAI_API_KEY` ở trên và CC Switch là các cách thay thế để cấu hình Codex. Để có một bài kiểm tra CC Switch rõ ràng, chỉ hủy thiết lập các giá trị `OPENAI_BASE_URL` hoặc `OPENAI_API_KEY` cũ trỏ đến một nhà cung cấp hoặc key khác. Các giá trị được kế thừa từ shell của bạn có thể ghi đè hoặc xung đột với nhà cung cấp mà bạn kích hoạt trong CC Switch.
+Thiết lập thủ công ở trên và CC Switch là hai cách làm cùng một việc. Hãy dùng một trong hai. Để có một bài kiểm tra CC Switch rõ ràng, chỉ hủy thiết lập các giá trị `OPENAI_BASE_URL` hoặc `OPENAI_API_KEY` cũ trỏ đến một nhà cung cấp hoặc key khác. Các giá trị được kế thừa từ shell của bạn có thể ghi đè hoặc xung đột với nhà cung cấp mà bạn kích hoạt trong CC Switch.
 
 ### 1. Cài đặt CC Switch
 
@@ -70,25 +81,25 @@ Tìm **Flatkey** trong bảng nhà cung cấp Codex trong CC Switch, sau đó nh
 Ví dụ, bạn có thể nhập bất kỳ mô hình tạo văn bản nào trong số các mô hình sau vào trường **Default Model** của CC Switch:
 
 ```text
-gpt-5.4
-claude-sonnet-4-6
-gemini-2.5-flash
+gpt-5.6-sol
+gpt-5.6-terra
+gpt-6-sol
 ```
 
 Để thêm hoặc chỉnh sửa các mô hình khác trong CC Switch và hiển thị chúng trong menu `/model` của Codex CLI, sử dụng **Model Mapping**:
 
 1. Nhấp **Fetch Models** để tải các mô hình có sẵn từ Flatkey. Nếu mô hình bạn cần bị thiếu, nhấp **Add Model**.
 2. Chỉnh sửa **Menu Display Name** của mapping. Đây là nhãn được hiển thị trong menu `/model`.
-3. Đặt **Actual Request Model** thành ID chính xác từ danh mục mô hình, chẳng hạn `claude-sonnet-4-6` hoặc `gemini-2.5-flash`. Codex gửi ID này trong các yêu cầu, không phải nhãn menu.
+3. Đặt **Actual Request Model** thành ID chính xác từ danh mục mô hình, chẳng hạn `gpt-5.6-sol` hoặc `gpt-5.6-terra`. Codex gửi ID này trong các yêu cầu, không phải nhãn menu.
 
 Model Mapping kiểm soát mục nhập menu `/model` và ID yêu cầu tương ứng của nó. Nó không làm cho một mô hình không tương thích hoạt động được với Codex. Sau khi thay đổi một mapping, thực hiện theo các bước dưới đây để lưu nhà cung cấp và khởi động lại Codex trước khi danh sách mô hình đã cập nhật có hiệu lực.
 
 Sau khi bạn lưu và kích hoạt Flatkey, các phiên Codex mới sẽ sử dụng **Default Model** được đặt trong CC Switch. Để ghi đè nó cho chỉ một lệnh, hãy truyền cùng ID chính xác:
 
 ```bash
-codex --model gpt-5.4 "Review this change"
-codex --model claude-sonnet-4-6 "Review this change"
-codex --model gemini-2.5-flash "Review this change"
+codex --model gpt-5.6-sol "Review this change"
+codex --model gpt-5.6-terra "Review this change"
+codex --model gpt-6-sol "Review this change"
 ```
 
 Chọn một mô hình tạo văn bản có sẵn thông qua Flatkey và tương thích với định dạng yêu cầu Codex. Không sử dụng các mô hình hình ảnh, âm thanh hoặc embedding với Codex CLI. Sau khi gửi một yêu cầu, hãy coi [Usage Logs](https://console.flatkey.ai/usage-logs/common) của Flatkey là nguồn xác thực cho mô hình thực tế được phục vụ.
@@ -132,7 +143,7 @@ Mở bảng nhà cung cấp Codex trong CC Switch, chọn nhà cung cấp bạn 
 
 ## Chạy Codex CLI
 
-Sau khi các biến môi trường được thiết lập, sử dụng Codex như bình thường:
+Khi Flatkey đã được đặt làm nhà cung cấp, sử dụng Codex như bình thường:
 
 ```bash
 codex "Refactor this function to use async/await"
@@ -146,21 +157,19 @@ codex
 
 Tất cả các yêu cầu được định tuyến qua Flatkey và được tính phí vào số dư trả trước của bạn theo mức giá ưu đãi của Flatkey.
 
-## Xác minh thiết lập biến môi trường thủ công
+## Xác minh thiết lập thủ công
 
-Phần này chỉ áp dụng cho phương pháp thủ công `OPENAI_BASE_URL` và `OPENAI_API_KEY`. Nếu bạn đã cấu hình Codex với CC Switch, hãy thực hiện theo [Khởi động lại và xác minh](#6-khởi-động-lại-và-xác-minh) ở trên thay thế. Đối với phương pháp thủ công, chạy một lệnh Codex và kiểm tra [Usage Logs](https://console.flatkey.ai/usage-logs/common). Bạn sẽ thấy yêu cầu được ghi nhận cùng với mô hình và số lượng token. Nếu không có yêu cầu nào xuất hiện, hãy xác nhận cả hai biến được thiết lập đúng trong phiên shell hiện tại.
+Chạy một lệnh Codex, rồi mở [Usage Logs](https://console.flatkey.ai/usage-logs/common). Bạn sẽ thấy yêu cầu cùng với mô hình và số token. Nếu không có gì xuất hiện, hãy kiểm tra `model_provider` là `flatkey` và `FLATKEY_API_KEY` đã được đặt trong shell chạy Codex. Nếu bạn cấu hình Codex bằng CC Switch, hãy làm theo [Khởi động lại và xác minh](#6-khởi-động-lại-và-xác-minh).
 
-<Tip>
-  Mức nạp \$200 bao gồm \$100 tín dụng thưởng. Việc sử dụng API mô hình qua Flatkey có chi phí thấp hơn ít nhất 20% so với giá API chính thức của cùng mô hình.
-</Tip>
+## Khắc phục sự cố thiết lập thủ công
 
-## Khắc phục sự cố thiết lập biến môi trường thủ công
-
-Bảng dưới đây chỉ áp dụng cho phương pháp thủ công `OPENAI_BASE_URL` và `OPENAI_API_KEY`. Nếu bạn đã cấu hình Codex với CC Switch, hãy sử dụng [Khắc phục sự cố CC Switch](#khắc-phục-sự-cố-cc-switch) ở trên.
+Bảng này dành cho thiết lập thủ công. Nếu bạn dùng CC Switch, hãy xem [Khắc phục sự cố CC Switch](#khắc-phục-sự-cố-cc-switch).
 
 | Vấn đề | Cách khắc phục |
 |---|---|
-| `Authentication error` | Xác minh `OPENAI_API_KEY` được đặt thành key Flatkey của bạn (bắt đầu bằng `sk-fk-`) |
-| `Model not found` | Kiểm tra ID mô hình trong [Model Directory](https://flatkey.ai/models) |
-| `Insufficient balance` | Nạp thêm số dư của bạn tại [console.flatkey.ai](https://console.flatkey.ai) |
-| Các yêu cầu không xuất hiện trong dashboard | Xác nhận `OPENAI_BASE_URL` được đặt trong shell đang hoạt động |
+| `Missing environment variable: FLATKEY_API_KEY` | Đặt `FLATKEY_API_KEY` trong shell chạy Codex, hoặc thêm vào shell profile và mở terminal mới. |
+| `Invalid token` | Kiểm tra `FLATKEY_API_KEY` chứa toàn bộ khóa Flatkey của bạn. Khóa bắt đầu bằng `sk-fk-`. |
+| `model_not_found` | Sao chép đúng ID mô hình từ [Model Directory](https://flatkey.ai/models). |
+| `not implemented` | Mô hình không hỗ trợ Responses API. Hãy chọn mô hình khác. |
+| `insufficient_user_quota` | Nạp thêm số dư trong [Hóa đơn](https://console.flatkey.ai/wallet). |
+| Các yêu cầu không xuất hiện trong dashboard | Kiểm tra `model_provider = "flatkey"` nằm ở đầu `~/.codex/config.toml`. |

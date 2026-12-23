@@ -24,7 +24,7 @@ POST https://router.flatkey.ai/v1/chat/completions
 ### 请求体参数
 
 <ParamField body="model" type="string" required>
-  要使用的模型 ID。所有有效值请参阅[模型目录](https://flatkey.ai/models)。例如：`"gpt-4o"`、`"claude-sonnet-4-5"`、`"gemini-2.5-flash"`。
+  要使用的模型 ID。所有有效值请参阅[模型目录](https://flatkey.ai/models)。例如：`"gpt-5.6-sol"`、`"claude-sonnet-5"`、`"gemini-3.6-flash"`。
 </ParamField>
 
 <ParamField body="messages" type="array" required>
@@ -32,7 +32,7 @@ POST https://router.flatkey.ai/v1/chat/completions
 </ParamField>
 
 <ParamField body="max_tokens" type="integer">
-  要生成的最大 token 数量。默认值因模型而异。
+  要生成的最大 token 数量。默认值因模型而异。对于先思考再回答的模型，思考所用的 token 也计入此上限，因此数值过低时可能返回空回答。要在 DeepSeek V4 模型上关闭思考，请发送 `"thinking": {"type": "disabled"}`。
 </ParamField>
 
 <ParamField body="temperature" type="number">
@@ -72,12 +72,12 @@ client = OpenAI(
 )
 
 response = client.chat.completions.create(
-    model="gpt-4o",
+    model="deepseek-v4-flash",
     messages=[
         {"role": "system", "content": "You are a helpful assistant."},
         {"role": "user", "content": "What is the speed of light?"},
     ],
-    max_tokens=256,
+    max_tokens=1024,
     temperature=0.7,
 )
 
@@ -88,12 +88,12 @@ curl https://router.flatkey.ai/v1/chat/completions \
   -H "Authorization: Bearer $FLATKEY_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-4o",
+    "model": "deepseek-v4-flash",
     "messages": [
       {"role": "system", "content": "You are a helpful assistant."},
       {"role": "user", "content": "What is the speed of light?"}
     ],
-    "max_tokens": 256
+    "max_tokens": 1024
   }'
 ```
 </CodeGroup>
@@ -105,7 +105,7 @@ curl https://router.flatkey.ai/v1/chat/completions \
   "id": "chatcmpl-abc123",
   "object": "chat.completion",
   "created": 1710000000,
-  "model": "gpt-4o",
+  "model": "deepseek-v4-flash",
   "choices": [
     {
       "index": 0,
@@ -168,7 +168,7 @@ client = OpenAI(
 )
 
 stream = client.chat.completions.create(
-    model="gpt-4o-mini",
+    model="deepseek-v4-flash",
     messages=[{"role": "user", "content": "Tell me a story."}],
     stream=True,
 )

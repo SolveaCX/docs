@@ -84,7 +84,7 @@ A practical starting point:
 | --- | --- |
 | Everyday coding and reasoning | `claude-sonnet-5`, `gpt-5.6-sol` |
 | Long documents or whole repositories | `deepseek-v4-pro`, `kimi-k3` |
-| High volume at low cost | `deepseek-v4-flash`, `gemini-2.5-flash-lite` |
+| High volume at low cost | `deepseek-v4-flash`, `gemini-3.1-flash-lite` |
 | Agentic coding | `glm-5.3`, `claude-opus-5` |
 
 ## Stream the response
@@ -93,7 +93,7 @@ Set `stream: true` to receive tokens as they are produced:
 
 ```python
 stream = client.chat.completions.create(
-    model="gemini-2.5-flash",
+    model="gemini-3.6-flash",
     messages=[{"role": "user", "content": "Write a haiku about routing."}],
     stream=True,
 )

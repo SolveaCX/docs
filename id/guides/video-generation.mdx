@@ -38,8 +38,6 @@ curl --fail-with-body -sS https://router.flatkey.ai/v1/models \
 "grok-imagine-video-1.5"
 "MiniMax-H3"
 "seedance-2.5"
-"veo-3.1-fast-generate-preview"
-"veo-3.1-generate-preview"
 ```
 
 <Warning>
@@ -55,15 +53,13 @@ Endpoint menerima dua bentuk berbeda, dan setiap model hanya menerima satu di an
 | Model | Kolom prompt |
 | --- | --- |
 | `seedance-2.5` | array `content` |
-| `seedance-2.0-pro` | array `content` |
+| `seedance-2.0`, `seedance-2.0-fast`, `seedance-2.0-mini` | array `content` |
 | `MiniMax-H3` | array `content` |
 | `wan3.0-video`, `wan3.0-video-prime` | array `content` |
 | `happywan`, `happywan-prime` | array `content` |
 | `kling-4.0`, `kling-4.0-flash` | string `prompt` |
 | `grok-imagine-video` | string `prompt` |
 | `grok-imagine-video-1.5` | string `prompt` |
-| `veo-3.1-generate-preview` | string `prompt` |
-| `veo-3.1-fast-generate-preview` | string `prompt` |
 
 Mengirim array `content` ke model `prompt` akan mengembalikan:
 
@@ -114,7 +110,6 @@ Tidak ada kumpulan nilai resolusi yang berlaku untuk semua model. Mengirim nilai
 | `happywan`, `happywan-prime` | `480p`, `720p`, `1080p` | |
 | `MiniMax-H3` | `768P`, `2K` | Huruf besar `P`. Nilai lain mengembalikan `resolution must be 768P or 2K` |
 | `grok-imagine-video` | `720p` | Output adalah `848x480` terlepas dari nilai yang dikirim |
-| `veo-3.1-*` | `720p` | |
 
 <Warning>
   Periksa panduan model sebelum memilih resolusi. `480p` ditolak oleh `kling-4.0`, dan `720p` ditolak oleh `MiniMax-H3`.

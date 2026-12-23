@@ -1,7 +1,7 @@
 ---
 title: "Flatkey API エラー：HTTPステータスコードとトラブルシューティング"
 sidebarTitle: "エラー"
-description: "Flatkey API の全 HTTP エラーコード、エラーレスポンス形式、および 400、401、403、429、500、503 レスポンスの推奨対処法のリファレンス。"
+description: "Flatkey API の全 HTTP エラーコード、エラーレスポンス形式、および 400、401、402、403、429、500、503 レスポンスの推奨対処法のリファレンス。"
 ---
 
 Flatkey は標準的な HTTP ステータスコードと、何が問題だったかを説明する JSON エラーボディを返します。エラーレスポンスは OpenAI API と同じ形式に従っているため、既存のエラーハンドリングコードをそのまま利用できます。
@@ -13,12 +13,17 @@ Flatkey は標準的な HTTP ステータスコードと、何が問題だった
 ```json
 {
   "error": {
-    "message": "A human-readable description of the error.",
-    "type": "invalid_request_error",
-    "code": "invalid_api_key"
+    "message": "Invalid token (request id: ...)",
+    "type": "new_api_error",
+    "code": ""
   }
 }
 ```
+
+- `message` には問題の内容が入り、末尾にリクエスト ID が付きます。[support@flatkey.ai](mailto:support@flatkey.ai) に問い合わせる際は、この ID を添えてください。
+- コードで `message` を比較しないでください。文言は変わることがあります。HTTP ステータスと `code` を使ってください。
+- 多くのエラーで `code` は空です。役に立つ場合は、このページに値を記載しています。
+- `/v1/messages` は Anthropic の形式に従います。エラーに `code` が付かない場合があるため、HTTP ステータスを確認してください。
 
 ## HTTP ステータスコード
 
@@ -26,139 +31,78 @@ Flatkey は標準的な HTTP ステータスコードと、何が問題だった
 
 リクエストボディが不正であるか、必須フィールドが不足しています。
 
-```json
-{
-  "error": {
-    "message": "Missing required field: model",
-    "type": "invalid_request_error",
-    "code": "missing_required_field"
-  }
-}
-```
-
-**よくある原因：**
-- チャット補完で `model` または `messages` フィールドが不足している
-- リクエストボディの JSON が無効
-- `messages` 配列が空
+| `message` | 対処法 |
+|---|---|
+| `Model name not specified, model name cannot be empty` | リクエストボディに `model` を追加してください。 |
+| `field messages is required` | 1 件以上のメッセージを含む `messages` を追加してください。 |
+| `Invalid request: invalid JSON request body` | 有効な JSON と `Content-Type: application/json` ヘッダーを送信してください。 |
 
 ---
 
 ### 401 Unauthorized
 
-認証に失敗しました。キーが無効、不足しているか、アカウント残高がゼロです。
+リクエストに有効な API キーがありません。残高不足は `401` ではありません。下の `insufficient_user_quota` を参照してください。
+
+| `message` | 対処法 |
+|---|---|
+| `Token not provided` | `Authorization: Bearer sk-fk-...` ヘッダーを送信してください。 |
+| `Invalid token` | キーに入力ミスがないか確認するか、[APIキー](https://console.flatkey.ai/keys) で新しいキーを作成してください。 |
+| `This token has expired` | [APIキー](https://console.flatkey.ai/keys) で新しいキーを作成してください。 |
+
+---
+
+### 402 / 403: `insufficient_user_quota`
+
+このリクエストに使えるクレジットが残っていません。ステータスは `402` または `403` なので、`code` を確認してください。リトライはしないでください。クレジットを追加するか上限を引き上げるまで、結果は変わりません。
 
 ```json
 {
   "error": {
-    "message": "Invalid API key provided.",
-    "type": "authentication_error",
-    "code": "invalid_api_key"
+    "message": "Insufficient user quota, remaining quota: ... (request id: ...)",
+    "type": "new_api_error",
+    "code": "insufficient_user_quota"
   }
 }
 ```
 
-**よくある原因と対処法：**
-
-| `code` の値 | 原因 | 対処法 |
-|---|---|---|
-| `invalid_api_key` | キーが不足、不正、または失効している | キーを確認して再生成してください |
-| `insufficient_balance` | アカウント残高が $0.00 | [console.flatkey.ai](https://console.flatkey.ai) でチャージしてください |
+| `message` | 対処法 |
+|---|---|
+| `Insufficient user quota` | 残高を使い切りました。[請求書](https://console.flatkey.ai/wallet) でチャージしてください。 |
+| `This token has insufficient quota` | キー自体の利用上限に達しました。[APIキー](https://console.flatkey.ai/keys) で上限を引き上げるか、別のキーを使ってください。 |
 
 ---
 
 ### 403 Forbidden
 
-API キーに要求されたモデルへのアクセス権限がありません。
+キーは有効ですが、このリクエストは許可されていません。よくある原因：
 
-```json
-{
-  "error": {
-    "message": "This key does not have access to model claude-opus-4-5.",
-    "type": "permission_error",
-    "code": "model_not_allowed"
-  }
-}
-```
-
-**対処法：** [コンソール](https://console.flatkey.ai/keys) でこのキーのモデルアクセス設定を確認してください。
+- キーで使えるモデルが制限されています。[APIキー](https://console.flatkey.ai/keys) でモデルをキーに追加してください。
+- キーが無効になっています。有効にするか、別のキーを使ってください。
+- キーが特定の IP アドレスだけを受け付けます。キーの IP ホワイトリストに自分のアドレスを追加してください。
 
 ---
 
-### 404 Not Found
+### 404 / 503: `model_not_found`
 
-モデル ID が Flatkey に認識されていません。
-
-```json
-{
-  "error": {
-    "message": "Model 'gpt-unknown' not found.",
-    "type": "invalid_request_error",
-    "code": "model_not_found"
-  }
-}
-```
-
-**対処法：** [モデルディレクトリ](https://flatkey.ai/models) でモデル ID を確認してください。ID は大文字と小文字を区別します。
+モデル ID が存在しないか、モデルが現在利用できません。[モデルディレクトリ](https://flatkey.ai/models) から正確な ID をコピーしてください。ID は大文字と小文字を区別します。ID が正しい場合は、別のモデルを使ってください。
 
 ---
 
 ### 429 Too Many Requests
 
-キーがレート制限を超過しました。
-
-```json
-{
-  "error": {
-    "message": "Rate limit exceeded. Please retry after 1 second.",
-    "type": "rate_limit_error",
-    "code": "rate_limit_exceeded"
-  }
-}
-```
-
-**対処法：** 指数バックオフを実装してリトライしてください。レート制限の引き上げが必要な場合は [support@flatkey.ai](mailto:support@flatkey.ai) にお問い合わせください。
+短時間に送信したリクエストが多すぎるか、モデルの処理能力が上限に達しています。待ってから指数バックオフでリトライしてください。上限の引き上げが必要な場合は [support@flatkey.ai](mailto:support@flatkey.ai) にお問い合わせください。
 
 ---
 
-### 500 Internal Server Error
+### 500, 502, 503, 504
 
-リクエストの処理中に予期しないエラーが発生しました。
-
-```json
-{
-  "error": {
-    "message": "The model encountered an error processing your request.",
-    "type": "api_error",
-    "code": "internal_error"
-  }
-}
-```
-
-**対処法：** リクエストをリトライしてください。エラーが続く場合は [support@flatkey.ai](mailto:support@flatkey.ai) にお問い合わせください。
-
----
-
-### 503 Service Unavailable
-
-モデルプロバイダーが一時的に利用できません。
-
-```json
-{
-  "error": {
-    "message": "Upstream provider temporarily unavailable. Please retry.",
-    "type": "service_error",
-    "code": "upstream_unavailable"
-  }
-}
-```
-
-**対処法：** 指数バックオフでリトライしてください。通常、問題は数秒以内に解決します。続く場合は [support@flatkey.ai](mailto:support@flatkey.ai) にお問い合わせください。
+モデルでエラーが起きたか、時間内に応答しませんでした。少し待ってからリクエストを再送してください。再び失敗する場合は、別のモデルに切り替えてください。問題が続く場合は、リクエスト ID を [support@flatkey.ai](mailto:support@flatkey.ai) に送ってください。
 
 ---
 
 ## リトライ戦略
 
-`429`、`500`、`503` エラーには指数バックオフを実装してください：
+`429`、`500`、`502`、`503`、`504` は指数バックオフでリトライしてください。ただし `model_not_found` はリトライしないでください：
 
 ```python python
 import time
@@ -181,7 +125,7 @@ def call_with_retry(model, messages, max_retries=5):
             wait = (2 ** attempt) + random.uniform(0, 1)
             time.sleep(wait)
         except APIStatusError as e:
-            if e.status_code in (500, 503):
+            if e.status_code in (500, 502, 503, 504) and e.code != "model_not_found":
                 wait = (2 ** attempt) + random.uniform(0, 1)
                 time.sleep(wait)
             else:

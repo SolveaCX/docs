@@ -49,7 +49,7 @@ Una llamada exitosa devuelve el objeto estándar de finalización de chat con `c
 | `GET /v1/credits` | Saldo restante |
 
 <Warning>
-  `POST /v1/responses` actualmente funciona con modelos de OpenAI. Otras familias devuelven un error en este endpoint — usa `POST /v1/chat/completions` para ellas.
+  `POST /v1/responses` funciona con modelos de OpenAI. La mayoría de las demás familias aún no lo admite: usa `POST /v1/chat/completions` para ellas.
 </Warning>
 
 ## Consultar tu saldo
@@ -68,13 +68,14 @@ curl --fail-with-body -sS https://router.flatkey.ai/v1/credits \
 Los errores devuelven un cuerpo JSON con un mensaje sobre el que puedes actuar:
 
 ```json
-{ "error": { "message": "No available channel for model ..." } }
+{ "error": { "message": "Invalid token (request id: ...)", "type": "new_api_error", "code": "" } }
 ```
 
 | Estado | Significado | Qué hacer |
 | --- | --- | --- |
 | `400` | Solicitud mal formada | Lee el mensaje; indica el campo problemático |
 | `401` | Clave no válida | Comprueba la cabecera `Authorization` y el valor de la clave |
+| `402`, `403` | `code` es `insufficient_user_quota`: se agotó tu saldo o el límite de la clave | Recarga o aumenta el límite de la clave |
 | `429` | Demasiadas solicitudes | Espera y vuelve a intentarlo |
 | `500`, `503` | Modelo o ruta no disponibles | Cambia de modelo. Reintentar con el mismo raramente lo resuelve |
 

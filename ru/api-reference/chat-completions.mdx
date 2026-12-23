@@ -24,7 +24,7 @@ POST https://router.flatkey.ai/v1/chat/completions
 ### Параметры тела запроса
 
 <ParamField body="model" type="string" required>
-  Идентификатор модели для использования. Все допустимые значения см. в [каталоге моделей](https://flatkey.ai/models). Пример: `"gpt-4o"`, `"claude-sonnet-4-5"`, `"gemini-2.5-flash"`.
+  Идентификатор модели для использования. Все допустимые значения см. в [каталоге моделей](https://flatkey.ai/models). Пример: `"gpt-5.6-sol"`, `"claude-sonnet-5"`, `"gemini-3.6-flash"`.
 </ParamField>
 
 <ParamField body="messages" type="array" required>
@@ -32,7 +32,7 @@ POST https://router.flatkey.ai/v1/chat/completions
 </ParamField>
 
 <ParamField body="max_tokens" type="integer">
-  Максимальное количество токенов для генерации. Значения по умолчанию зависят от модели.
+  Максимальное количество токенов для генерации. Значения по умолчанию зависят от модели. У моделей, которые рассуждают перед ответом, токены рассуждений входят в этот лимит, поэтому при малом значении ответ может оказаться пустым. Чтобы отключить рассуждения у моделей DeepSeek V4, передайте `"thinking": {"type": "disabled"}`.
 </ParamField>
 
 <ParamField body="temperature" type="number">
@@ -72,12 +72,12 @@ client = OpenAI(
 )
 
 response = client.chat.completions.create(
-    model="gpt-4o",
+    model="deepseek-v4-flash",
     messages=[
         {"role": "system", "content": "You are a helpful assistant."},
         {"role": "user", "content": "What is the speed of light?"},
     ],
-    max_tokens=256,
+    max_tokens=1024,
     temperature=0.7,
 )
 
@@ -88,12 +88,12 @@ curl https://router.flatkey.ai/v1/chat/completions \
   -H "Authorization: Bearer $FLATKEY_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-4o",
+    "model": "deepseek-v4-flash",
     "messages": [
       {"role": "system", "content": "You are a helpful assistant."},
       {"role": "user", "content": "What is the speed of light?"}
     ],
-    "max_tokens": 256
+    "max_tokens": 1024
   }'
 ```
 </CodeGroup>
@@ -105,7 +105,7 @@ curl https://router.flatkey.ai/v1/chat/completions \
   "id": "chatcmpl-abc123",
   "object": "chat.completion",
   "created": 1710000000,
-  "model": "gpt-4o",
+  "model": "deepseek-v4-flash",
   "choices": [
     {
       "index": 0,
@@ -168,7 +168,7 @@ client = OpenAI(
 )
 
 stream = client.chat.completions.create(
-    model="gpt-4o-mini",
+    model="deepseek-v4-flash",
     messages=[{"role": "user", "content": "Tell me a story."}],
     stream=True,
 )

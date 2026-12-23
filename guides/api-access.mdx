@@ -49,7 +49,7 @@ A successful call returns the standard chat completion object with `choices` and
 | `GET /v1/credits` | Remaining balance |
 
 <Warning>
-  `POST /v1/responses` currently works with OpenAI models. Other families return an error on this endpoint — use `POST /v1/chat/completions` for them.
+  `POST /v1/responses` works with OpenAI models. Most other families don't support it yet: use `POST /v1/chat/completions` for them.
 </Warning>
 
 ## Check your balance
@@ -68,13 +68,14 @@ curl --fail-with-body -sS https://router.flatkey.ai/v1/credits \
 Errors return a JSON body with a message you can act on:
 
 ```json
-{ "error": { "message": "No available channel for model ..." } }
+{ "error": { "message": "Invalid token (request id: ...)", "type": "new_api_error", "code": "" } }
 ```
 
 | Status | Meaning | What to do |
 | --- | --- | --- |
 | `400` | Malformed request | Read the message; it names the offending field |
 | `401` | Invalid key | Check the `Authorization` header and key value |
+| `402`, `403` | `code` is `insufficient_user_quota`: your balance or the key's limit is used up | Top up, or raise the key's limit |
 | `429` | Too many requests | Back off and retry |
 | `500`, `503` | Model or route unavailable | Switch models. Retrying the same one rarely clears it |
 

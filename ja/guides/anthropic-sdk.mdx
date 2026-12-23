@@ -32,7 +32,7 @@ client = anthropic.Anthropic(
 
 ```python python
 message = client.messages.create(
-    model="claude-sonnet-4-5",
+    model="claude-sonnet-5-5",
     max_tokens=1024,
     messages=[
         {"role": "user", "content": "Write a Python function to reverse a linked list."}
@@ -46,7 +46,7 @@ print(message.content[0].text)
 
 ```python python
 message = client.messages.create(
-    model="claude-opus-4-5",
+    model="claude-opus-5-5",
     max_tokens=2048,
     system="You are a senior software engineer. Provide concise, idiomatic code.",
     messages=[
@@ -61,8 +61,8 @@ print(message.content[0].text)
 
 ```python python
 with client.messages.stream(
-    model="claude-haiku-4-5-20251001",
-    max_tokens=512,
+    model="claude-haiku-5-5",
+    max_tokens=1024,
     messages=[{"role": "user", "content": "Explain how HTTPS works."}],
 ) as stream:
     for text in stream.text_stream:
@@ -80,8 +80,8 @@ conversation = [
 ]
 
 response = client.messages.create(
-    model="claude-sonnet-4-5",
-    max_tokens=256,
+    model="claude-sonnet-5-5",
+    max_tokens=1024,
     messages=conversation,
 )
 
@@ -90,14 +90,14 @@ print(response.content[0].text)
 
 ## 利用可能なClaudeモデル
 
-| モデル | 最適な用途 | 入力価格（ボーナス適用後） |
+| モデル | 最適な用途 | 入力価格 |
 |---|---|---|
-| `claude-opus-4-5` | 複雑な推論、長文執筆 | 約\$3 / 100万トークン |
-| `claude-sonnet-4-5` | 品質とスピードのバランス | 約\$1.6 / 100万トークン |
-| `claude-haiku-4-5-20251001` | 高速でコスト効率の高いタスク | 約\$0.53 / 100万トークン |
+| `claude-opus-5-5` | 複雑な推論、長文執筆 | \$3.20 / 100万トークン |
+| `claude-sonnet-5-5` | 品質とスピードのバランス | \$1.60 / 100万トークン |
+| `claude-haiku-5-5` | 高速でコスト効率の高いタスク | \$0.08 / 100万トークン（入力10万トークンまでのリクエスト） |
 
 すべてのClaudeモデルと現在の価格については[モデルディレクトリ](https://flatkey.ai/models)をご覧ください。
 
 <Tip>
-  FlatkeYを通じてOpenAI SDKでClaudeモデルを使用することもできます — `client.chat.completions.create()`の呼び出しで`model="claude-sonnet-4-5"`を設定するだけです。プロジェクトに合ったSDKをお使いください。
+  FlatkeYを通じてOpenAI SDKでClaudeモデルを使用することもできます — `client.chat.completions.create()`の呼び出しで`model="claude-sonnet-5-5"`を設定するだけです。プロジェクトに合ったSDKをお使いください。
 </Tip>

@@ -149,7 +149,7 @@ Flatkey MCPサーバーは、あらゆるMCPクライアントに画像・動画
 | パラメーター | 意味 |
 | --- | --- |
 | `prompt` | 動画の中で起きること。必須 |
-| `model` | 動画モデルID。デフォルトは `seedance-2.0-pro` |
+| `model` | 動画モデルID。`seedance-2.0-mini` のように毎回指定してください。組み込みのデフォルト `seedance-2.0-pro` は提供を終了しています |
 | `duration` | 長さ（秒） |
 | `ratio` | `16:9`、`9:16`、`4:3`、`3:4`、`21:9`、`1:1`、`adaptive` のいずれか |
 | `resolution` | 指定できる値はモデルによって異なります |
@@ -171,7 +171,7 @@ Flatkey MCPサーバーは、あらゆるMCPクライアントに画像・動画
 {
   "status": "processing",
   "task_id": "task_aaaaaaaaaaaaaaaa",
-  "model": "seedance-2.0-pro",
+  "model": "seedance-2.0-mini",
   "next": "The video is still rendering. Call get_video with task_id \"task_aaaaaaaaaaaaaaaa\" in about 30 seconds."
 }
 ```

@@ -49,7 +49,7 @@ Một lời gọi thành công trả về đối tượng chat completion chuẩ
 | `GET /v1/credits` | Số dư còn lại |
 
 <Warning>
-  `POST /v1/responses` hiện tại chỉ hoạt động với các mô hình OpenAI. Các dòng mô hình khác trả về lỗi trên endpoint này — hãy dùng `POST /v1/chat/completions` cho chúng.
+  `POST /v1/responses` hoạt động với các mô hình OpenAI. Hầu hết các dòng mô hình khác chưa hỗ trợ: hãy dùng `POST /v1/chat/completions` cho chúng.
 </Warning>
 
 ## Kiểm tra số dư của bạn
@@ -68,13 +68,14 @@ curl --fail-with-body -sS https://router.flatkey.ai/v1/credits \
 Lỗi trả về một body JSON với thông báo bạn có thể xử lý:
 
 ```json
-{ "error": { "message": "No available channel for model ..." } }
+{ "error": { "message": "Invalid token (request id: ...)", "type": "new_api_error", "code": "" } }
 ```
 
 | Trạng thái | Ý nghĩa | Cần làm gì |
 | --- | --- | --- |
 | `400` | Request không đúng định dạng | Đọc thông báo; nó chỉ ra trường gây lỗi |
 | `401` | Key không hợp lệ | Kiểm tra header `Authorization` và giá trị key |
+| `402`, `403` | `code` là `insufficient_user_quota`: đã hết số dư hoặc hạn mức của key | Nạp tiền hoặc tăng hạn mức của key |
 | `429` | Quá nhiều request | Dừng lại và thử lại sau |
 | `500`, `503` | Mô hình hoặc route không khả dụng | Chuyển sang mô hình khác. Thử lại cùng mô hình hiếm khi giải quyết được |
 

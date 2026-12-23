@@ -1,7 +1,7 @@
 ---
 title: "Lỗi API Flatkey: Mã trạng thái HTTP và hướng dẫn khắc phục"
 sidebarTitle: "Lỗi"
-description: "Tài liệu tham khảo về tất cả mã lỗi HTTP của API Flatkey, định dạng phản hồi lỗi, và các cách khắc phục được đề xuất cho các phản hồi 400, 401, 403, 429, 500 và 503."
+description: "Tài liệu tham khảo về tất cả mã lỗi HTTP của API Flatkey, định dạng phản hồi lỗi, và các cách khắc phục được đề xuất cho các phản hồi 400, 401, 402, 403, 429, 500 và 503."
 ---
 
 Flatkey trả về các mã trạng thái HTTP tiêu chuẩn kèm theo một phần thân lỗi JSON mô tả những gì đã xảy ra. Các phản hồi lỗi tuân theo cùng định dạng với API OpenAI, do đó mã xử lý lỗi hiện có sẽ hoạt động mà không cần chỉnh sửa.
@@ -13,12 +13,17 @@ Tất cả lỗi đều trả về một đối tượng JSON với trường `e
 ```json
 {
   "error": {
-    "message": "A human-readable description of the error.",
-    "type": "invalid_request_error",
-    "code": "invalid_api_key"
+    "message": "Invalid token (request id: ...)",
+    "type": "new_api_error",
+    "code": ""
   }
 }
 ```
+
+- `message` cho biết điều gì đã xảy ra và kết thúc bằng một ID yêu cầu. Hãy gửi kèm ID này khi bạn liên hệ [support@flatkey.ai](mailto:support@flatkey.ai).
+- Đừng so sánh `message` trong mã của bạn: nội dung có thể thay đổi. Hãy dùng trạng thái HTTP và `code`.
+- `code` để trống ở nhiều lỗi. Trang này nêu giá trị của nó khi hữu ích.
+- `/v1/messages` theo định dạng của Anthropic. Lỗi ở đó có thể không có `code`, vì vậy hãy kiểm tra trạng thái HTTP.
 
 ## Mã trạng thái HTTP
 
@@ -26,139 +31,78 @@ Tất cả lỗi đều trả về một đối tượng JSON với trường `e
 
 Phần thân yêu cầu bị định dạng sai hoặc thiếu trường bắt buộc.
 
-```json
-{
-  "error": {
-    "message": "Missing required field: model",
-    "type": "invalid_request_error",
-    "code": "missing_required_field"
-  }
-}
-```
-
-**Nguyên nhân thường gặp:**
-- Thiếu trường `model` hoặc `messages` trong chat completions
-- JSON không hợp lệ trong phần thân yêu cầu
-- Mảng `messages` trống
+| `message` | Cách khắc phục |
+|---|---|
+| `Model name not specified, model name cannot be empty` | Thêm `model` vào phần thân yêu cầu. |
+| `field messages is required` | Thêm `messages` với ít nhất một tin nhắn. |
+| `Invalid request: invalid JSON request body` | Gửi JSON hợp lệ và header `Content-Type: application/json`. |
 
 ---
 
 ### 401 Unauthorized
 
-Xác thực thất bại. Khóa không hợp lệ, bị thiếu, hoặc số dư tài khoản bằng không.
+Yêu cầu không có khóa API hợp lệ. Hết số dư không phải là `401`: xem `insufficient_user_quota` bên dưới.
+
+| `message` | Cách khắc phục |
+|---|---|
+| `Token not provided` | Gửi header `Authorization: Bearer sk-fk-...`. |
+| `Invalid token` | Kiểm tra xem khóa có bị gõ sai không, hoặc tạo khóa mới trong [Khóa API](https://console.flatkey.ai/keys). |
+| `This token has expired` | Tạo khóa mới trong [Khóa API](https://console.flatkey.ai/keys). |
+
+---
+
+### 402 / 403: `insufficient_user_quota`
+
+Không còn tín dụng cho yêu cầu này. Trạng thái là `402` hoặc `403`, vì vậy hãy kiểm tra `code`. Đừng thử lại: câu trả lời vẫn như cũ cho đến khi bạn nạp thêm tín dụng hoặc tăng giới hạn.
 
 ```json
 {
   "error": {
-    "message": "Invalid API key provided.",
-    "type": "authentication_error",
-    "code": "invalid_api_key"
+    "message": "Insufficient user quota, remaining quota: ... (request id: ...)",
+    "type": "new_api_error",
+    "code": "insufficient_user_quota"
   }
 }
 ```
 
-**Nguyên nhân và cách khắc phục thường gặp:**
-
-| Giá trị `code` | Nguyên nhân | Cách khắc phục |
-|---|---|---|
-| `invalid_api_key` | Khóa bị thiếu, định dạng sai hoặc đã bị thu hồi | Kiểm tra và tạo lại khóa của bạn |
-| `insufficient_balance` | Số dư tài khoản là $0.00 | Nạp tiền tại [console.flatkey.ai](https://console.flatkey.ai) |
+| `message` | Cách khắc phục |
+|---|---|
+| `Insufficient user quota` | Số dư của bạn đã hết. Nạp tiền trong [Hóa đơn](https://console.flatkey.ai/wallet). |
+| `This token has insufficient quota` | Khóa đã đạt giới hạn chi tiêu riêng. Tăng giới hạn trong [Khóa API](https://console.flatkey.ai/keys) hoặc dùng khóa khác. |
 
 ---
 
 ### 403 Forbidden
 
-Khóa API không có quyền truy cập vào mô hình được yêu cầu.
+Khóa hợp lệ nhưng không được phép thực hiện yêu cầu này. Nguyên nhân thường gặp:
 
-```json
-{
-  "error": {
-    "message": "This key does not have access to model claude-opus-4-5.",
-    "type": "permission_error",
-    "code": "model_not_allowed"
-  }
-}
-```
-
-**Cách khắc phục:** Kiểm tra cài đặt quyền truy cập mô hình cho khóa này trong [bảng điều khiển](https://console.flatkey.ai/keys).
+- Khóa chỉ dùng được với một số mô hình. Thêm mô hình vào khóa trong [Khóa API](https://console.flatkey.ai/keys).
+- Khóa đã bị tắt. Bật lại hoặc dùng khóa khác.
+- Khóa chỉ chấp nhận một số địa chỉ IP. Thêm địa chỉ của bạn vào danh sách IP được phép của khóa.
 
 ---
 
-### 404 Not Found
+### 404 / 503: `model_not_found`
 
-ID mô hình không được Flatkey nhận dạng.
-
-```json
-{
-  "error": {
-    "message": "Model 'gpt-unknown' not found.",
-    "type": "invalid_request_error",
-    "code": "model_not_found"
-  }
-}
-```
-
-**Cách khắc phục:** Xác minh ID mô hình trong [Danh mục mô hình](https://flatkey.ai/models). ID có phân biệt chữ hoa chữ thường.
+ID mô hình không tồn tại, hoặc mô hình hiện không khả dụng. Sao chép đúng ID từ [Danh mục mô hình](https://flatkey.ai/models): ID phân biệt chữ hoa và chữ thường. Nếu ID đúng, hãy dùng mô hình khác.
 
 ---
 
 ### 429 Too Many Requests
 
-Khóa của bạn đã vượt quá giới hạn tốc độ.
-
-```json
-{
-  "error": {
-    "message": "Rate limit exceeded. Please retry after 1 second.",
-    "type": "rate_limit_error",
-    "code": "rate_limit_exceeded"
-  }
-}
-```
-
-**Cách khắc phục:** Triển khai thuật toán thử lại với độ trễ tăng dần theo hàm mũ. Liên hệ [support@flatkey.ai](mailto:support@flatkey.ai) nếu bạn cần giới hạn tốc độ cao hơn.
+Bạn đã gửi quá nhiều yêu cầu trong thời gian ngắn, hoặc mô hình đang quá tải. Hãy chờ rồi thử lại với độ trễ tăng dần theo hàm mũ. Liên hệ [support@flatkey.ai](mailto:support@flatkey.ai) nếu bạn cần giới hạn cao hơn.
 
 ---
 
-### 500 Internal Server Error
+### 500, 502, 503, 504
 
-Đã xảy ra lỗi không mong muốn trong khi xử lý yêu cầu của bạn.
-
-```json
-{
-  "error": {
-    "message": "The model encountered an error processing your request.",
-    "type": "api_error",
-    "code": "internal_error"
-  }
-}
-```
-
-**Cách khắc phục:** Thử lại yêu cầu. Nếu lỗi vẫn tiếp diễn, hãy liên hệ [support@flatkey.ai](mailto:support@flatkey.ai).
-
----
-
-### 503 Service Unavailable
-
-Nhà cung cấp mô hình tạm thời không khả dụng.
-
-```json
-{
-  "error": {
-    "message": "Upstream provider temporarily unavailable. Please retry.",
-    "type": "service_error",
-    "code": "upstream_unavailable"
-  }
-}
-```
-
-**Cách khắc phục:** Thử lại với độ trễ tăng dần theo hàm mũ. Sự cố thường được giải quyết trong vài giây. Nếu vẫn tiếp diễn, hãy liên hệ [support@flatkey.ai](mailto:support@flatkey.ai).
+Mô hình gặp lỗi hoặc không trả lời kịp thời. Hãy chờ một chút rồi gửi lại yêu cầu. Nếu vẫn lỗi, hãy chuyển sang mô hình khác. Nếu sự cố còn tiếp diễn, gửi ID yêu cầu tới [support@flatkey.ai](mailto:support@flatkey.ai).
 
 ---
 
 ## Chiến lược thử lại
 
-Đối với các lỗi `429`, `500` và `503`, hãy triển khai thuật toán thử lại với độ trễ tăng dần theo hàm mũ:
+Thử lại `429`, `500`, `502`, `503` và `504` với độ trễ tăng dần theo hàm mũ, nhưng không thử lại `model_not_found`:
 
 ```python python
 import time
@@ -181,7 +125,7 @@ def call_with_retry(model, messages, max_retries=5):
             wait = (2 ** attempt) + random.uniform(0, 1)
             time.sleep(wait)
         except APIStatusError as e:
-            if e.status_code in (500, 503):
+            if e.status_code in (500, 502, 503, 504) and e.code != "model_not_found":
                 wait = (2 ** attempt) + random.uniform(0, 1)
                 time.sleep(wait)
             else:

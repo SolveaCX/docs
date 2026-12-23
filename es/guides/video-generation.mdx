@@ -38,8 +38,6 @@ curl --fail-with-body -sS https://router.flatkey.ai/v1/models \
 "grok-imagine-video-1.5"
 "MiniMax-H3"
 "seedance-2.5"
-"veo-3.1-fast-generate-preview"
-"veo-3.1-generate-preview"
 ```
 
 <Warning>
@@ -55,15 +53,13 @@ El endpoint acepta dos formatos distintos, y cada modelo solo admite uno de ello
 | Modelo | Campo de prompt |
 | --- | --- |
 | `seedance-2.5` | array `content` |
-| `seedance-2.0-pro` | array `content` |
+| `seedance-2.0`, `seedance-2.0-fast`, `seedance-2.0-mini` | array `content` |
 | `MiniMax-H3` | array `content` |
 | `wan3.0-video`, `wan3.0-video-prime` | array `content` |
 | `happywan`, `happywan-prime` | array `content` |
 | `kling-4.0`, `kling-4.0-flash` | cadena `prompt` |
 | `grok-imagine-video` | cadena `prompt` |
 | `grok-imagine-video-1.5` | cadena `prompt` |
-| `veo-3.1-generate-preview` | cadena `prompt` |
-| `veo-3.1-fast-generate-preview` | cadena `prompt` |
 
 Enviar un array `content` a un modelo que espera `prompt` devuelve:
 
@@ -114,7 +110,6 @@ No existe un conjunto de valores de resolución compartido. Enviar uno no compat
 | `happywan`, `happywan-prime` | `480p`, `720p`, `1080p` | |
 | `MiniMax-H3` | `768P`, `2K` | `P` en mayúscula. Otros valores devuelven `resolution must be 768P or 2K` |
 | `grok-imagine-video` | `720p` | La salida es `848x480` independientemente |
-| `veo-3.1-*` | `720p` | |
 
 <Warning>
   Consulta la guía propia del modelo antes de elegir una resolución. `480p` es rechazado por `kling-4.0`, y `720p` es rechazado por `MiniMax-H3`.

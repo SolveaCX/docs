@@ -21,7 +21,7 @@ curl https://router.flatkey.ai/v1/chat/completions \
   -H "Authorization: Bearer $FLATKEY_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-4o-mini",
+    "model": "deepseek-v4-flash",
     "messages": [{"role": "user", "content": "Hello!"}]
   }'
 ```
@@ -41,7 +41,7 @@ curl https://router.flatkey.ai/v1/chat/completions \
 |---|---|---|
 | `401 Unauthorized` | 请求中缺少密钥 | 添加 `Authorization: Bearer sk-fk-...` 请求头 |
 | `401 Unauthorized` | 密钥无效或已撤销 | 在控制台中生成新密钥 |
-| `401 Unauthorized` | 余额为 $0.00 | 前往 [console.flatkey.ai](https://console.flatkey.ai?lng=zh)充值 |
+| `402` 或 `403`，`code` 为 `insufficient_user_quota` | 余额或密钥额度已用完 | 在[账单](https://console.flatkey.ai/wallet?lng=zh)中充值，或在[API 密钥](https://console.flatkey.ai/keys?lng=zh)中提高额度 |
 | `403 Forbidden` | 密钥无权访问模型 | 在控制台中检查密钥权限 |
 
 ### 错误响应格式
@@ -49,9 +49,9 @@ curl https://router.flatkey.ai/v1/chat/completions \
 ```json
 {
   "error": {
-    "message": "Invalid API key provided.",
-    "type": "invalid_request_error",
-    "code": "invalid_api_key"
+    "message": "Invalid token (request id: ...)",
+    "type": "new_api_error",
+    "code": ""
   }
 }
 ```

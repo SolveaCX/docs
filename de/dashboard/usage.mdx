@@ -25,7 +25,7 @@ Das Flatkey **Nutzungs**-Dashboard bietet Ihnen vollständige Transparenz über 
 | Feld | Beschreibung |
 |---|---|
 | **Zeitstempel** | Zeitpunkt, zu dem die Anfrage von Flatkey empfangen wurde |
-| **Modell** | Die verwendete Modell-ID (z. B. `gpt-4o-mini`, `claude-sonnet-4-5`) |
+| **Modell** | Die verwendete Modell-ID (z. B. `deepseek-v4-flash`, `claude-sonnet-5`) |
 | **Eingabe-Token** | Anzahl der Token in der Eingabeaufforderung |
 | **Ausgabe-Token** | Anzahl der Token in der Vervollständigung |
 | **Kosten** | Für diese Anfrage von Ihrem Guthaben abgezogener Betrag |
@@ -42,7 +42,7 @@ Die Summe aller Anfragekosten entspricht dem in diesem Zeitraum verbrauchten Ges
 
 ## Guthaben überwachen
 
-Ihr aktuelles Guthaben wird oben auf der Nutzungsseite und im Abschnitt **Guthaben** angezeigt. Wenn das Guthaben unter einen von Ihnen festgelegten Schwellenwert fällt, erhalten Sie eine E-Mail-Benachrichtigung. Um Benachrichtigungen zu konfigurieren, gehen Sie zu **Einstellungen → Benachrichtigungen**.
+Ihr aktuelles Guthaben wird oben auf der Nutzungsseite und im Abschnitt **Billing** angezeigt. Wenn das Guthaben unter einen von Ihnen festgelegten Schwellenwert fällt, erhalten Sie eine E-Mail-Benachrichtigung. Um Benachrichtigungen zu konfigurieren, gehen Sie zu **Profile → Notifications**.
 
 <Note>
   Das Guthaben wird in Echtzeit abgezogen, sobald Anfragen abgeschlossen sind. Wenn eine Anfrage auf Anbieterseite fehlschlägt, können die Kosten je nachdem, wie viele Token vor dem Fehler verarbeitet wurden, dennoch teilweise abgezogen werden.
@@ -61,8 +61,8 @@ Exportierte Protokolle enthalten alle im Dashboard angezeigten Felder und eignen
 ## Warnungen bei hoher Nutzung
 
 Um unkontrollierte Ausgaben zu verhindern:
-- Legen Sie ein **monatliches Ausgabenlimit** unter **Einstellungen → Abrechnung** fest — Anfragen werden blockiert, sobald das Limit erreicht ist.
-- Verwenden Sie **Gruppen**, um pro Schlüssel oder pro Anwendung Kontingente festzulegen.
+- Geben Sie jedem API-Schlüssel unter [API Keys](https://console.flatkey.ai/keys) eine eigene **Quota** und schalten Sie **Unlimited Quota** aus. Ist die Quota aufgebraucht, lehnt Flatkey Anfragen mit diesem Schlüssel mit `403` und dem Code `insufficient_user_quota` ab.
+- Richten Sie unter **Profile → Notifications** eine E-Mail-Benachrichtigung für ein niedriges Guthaben ein.
 
 <Tip>
   Verwenden Sie während der Entwicklung einen separaten Schlüssel mit einem auf einen kleinen Betrag festgelegten Ausgabenkontingent (z. B. 5 $). Dies verhindert, dass versehentliche hochpreisige Anfragen Ihr Produktionsguthaben aufbrauchen.

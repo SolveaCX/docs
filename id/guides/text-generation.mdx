@@ -84,7 +84,7 @@ Titik awal yang praktis:
 | --- | --- |
 | Pengkodean dan penalaran sehari-hari | `claude-sonnet-5`, `gpt-5.6-sol` |
 | Dokumen panjang atau seluruh repositori | `deepseek-v4-pro`, `kimi-k3` |
-| Volume tinggi dengan biaya rendah | `deepseek-v4-flash`, `gemini-2.5-flash-lite` |
+| Volume tinggi dengan biaya rendah | `deepseek-v4-flash`, `gemini-3.1-flash-lite` |
 | Pengkodean agentik | `glm-5.3`, `claude-opus-5` |
 
 ## Streaming respons
@@ -93,7 +93,7 @@ Atur `stream: true` untuk menerima token saat diproduksi:
 
 ```python
 stream = client.chat.completions.create(
-    model="gemini-2.5-flash",
+    model="gemini-3.6-flash",
     messages=[{"role": "user", "content": "Write a haiku about routing."}],
     stream=True,
 )

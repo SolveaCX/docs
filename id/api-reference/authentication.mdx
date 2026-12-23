@@ -21,7 +21,7 @@ curl https://router.flatkey.ai/v1/chat/completions \
   -H "Authorization: Bearer $FLATKEY_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-4o-mini",
+    "model": "deepseek-v4-flash",
     "messages": [{"role": "user", "content": "Hello!"}]
   }'
 ```
@@ -41,7 +41,7 @@ Jika Anda kehilangan key, Anda harus membuat yang baru. Key lama tetap aktif sam
 |---|---|---|
 | `401 Unauthorized` | Key tidak ada dalam permintaan | Tambahkan header `Authorization: Bearer sk-fk-...` |
 | `401 Unauthorized` | Key tidak valid atau sudah dicabut | Buat key baru di konsol |
-| `401 Unauthorized` | Saldo adalah $0.00 | Isi ulang di [console.flatkey.ai](https://console.flatkey.ai) |
+| `402` atau `403`, `code` `insufficient_user_quota` | Saldo atau batas kunci habis | Isi ulang di [Billing](https://console.flatkey.ai/wallet) atau naikkan batas di [API Keys](https://console.flatkey.ai/keys) |
 | `403 Forbidden` | Key tidak memiliki akses model | Periksa izin key di konsol |
 
 ### Format respons error
@@ -49,9 +49,9 @@ Jika Anda kehilangan key, Anda harus membuat yang baru. Key lama tetap aktif sam
 ```json
 {
   "error": {
-    "message": "Invalid API key provided.",
-    "type": "invalid_request_error",
-    "code": "invalid_api_key"
+    "message": "Invalid token (request id: ...)",
+    "type": "new_api_error",
+    "code": ""
   }
 }
 ```

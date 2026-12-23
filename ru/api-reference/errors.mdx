@@ -1,7 +1,7 @@
 ---
 title: "Ошибки API Flatkey: HTTP-коды состояния и устранение неполадок"
 sidebarTitle: "Ошибки"
-description: "Справочник по всем HTTP-кодам ошибок API Flatkey, форматам ответов об ошибках и рекомендуемым способам устранения ошибок 400, 401, 403, 429, 500 и 503."
+description: "Справочник по всем HTTP-кодам ошибок API Flatkey, форматам ответов об ошибках и рекомендуемым способам устранения ошибок 400, 401, 402, 403, 429, 500 и 503."
 ---
 
 Flatkey возвращает стандартные HTTP-коды состояния вместе с телом ошибки в формате JSON, описывающим суть проблемы. Ответы об ошибках следуют тому же формату, что и в OpenAI API, поэтому существующий код обработки ошибок работает без изменений.
@@ -13,12 +13,17 @@ Flatkey возвращает стандартные HTTP-коды состоян
 ```json
 {
   "error": {
-    "message": "A human-readable description of the error.",
-    "type": "invalid_request_error",
-    "code": "invalid_api_key"
+    "message": "Invalid token (request id: ...)",
+    "type": "new_api_error",
+    "code": ""
   }
 }
 ```
+
+- `message` описывает, что пошло не так, и заканчивается идентификатором запроса. Укажите его, когда пишете в [support@flatkey.ai](mailto:support@flatkey.ai).
+- Не сравнивайте `message` в коде: текст может измениться. Используйте HTTP-статус и `code`.
+- У многих ошибок поле `code` пустое. На этой странице оно указано там, где помогает.
+- `/v1/messages` использует формат Anthropic. Ошибки там могут приходить без `code`, поэтому проверяйте HTTP-статус.
 
 ## HTTP-коды состояния
 
@@ -26,139 +31,78 @@ Flatkey возвращает стандартные HTTP-коды состоян
 
 Тело запроса сформировано неверно или отсутствует обязательное поле.
 
-```json
-{
-  "error": {
-    "message": "Missing required field: model",
-    "type": "invalid_request_error",
-    "code": "missing_required_field"
-  }
-}
-```
-
-**Распространённые причины:**
-- Отсутствует поле `model` или `messages` в запросах к чату
-- Недопустимый JSON в теле запроса
-- Массив `messages` пуст
+| `message` | Решение |
+|---|---|
+| `Model name not specified, model name cannot be empty` | Добавьте `model` в тело запроса. |
+| `field messages is required` | Добавьте `messages` хотя бы с одним сообщением. |
+| `Invalid request: invalid JSON request body` | Отправьте корректный JSON и заголовок `Content-Type: application/json`. |
 
 ---
 
 ### 401 Unauthorized
 
-Ошибка аутентификации. Ключ недействителен, отсутствует или баланс аккаунта равен нулю.
+В запросе нет действительного ключа API. Пустой баланс не даёт `401`: см. `insufficient_user_quota` ниже.
+
+| `message` | Решение |
+|---|---|
+| `Token not provided` | Отправьте заголовок `Authorization: Bearer sk-fk-...`. |
+| `Invalid token` | Проверьте, нет ли в ключе опечаток, или создайте новый в разделе [Ключи API](https://console.flatkey.ai/keys). |
+| `This token has expired` | Создайте новый ключ в разделе [Ключи API](https://console.flatkey.ai/keys). |
+
+---
+
+### 402 / 403: `insufficient_user_quota`
+
+Для этого запроса не осталось средств. Статус будет `402` или `403`, поэтому проверяйте `code`. Не повторяйте запрос: ответ не изменится, пока вы не пополните баланс или не увеличите лимит.
 
 ```json
 {
   "error": {
-    "message": "Invalid API key provided.",
-    "type": "authentication_error",
-    "code": "invalid_api_key"
+    "message": "Insufficient user quota, remaining quota: ... (request id: ...)",
+    "type": "new_api_error",
+    "code": "insufficient_user_quota"
   }
 }
 ```
 
-**Распространённые причины и способы устранения:**
-
-| Значение `code` | Причина | Способ устранения |
-|---|---|---|
-| `invalid_api_key` | Ключ отсутствует, имеет неверный формат или был отозван | Проверьте и пересоздайте ключ |
-| `insufficient_balance` | Баланс аккаунта равен $0.00 | Пополните баланс на [console.flatkey.ai](https://console.flatkey.ai) |
+| `message` | Решение |
+|---|---|
+| `Insufficient user quota` | Баланс исчерпан. Пополните его в разделе [Счета](https://console.flatkey.ai/wallet). |
+| `This token has insufficient quota` | Ключ достиг собственного лимита расходов. Увеличьте лимит в разделе [Ключи API](https://console.flatkey.ai/keys) или используйте другой ключ. |
 
 ---
 
 ### 403 Forbidden
 
-У API-ключа нет прав доступа к запрошенной модели.
+Ключ действителен, но ему не разрешён этот запрос. Частые причины:
 
-```json
-{
-  "error": {
-    "message": "This key does not have access to model claude-opus-4-5.",
-    "type": "permission_error",
-    "code": "model_not_allowed"
-  }
-}
-```
-
-**Способ устранения:** Проверьте настройки доступа к модели для этого ключа в [консоли](https://console.flatkey.ai/keys).
+- Ключ ограничен определёнными моделями. Добавьте модель к ключу в разделе [Ключи API](https://console.flatkey.ai/keys).
+- Ключ отключён. Включите его или используйте другой ключ.
+- Ключ принимает запросы только с определённых IP-адресов. Добавьте свой адрес в белый список IP этого ключа.
 
 ---
 
-### 404 Not Found
+### 404 / 503: `model_not_found`
 
-Идентификатор модели не распознан Flatkey.
-
-```json
-{
-  "error": {
-    "message": "Model 'gpt-unknown' not found.",
-    "type": "invalid_request_error",
-    "code": "model_not_found"
-  }
-}
-```
-
-**Способ устранения:** Проверьте идентификатор модели в [каталоге моделей](https://flatkey.ai/models). Идентификаторы чувствительны к регистру.
+Идентификатор модели неизвестен, или модель сейчас недоступна. Скопируйте точный идентификатор из [каталога моделей](https://flatkey.ai/models): регистр букв важен. Если идентификатор верный, используйте другую модель.
 
 ---
 
 ### 429 Too Many Requests
 
-Ключ превысил ограничение частоты запросов.
-
-```json
-{
-  "error": {
-    "message": "Rate limit exceeded. Please retry after 1 second.",
-    "type": "rate_limit_error",
-    "code": "rate_limit_exceeded"
-  }
-}
-```
-
-**Способ устранения:** Реализуйте экспоненциальную выдержку и повторную отправку запроса. Свяжитесь с [support@flatkey.ai](mailto:support@flatkey.ai), если вам требуются более высокие лимиты.
+Вы отправили слишком много запросов за короткое время, или модель перегружена. Подождите и повторите запрос с экспоненциальной выдержкой. Если вам нужны более высокие лимиты, напишите в [support@flatkey.ai](mailto:support@flatkey.ai).
 
 ---
 
-### 500 Internal Server Error
+### 500, 502, 503, 504
 
-При обработке запроса возникла непредвиденная ошибка.
-
-```json
-{
-  "error": {
-    "message": "The model encountered an error processing your request.",
-    "type": "api_error",
-    "code": "internal_error"
-  }
-}
-```
-
-**Способ устранения:** Повторите запрос. Если ошибка не исчезает, обратитесь в [support@flatkey.ai](mailto:support@flatkey.ai).
-
----
-
-### 503 Service Unavailable
-
-Провайдер модели временно недоступен.
-
-```json
-{
-  "error": {
-    "message": "Upstream provider temporarily unavailable. Please retry.",
-    "type": "service_error",
-    "code": "upstream_unavailable"
-  }
-}
-```
-
-**Способ устранения:** Повторите запрос с экспоненциальной выдержкой. Как правило, проблема устраняется в течение нескольких секунд. Если она сохраняется, обратитесь в [support@flatkey.ai](mailto:support@flatkey.ai).
+Модель дала сбой или не ответила вовремя. Подождите немного и отправьте запрос ещё раз. Если он снова не пройдёт, переключитесь на другую модель. Если проблема остаётся, отправьте идентификатор запроса в [support@flatkey.ai](mailto:support@flatkey.ai).
 
 ---
 
 ## Стратегия повторных запросов
 
-Для ошибок `429`, `500` и `503` реализуйте экспоненциальную выдержку:
+Повторяйте запросы с ошибками `429`, `500`, `502`, `503` и `504` с экспоненциальной выдержкой, но не с `model_not_found`:
 
 ```python python
 import time
@@ -181,7 +125,7 @@ def call_with_retry(model, messages, max_retries=5):
             wait = (2 ** attempt) + random.uniform(0, 1)
             time.sleep(wait)
         except APIStatusError as e:
-            if e.status_code in (500, 503):
+            if e.status_code in (500, 502, 503, 504) and e.code != "model_not_found":
                 wait = (2 ** attempt) + random.uniform(0, 1)
                 time.sleep(wait)
             else:

@@ -23,19 +23,19 @@ Cette page répond aux questions les plus fréquentes sur l'utilisation de Flatk
 ## Facturation et tarification
 
 <Accordion title="Comment fonctionne la facturation ?">
-  Flatkey fonctionne en prépayé. Vous rechargez votre solde (10 $, 20 $, 200 $, ou un montant personnalisé pour les entreprises) et le coût de chaque requête API est déduit de votre solde en temps réel. Il n'y a pas d'abonnement ni de frais récurrents.
+  Flatkey fonctionne en prépayé. Vous rechargez votre solde (10 \$, 30 \$, 100 \$, 300 \$ ou un montant personnalisé pour les entreprises), et le coût de chaque requête API en est déduit. Vous n'avez pas besoin d'abonnement, et nous ne prélevons automatiquement que si vous activez la recharge automatique.
 </Accordion>
 
 <Accordion title="Comment fonctionne le bonus de recharge ?">
-  Chaque recharge génère un crédit bonus : +3 $ pour 10 $, +8 $ pour 20 $, +100 $ pour 200 $. Le crédit bonus est ajouté instantanément à votre solde, n'expire jamais et s'utilise exactement comme du crédit payant. Ce n'est pas un code de réduction — c'est du vrai crédit qui apparaît dans votre solde.
+  Chaque recharge donne droit à un crédit bonus : +1 \$ pour 10 \$, +3 \$ pour 30 \$, +15 \$ pour 100 \$, +60 \$ pour 300 \$. Le bonus est aussitôt dans votre solde, n'expire jamais et s'utilise comme le crédit payé. Ce n'est pas un code de réduction. Certains comptes plus anciens voient d'autres montants, sans bonus.
 </Accordion>
 
 <Accordion title="Puis-je effectuer plusieurs recharges ?">
-  Oui. Vous pouvez recharger autant de fois que vous le souhaitez, et vous obtenez un crédit bonus à chaque recharge. Trois recharges de 200 $ rapportent 300 $ de crédit bonus au total.
+  Oui. Vous pouvez recharger aussi souvent que vous le souhaitez, et chaque recharge donne un nouveau bonus. Deux recharges de 100 \$ donnent 30 \$ de crédit bonus.
 </Accordion>
 
 <Accordion title="Que se passe-t-il si mon solde atteint zéro ?">
-  Les requêtes API renvoient une erreur `401 Insufficient Balance`. Aucun prélèvement automatique n'est effectué. Rechargez votre solde pour reprendre. Activez les alertes de solde faible dans **Paramètres → Notifications** pour éviter les interruptions.
+  Les requêtes API s'arrêtent avec le code d'erreur `insufficient_user_quota` jusqu'à ce que vous rechargiez. Nous ne prélevons automatiquement que si vous avez activé la recharge automatique. Pour recevoir un e-mail avant, configurez une alerte dans **Profil → Notifications**.
 </Accordion>
 
 ## Compatibilité et modèles
@@ -49,7 +49,7 @@ Cette page répond aux questions les plus fréquentes sur l'utilisation de Flatk
 </Accordion>
 
 <Accordion title="Quels noms de modèles dois-je utiliser ?">
-  Utilisez les mêmes identifiants de modèles canoniques que vous utiliseriez avec le fournisseur d'origine — par exemple `gpt-4o`, `claude-sonnet-4-5`, `gemini-2.5-flash`. La liste complète est disponible dans le [Répertoire des modèles](https://flatkey.ai/models).
+  Utilisez les mêmes identifiants de modèles canoniques que vous utiliseriez avec le fournisseur d'origine — par exemple `gpt-5.6-sol`, `claude-sonnet-5`, `gemini-3.6-flash`. La liste complète est disponible dans le [Répertoire des modèles](https://flatkey.ai/models).
 </Accordion>
 
 <Accordion title="Flatkey prend-il en charge le streaming ?">

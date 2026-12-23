@@ -149,7 +149,7 @@ Para conocer los modelos y sus API, consulta [Generación de imágenes](/es/guid
 | Parámetro | Significado |
 | --- | --- |
 | `prompt` | Qué ocurre en el video. Obligatorio |
-| `model` | Id del modelo de video. Por defecto `seedance-2.0-pro` |
+| `model` | Id del modelo de video. Indícalo en cada llamada, por ejemplo `seedance-2.0-mini`; el valor predeterminado, `seedance-2.0-pro`, ya no está disponible |
 | `duration` | Duración en segundos |
 | `ratio` | `16:9`, `9:16`, `4:3`, `3:4`, `21:9`, `1:1` o `adaptive` |
 | `resolution` | Los valores aceptados varían según el modelo |
@@ -171,7 +171,7 @@ El video es asíncrono, y un clip de cinco segundos suele tardar de dos a cuatro
 {
   "status": "processing",
   "task_id": "task_aaaaaaaaaaaaaaaa",
-  "model": "seedance-2.0-pro",
+  "model": "seedance-2.0-mini",
   "next": "The video is still rendering. Call get_video with task_id \"task_aaaaaaaaaaaaaaaa\" in about 30 seconds."
 }
 ```

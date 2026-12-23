@@ -25,7 +25,7 @@ O dashboard de **Uso** da Flatkey oferece visibilidade completa de cada requisi�
 | Campo | Descrição |
 |---|---|
 | **Timestamp** | Quando a requisição foi recebida pela Flatkey |
-| **Modelo** | O ID do modelo utilizado (ex.: `gpt-4o-mini`, `claude-sonnet-4-5`) |
+| **Modelo** | O ID do modelo utilizado (ex.: `deepseek-v4-flash`, `claude-sonnet-5`) |
 | **Tokens de entrada** | Número de tokens no prompt |
 | **Tokens de saída** | Número de tokens na resposta |
 | **Custo** | Valor debitado do seu saldo por esta requisição |
@@ -42,7 +42,7 @@ A soma de todos os custos de requisições equivale ao saldo total consumido naq
 
 ## Monitorando seu saldo
 
-Seu saldo atual é exibido no topo da página de Uso e na seção **Saldo**. Quando o saldo cair abaixo de um limite que você definir, você receberá um alerta por e-mail. Para configurar alertas, acesse **Configurações → Notificações**.
+Seu saldo atual é exibido no topo da página de Uso e na seção **Faturas**. Quando o saldo cair abaixo de um limite que você definir, você receberá um alerta por e-mail. Para configurar alertas, acesse **Perfil → Notificações**.
 
 <Note>
   O saldo é debitado em tempo real conforme as requisições são concluídas. Se uma requisição falhar no lado do provedor, o custo ainda pode ser parcialmente debitado dependendo de quantos tokens foram processados antes da falha.
@@ -61,8 +61,8 @@ Os logs exportados contêm todos os campos exibidos no dashboard e são adequado
 ## Alertas de alto uso
 
 Para evitar gastos descontrolados:
-- Defina um **limite de gastos mensais** em **Configurações → Cobrança** — as requisições são bloqueadas quando o limite é atingido.
-- Use **Grupos** para definir cotas por chave ou por aplicação.
+- Dê a cada chave de API uma **Cota** própria em [Chaves de API](https://console.flatkey.ai/keys) e desative **Cota Ilimitada**. Quando a cota acaba, o Flatkey recusa as requisições dessa chave com `403` e o código `insufficient_user_quota`.
+- Configure um alerta de saldo baixo por e-mail em **Perfil → Notificações**.
 
 <Tip>
   Durante o desenvolvimento, use uma chave separada com uma cota de gastos definida para um valor pequeno (ex.: $5). Isso evita que requisições acidentais de alto custo esgotem seu saldo de produção.

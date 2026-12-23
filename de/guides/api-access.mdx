@@ -49,7 +49,7 @@ Ein erfolgreicher Aufruf gibt das Standard-Chat-Completion-Objekt mit `choices` 
 | `GET /v1/credits` | Verbleibendes Guthaben |
 
 <Warning>
-  `POST /v1/responses` funktioniert derzeit mit OpenAI-Modellen. Andere Modellfamilien geben bei diesem Endpunkt einen Fehler zurück — verwende für diese `POST /v1/chat/completions`.
+  `POST /v1/responses` funktioniert mit OpenAI-Modellen. Die meisten anderen Modellfamilien unterstützen den Endpunkt noch nicht: Verwende für sie `POST /v1/chat/completions`.
 </Warning>
 
 ## Guthaben prüfen
@@ -68,13 +68,14 @@ curl --fail-with-body -sS https://router.flatkey.ai/v1/credits \
 Fehler geben einen JSON-Body mit einer aussagekräftigen Meldung zurück:
 
 ```json
-{ "error": { "message": "No available channel for model ..." } }
+{ "error": { "message": "Invalid token (request id: ...)", "type": "new_api_error", "code": "" } }
 ```
 
 | Status | Bedeutung | Was zu tun ist |
 | --- | --- | --- |
 | `400` | Fehlerhafte Anfrage | Lies die Meldung; sie nennt das fehlerhafte Feld |
 | `401` | Ungültiger Schlüssel | Prüfe den `Authorization`-Header und den Schlüsselwert |
+| `402`, `403` | `code` ist `insufficient_user_quota`: Dein Guthaben oder das Limit des Schlüssels ist aufgebraucht | Lade Guthaben auf oder erhöhe das Limit des Schlüssels |
 | `429` | Zu viele Anfragen | Warte und versuche es erneut |
 | `500`, `503` | Modell oder Route nicht verfügbar | Wechsle das Modell. Ein erneuter Versuch mit demselben Modell behebt das Problem selten |
 

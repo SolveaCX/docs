@@ -1,10 +1,10 @@
 ---
 title: "Menggunakan Flatkey dengan OpenAI Codex CLI Terminal Agent"
 sidebarTitle: "Codex CLI"
-description: "Rutekan trafik OpenAI Codex CLI melalui Flatkey untuk mengakses model GPT, Claude, Gemini, dan model teks lain yang kompatibel bila tersedia."
+description: "Rutekan trafik OpenAI Codex CLI melalui Flatkey untuk mengakses model GPT dan model teks lain yang kompatibel bila tersedia."
 ---
 
-Codex CLI dari OpenAI adalah asisten pengkodean AI yang berjalan di terminal Anda. Dengan mengatur dua variabel lingkungan, Anda dapat merutekan permintaan Codex CLI melalui Flatkey untuk menggunakan model GPT, Claude, Gemini, dan model teks lain yang kompatibel ketika tersedia melalui Flatkey.
+Codex CLI dari OpenAI adalah asisten pengkodean AI yang berjalan di terminal Anda. Dengan menambahkan Flatkey sebagai penyedia, Anda dapat merutekan permintaan Codex CLI melalui Flatkey untuk menggunakan model GPT dan model teks lain yang kompatibel ketika tersedia melalui Flatkey.
 
 ## Prasyarat
 
@@ -13,25 +13,36 @@ Codex CLI dari OpenAI adalah asisten pengkodean AI yang berjalan di terminal And
 
 ## Konfigurasi
 
-Atur variabel lingkungan berikut sebelum menjalankan Codex CLI:
+Tambahkan Flatkey sebagai penyedia di `~/.codex/config.toml`:
+
+```toml ~/.codex/config.toml
+model = "gpt-5.6-sol"
+model_provider = "flatkey"
+
+[model_providers.flatkey]
+name = "Flatkey"
+base_url = "https://router.flatkey.ai/v1"
+env_key = "FLATKEY_API_KEY"
+wire_api = "responses"
+```
+
+Letakkan dua baris pertama di awal file, sebelum `[bagian]` apa pun. `model` memerlukan ID yang persis dari [Direktori Model](https://flatkey.ai/models). Codex berkomunikasi dengan model melalui Responses API, jadi pilih model yang mendukungnya.
+
+Lalu atur kunci Anda. Tambahkan baris ini ke profil shell Anda (`~/.bashrc`, `~/.zshrc`) agar tetap tersimpan:
 
 ```bash
-export OPENAI_BASE_URL="https://router.flatkey.ai/v1"
-export OPENAI_API_KEY="sk-fk-..."
+export FLATKEY_API_KEY="sk-fk-..."
 ```
 
-Atau tambahkan ke profil shell Anda (`~/.bashrc`, `~/.zshrc`) untuk membuat pengaturan menjadi permanen:
-
-```bash ~/.zshrc
-export OPENAI_BASE_URL="https://router.flatkey.ai/v1"
-export OPENAI_API_KEY="sk-fk-..."
-```
+<Note>
+  Versi Codex saat ini tidak membaca `OPENAI_BASE_URL`. Jika sebelumnya Anda mengatur Codex dengan variabel itu, beralihlah ke baris di atas.
+</Note>
 
 ## Konfigurasi dengan CC Switch
 
 [CC Switch](https://ccswitch.io) adalah pengelola konfigurasi desktop pihak ketiga untuk asisten pengkodean. Ini bukan produk Flatkey, dan Flatkey bukan preset bawaan. Langkah-langkah di bawah mengikuti antarmuka CC Switch saat ini.
 
-Metode manual `OPENAI_BASE_URL` dan `OPENAI_API_KEY` di atas serta CC Switch adalah cara alternatif untuk mengonfigurasi Codex. Untuk pengujian CC Switch yang jelas, batalkan hanya nilai `OPENAI_BASE_URL` atau `OPENAI_API_KEY` yang usang yang mengarah ke penyedia atau kunci lain. Nilai yang diwariskan oleh shell Anda dapat menimpa atau berkonflik dengan penyedia yang Anda aktifkan di CC Switch.
+Pengaturan manual di atas dan CC Switch adalah dua cara untuk tujuan yang sama. Gunakan salah satunya. Untuk pengujian CC Switch yang jelas, batalkan hanya nilai `OPENAI_BASE_URL` atau `OPENAI_API_KEY` yang usang yang mengarah ke penyedia atau kunci lain. Nilai yang diwariskan oleh shell Anda dapat menimpa atau berkonflik dengan penyedia yang Anda aktifkan di CC Switch.
 
 ### 1. Instal CC Switch
 
@@ -70,25 +81,25 @@ Temukan **Flatkey** di panel penyedia Codex di CC Switch, lalu klik **Edit**. Un
 Sebagai contoh, Anda dapat memasukkan salah satu model pembuatan teks ini di kolom **Default Model** CC Switch:
 
 ```text
-gpt-5.4
-claude-sonnet-4-6
-gemini-2.5-flash
+gpt-5.6-sol
+gpt-5.6-terra
+gpt-6-sol
 ```
 
 Untuk menambah atau mengedit model lain di CC Switch dan menampilkannya di menu `/model` Codex CLI, gunakan **Model Mapping**:
 
 1. Klik **Fetch Models** untuk memuat model yang tersedia dari Flatkey. Jika model yang Anda perlukan tidak ada, klik **Add Model**.
 2. Edit **Menu Display Name** pemetaan. Ini adalah label yang ditampilkan di menu `/model`.
-3. Atur **Actual Request Model** ke ID persis dari direktori model, seperti `claude-sonnet-4-6` atau `gemini-2.5-flash`. Codex mengirim ID ini dalam permintaan, bukan label menu.
+3. Atur **Actual Request Model** ke ID persis dari direktori model, seperti `gpt-5.6-sol` atau `gpt-5.6-terra`. Codex mengirim ID ini dalam permintaan, bukan label menu.
 
 Model Mapping mengontrol entri menu `/model` dan ID permintaan yang sesuai. Ini tidak membuat model yang tidak kompatibel berfungsi dengan Codex. Setelah mengubah pemetaan, ikuti langkah-langkah di bawah untuk menyimpan penyedia dan memulai ulang Codex sebelum daftar model yang diperbarui berlaku.
 
 Setelah Anda menyimpan dan mengaktifkan Flatkey, sesi Codex baru menggunakan **Default Model** yang diatur di CC Switch. Untuk menimpanya hanya untuk satu perintah, teruskan ID persis yang sama:
 
 ```bash
-codex --model gpt-5.4 "Review this change"
-codex --model claude-sonnet-4-6 "Review this change"
-codex --model gemini-2.5-flash "Review this change"
+codex --model gpt-5.6-sol "Review this change"
+codex --model gpt-5.6-terra "Review this change"
+codex --model gpt-6-sol "Review this change"
 ```
 
 Pilih model pembuatan teks yang tersedia melalui Flatkey dan kompatibel dengan format permintaan Codex. Jangan gunakan model gambar, audio, atau embedding dengan Codex CLI. Setelah mengirim permintaan, anggap [Usage Logs](https://console.flatkey.ai/usage-logs/common) Flatkey sebagai sumber otoritatif untuk model aktual yang dilayani.
@@ -132,7 +143,7 @@ Buka panel penyedia Codex di CC Switch, pilih penyedia yang Anda inginkan, dan a
 
 ## Menjalankan Codex CLI
 
-Setelah variabel lingkungan diatur, gunakan Codex secara normal:
+Setelah Flatkey diatur sebagai penyedia, gunakan Codex secara normal:
 
 ```bash
 codex "Refactor this function to use async/await"
@@ -146,21 +157,19 @@ codex
 
 Semua permintaan dirutekan melalui Flatkey dan ditagih terhadap saldo prabayar Anda dengan tarif diskon Flatkey.
 
-## Verifikasi pengaturan variabel lingkungan manual
+## Verifikasi pengaturan manual
 
-Bagian ini hanya berlaku untuk metode manual `OPENAI_BASE_URL` dan `OPENAI_API_KEY`. Jika Anda mengonfigurasi Codex dengan CC Switch, ikuti [Mulai ulang dan verifikasi](#6-mulai-ulang-dan-verifikasi) di atas sebagai gantinya. Untuk metode manual, jalankan perintah Codex dan periksa [Usage Logs](https://console.flatkey.ai/usage-logs/common). Anda seharusnya melihat permintaan tercatat dengan model dan jumlah token. Jika tidak ada permintaan yang muncul, konfirmasi bahwa kedua variabel diatur dengan benar di sesi shell saat ini.
+Jalankan perintah Codex, lalu buka [Usage Logs](https://console.flatkey.ai/usage-logs/common). Anda seharusnya melihat permintaan dengan model dan jumlah tokennya. Jika tidak ada yang muncul, pastikan `model_provider` diisi `flatkey` dan `FLATKEY_API_KEY` diatur di shell yang menjalankan Codex. Jika Anda mengonfigurasi Codex dengan CC Switch, ikuti [Mulai ulang dan verifikasi](#6-mulai-ulang-dan-verifikasi) sebagai gantinya.
 
-<Tip>
-  Tingkat isi saldo \$200 mencakup kredit bonus \$100. Penggunaan API model melalui Flatkey berbiaya minimal 20% lebih rendah dari harga API resmi model yang sama.
-</Tip>
+## Pemecahan masalah pengaturan manual
 
-## Pemecahan masalah pengaturan variabel lingkungan manual
-
-Tabel di bawah hanya berlaku untuk metode manual `OPENAI_BASE_URL` dan `OPENAI_API_KEY`. Jika Anda mengonfigurasi Codex dengan CC Switch, gunakan [Pemecahan masalah CC Switch](#pemecahan-masalah-cc-switch) di atas.
+Tabel ini untuk pengaturan manual. Jika Anda memakai CC Switch, lihat [Pemecahan masalah CC Switch](#pemecahan-masalah-cc-switch).
 
 | Masalah | Perbaikan |
 |---|---|
-| `Authentication error` | Verifikasi `OPENAI_API_KEY` diatur ke kunci Flatkey Anda (dimulai dengan `sk-fk-`) |
-| `Model not found` | Periksa ID model di [Direktori Model](https://flatkey.ai/models) |
-| `Insufficient balance` | Isi ulang saldo Anda di [console.flatkey.ai](https://console.flatkey.ai) |
-| Permintaan tidak muncul di dashboard | Konfirmasi `OPENAI_BASE_URL` diatur di shell yang aktif |
+| `Missing environment variable: FLATKEY_API_KEY` | Atur `FLATKEY_API_KEY` di shell yang menjalankan Codex, atau tambahkan ke profil shell Anda dan buka terminal baru. |
+| `Invalid token` | Pastikan `FLATKEY_API_KEY` berisi kunci Flatkey Anda secara lengkap. Kunci dimulai dengan `sk-fk-`. |
+| `model_not_found` | Salin ID model yang persis dari [Direktori Model](https://flatkey.ai/models). |
+| `not implemented` | Model tidak mendukung Responses API. Pilih model lain. |
+| `insufficient_user_quota` | Isi ulang saldo Anda di [Billing](https://console.flatkey.ai/wallet). |
+| Permintaan tidak muncul di dashboard | Pastikan `model_provider = "flatkey"` ada di awal `~/.codex/config.toml`. |

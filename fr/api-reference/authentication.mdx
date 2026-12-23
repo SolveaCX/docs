@@ -21,7 +21,7 @@ curl https://router.flatkey.ai/v1/chat/completions \
   -H "Authorization: Bearer $FLATKEY_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-4o-mini",
+    "model": "deepseek-v4-flash",
     "messages": [{"role": "user", "content": "Hello!"}]
   }'
 ```
@@ -41,7 +41,7 @@ Si vous perdez une clé, vous devez en créer une nouvelle. Les anciennes clés 
 |---|---|---|
 | `401 Unauthorized` | La clé est absente de la requête | Ajoutez l'en-tête `Authorization: Bearer sk-fk-...` |
 | `401 Unauthorized` | La clé est invalide ou révoquée | Générez une nouvelle clé depuis la console |
-| `401 Unauthorized` | Le solde est de $0.00 | Rechargez votre compte sur [console.flatkey.ai](https://console.flatkey.ai) |
+| `402` ou `403`, `code` `insufficient_user_quota` | Le solde ou la limite de la clé est épuisé | Rechargez dans [Factures](https://console.flatkey.ai/wallet) ou augmentez la limite dans [Clés API](https://console.flatkey.ai/keys) |
 | `403 Forbidden` | La clé n'a pas accès au modèle | Vérifiez les permissions de la clé dans la console |
 
 ### Format de la réponse d'erreur
@@ -49,9 +49,9 @@ Si vous perdez une clé, vous devez en créer une nouvelle. Les anciennes clés 
 ```json
 {
   "error": {
-    "message": "Invalid API key provided.",
-    "type": "invalid_request_error",
-    "code": "invalid_api_key"
+    "message": "Invalid token (request id: ...)",
+    "type": "new_api_error",
+    "code": ""
   }
 }
 ```

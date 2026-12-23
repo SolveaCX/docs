@@ -1,10 +1,10 @@
 ---
 title: "通过 Flatkey 使用 OpenAI Codex CLI 终端智能体"
 sidebarTitle: "Codex CLI"
-description: "将 OpenAI Codex CLI 流量路由到 Flatkey，在可用时使用兼容的 GPT、Claude、Gemini 等文本模型。"
+description: "将 OpenAI Codex CLI 流量路由到 Flatkey，在可用时使用兼容的 GPT 等文本模型。"
 ---
 
-OpenAI Codex CLI 是一款在终端中运行的 AI 编程助手。设置两个环境变量，即可将 Codex CLI 请求路由到 Flatkey，并在这些模型通过 Flatkey 可用时使用兼容的 GPT、Claude、Gemini 等文本模型。
+OpenAI Codex CLI 是一款在终端中运行的 AI 编程助手。将 Flatkey 添加为模型供应商，即可将 Codex CLI 请求路由到 Flatkey，并在这些模型通过 Flatkey 可用时使用兼容的 GPT 等文本模型。
 
 ## 前置条件
 
@@ -13,25 +13,36 @@ OpenAI Codex CLI 是一款在终端中运行的 AI 编程助手。设置两个�
 
 ## 配置
 
-运行 Codex CLI 前，设置以下环境变量：
+在 `~/.codex/config.toml` 中将 Flatkey 添加为供应商：
+
+```toml ~/.codex/config.toml
+model = "gpt-5.6-sol"
+model_provider = "flatkey"
+
+[model_providers.flatkey]
+name = "Flatkey"
+base_url = "https://router.flatkey.ai/v1"
+env_key = "FLATKEY_API_KEY"
+wire_api = "responses"
+```
+
+前两行应放在文件开头，位于任何 `[小节]` 之前。`model` 填写[模型目录](https://flatkey.ai/models)中的准确 ID。Codex 通过 Responses API 调用模型，因此请选择支持该接口的模型。
+
+然后设置密钥。将此行添加到 shell 配置文件（`~/.bashrc`、`~/.zshrc`），即可永久生效：
 
 ```bash
-export OPENAI_BASE_URL="https://router.flatkey.ai/v1"
-export OPENAI_API_KEY="sk-fk-..."
+export FLATKEY_API_KEY="sk-fk-..."
 ```
 
-也可以将它们添加到 shell 配置文件（`~/.bashrc`、`~/.zshrc`），使设置永久生效：
-
-```bash ~/.zshrc
-export OPENAI_BASE_URL="https://router.flatkey.ai/v1"
-export OPENAI_API_KEY="sk-fk-..."
-```
+<Note>
+  当前版本的 Codex 不读取 `OPENAI_BASE_URL`。如果之前使用该变量配置 Codex，请改用上面的配置。
+</Note>
 
 ## 使用 CC Switch 配置
 
 [CC Switch](https://ccswitch.io) 是面向编程助手的第三方桌面配置管理器，不属于 Flatkey，也没有内置 Flatkey 预设。以下步骤以当前 CC Switch 界面为准。
 
-上方的手动 `OPENAI_BASE_URL` 和 `OPENAI_API_KEY` 配置方法与 CC Switch 是两种替代方案。测试 CC Switch 时，只需清除指向其他供应商或密钥的过期 `OPENAI_BASE_URL` 或 `OPENAI_API_KEY` 值。shell 继承的这些值可能覆盖 CC Switch 中启用的供应商，或与其发生冲突。
+上方的手动配置与 CC Switch 是完成同一设置的两种方式，任选其一。测试 CC Switch 时，只需清除指向其他供应商或密钥的过期 `OPENAI_BASE_URL` 或 `OPENAI_API_KEY` 值。shell 继承的这些值可能覆盖 CC Switch 中启用的供应商，或与其发生冲突。
 
 ### 1. 安装 CC Switch
 
@@ -70,25 +81,25 @@ Flatkey 原生支持 Responses API。此配置不需要 CC Switch **本地路由
 例如，你可以在 CC Switch 的**默认模型**中填写以下任一文本生成模型：
 
 ```text
-gpt-5.4
-claude-sonnet-4-6
-gemini-2.5-flash
+gpt-5.6-sol
+gpt-5.6-terra
+gpt-6-sol
 ```
 
 要在 CC Switch 中添加或编辑其他模型，并让它们显示在 Codex CLI 的 `/model` 菜单中，请使用**模型映射**：
 
 1. 点击**获取模型列表**，让 CC Switch 从 Flatkey 加载可用模型。若目标模型不在列表中，请点击**添加模型**。
 2. 编辑映射条目中的**菜单显示名**。这个名称会显示在 `/model` 菜单中。
-3. 将**实际请求模型**填写为模型目录中的准确 ID，例如 `claude-sonnet-4-6` 或 `gemini-2.5-flash`。Codex 发送请求时使用的是这个 ID，而不是菜单显示名。
+3. 将**实际请求模型**填写为模型目录中的准确 ID，例如 `gpt-5.6-sol` 或 `gpt-5.6-terra`。Codex 发送请求时使用的是这个 ID，而不是菜单显示名。
 
 模型映射只控制 `/model` 菜单条目和对应的实际请求 ID，不会让不兼容的模型适用于 Codex。修改映射后，请按下面的步骤保存供应商并重启 Codex，新的模型列表才会生效。
 
 保存并启用 Flatkey 后，新启动的 Codex 会话会使用你在 CC Switch 中设置的**默认模型**。如果只想为单次命令临时指定模型，也可以传入同一个准确 ID：
 
 ```bash
-codex --model gpt-5.4 "Review this change"
-codex --model claude-sonnet-4-6 "Review this change"
-codex --model gemini-2.5-flash "Review this change"
+codex --model gpt-5.6-sol "Review this change"
+codex --model gpt-5.6-terra "Review this change"
+codex --model gpt-6-sol "Review this change"
 ```
 
 请选择 Flatkey 可用且兼容 Codex 请求格式的文本生成模型。不要将图像、音频或嵌入模型用于 Codex CLI。发送请求后，请以 Flatkey [用量日志](https://console.flatkey.ai/usage-logs/common?lng=zh)中记录的实际服务模型为准。
@@ -132,7 +143,7 @@ codex --model gemini-2.5-flash "Review this change"
 
 ## 运行 Codex CLI
 
-设置环境变量后，照常使用 Codex：
+将 Flatkey 设为供应商后，照常使用 Codex：
 
 ```bash
 codex "Refactor this function to use async/await"
@@ -146,21 +157,19 @@ codex
 
 所有请求都会通过 Flatkey 路由，并按 Flatkey 优惠价格从预付余额中扣费。
 
-## 验证手动环境变量配置
+## 验证手动配置
 
-本节仅适用于手动设置 `OPENAI_BASE_URL` 和 `OPENAI_API_KEY` 的方法。如果你使用 CC Switch 配置 Codex，请改为按照上方的[重启并验证](#6-重启并验证)步骤操作。使用手动方法时，请运行 Codex 命令并查看[用量日志](https://console.flatkey.ai/usage-logs/common?lng=zh)。你应当能看到包含模型和 token 数量的请求记录。如果没有记录，请确认当前 shell 会话中的两个变量均已正确设置。
+运行一条 Codex 命令，然后打开[用量日志](https://console.flatkey.ai/usage-logs/common?lng=zh)。你应当能看到包含模型和 token 数量的请求记录。如果没有记录，请确认 `model_provider` 为 `flatkey`，并且运行 Codex 的 shell 中已设置 `FLATKEY_API_KEY`。如果使用 CC Switch 配置 Codex，请改为按照上方的[重启并验证](#6-重启并验证)步骤操作。
 
-<Tip>
-  \$200 充值档位包含 \$100 赠送额度。 通过 Flatkey 调用模型 API，价格较同款模型官方 API 价格至少优惠 20%。
-</Tip>
+## 手动配置故障排查
 
-## 手动环境变量配置故障排查
-
-下表仅适用于手动设置 `OPENAI_BASE_URL` 和 `OPENAI_API_KEY` 的方法。如果你使用 CC Switch 配置 Codex，请查看上方的 [CC Switch 故障排查](#cc-switch-故障排查)。
+此表适用于手动配置。如果使用 CC Switch，请查看 [CC Switch 故障排查](#cc-switch-故障排查)。
 
 | 问题 | 解决方法 |
 |---|---|
-| `Authentication error` | 确认 `OPENAI_API_KEY` 已设为以 `sk-fk-` 开头的 Flatkey 密钥 |
-| `Model not found` | 在[模型目录](https://flatkey.ai/models)中核对模型 ID |
-| `Insufficient balance` | 前往 [console.flatkey.ai](https://console.flatkey.ai?lng=zh)充值余额 |
-| 控制台中没有请求记录 | 确认当前 shell 中已设置 `OPENAI_BASE_URL` |
+| `Missing environment variable: FLATKEY_API_KEY` | 在运行 Codex 的 shell 中设置 `FLATKEY_API_KEY`，或将其添加到 shell 配置文件后打开新终端。 |
+| `Invalid token` | 确认 `FLATKEY_API_KEY` 为完整的 Flatkey 密钥，以 `sk-fk-` 开头。 |
+| `model_not_found` | 从[模型目录](https://flatkey.ai/models)复制准确的模型 ID。 |
+| `not implemented` | 该模型不支持 Responses API。请选择其他模型。 |
+| `insufficient_user_quota` | 在 [账单](https://console.flatkey.ai/wallet?lng=zh) 中充值余额。 |
+| 控制台中没有请求记录 | 确认 `model_provider = "flatkey"` 位于 `~/.codex/config.toml` 开头。 |

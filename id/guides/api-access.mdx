@@ -49,7 +49,7 @@ Panggilan yang berhasil mengembalikan objek chat completion standar dengan `choi
 | `GET /v1/credits` | Saldo yang tersisa |
 
 <Warning>
-  `POST /v1/responses` saat ini hanya berfungsi dengan model OpenAI. Keluarga model lain akan mengembalikan error pada endpoint ini — gunakan `POST /v1/chat/completions` untuk model tersebut.
+  `POST /v1/responses` berfungsi dengan model OpenAI. Sebagian besar keluarga model lain belum mendukungnya: gunakan `POST /v1/chat/completions` untuk model tersebut.
 </Warning>
 
 ## Periksa saldo Anda
@@ -68,13 +68,14 @@ curl --fail-with-body -sS https://router.flatkey.ai/v1/credits \
 Error mengembalikan body JSON dengan pesan yang dapat Anda tindaki:
 
 ```json
-{ "error": { "message": "No available channel for model ..." } }
+{ "error": { "message": "Invalid token (request id: ...)", "type": "new_api_error", "code": "" } }
 ```
 
 | Status | Arti | Yang harus dilakukan |
 | --- | --- | --- |
 | `400` | Permintaan tidak valid | Baca pesannya; pesan tersebut menyebutkan field yang bermasalah |
 | `401` | Kunci tidak valid | Periksa header `Authorization` dan nilai kunci |
+| `402`, `403` | `code` berisi `insufficient_user_quota`: saldo Anda atau batas kunci habis | Isi ulang saldo atau naikkan batas kunci |
 | `429` | Terlalu banyak permintaan | Tunda dan coba lagi |
 | `500`, `503` | Model atau rute tidak tersedia | Ganti model. Mencoba ulang model yang sama jarang berhasil |
 

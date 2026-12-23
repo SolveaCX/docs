@@ -49,7 +49,7 @@ curl --fail-with-body -sS https://router.flatkey.ai/v1/chat/completions \
 | `GET /v1/credits` | 剩余余额 |
 
 <Warning>
-  `POST /v1/responses` 目前支持 OpenAI 系模型。其他系列在这个端点上会报错，请改用 `POST /v1/chat/completions`。
+  `POST /v1/responses` 支持 OpenAI 系模型。其他大多数系列暂不支持，请改用 `POST /v1/chat/completions`。
 </Warning>
 
 ## 查询余额
@@ -68,13 +68,14 @@ curl --fail-with-body -sS https://router.flatkey.ai/v1/credits \
 错误返回带说明的 JSON：
 
 ```json
-{ "error": { "message": "No available channel for model ..." } }
+{ "error": { "message": "Invalid token (request id: ...)", "type": "new_api_error", "code": "" } }
 ```
 
 | 状态码 | 含义 | 怎么做 |
 | --- | --- | --- |
 | `400` | 请求格式有误 | 看 message，它会指出问题字段 |
 | `401` | 密钥无效 | 检查 `Authorization` 头和密钥内容 |
+| `402`、`403` | `code` 为 `insufficient_user_quota`：余额或密钥额度已用完 | 充值，或提高密钥额度 |
 | `429` | 请求过于频繁 | 退避后重试 |
 | `500`、`503` | 模型或线路不可用 | 换模型。重试同一个通常不会恢复 |
 
