@@ -372,6 +372,7 @@
                   "guides/codex-desktop",
                   "guides/openclaw",
                   "guides/hermes-agent",
+                  "guides/goose",
                   "guides/n8n",
                   "guides/janitor-ai-sillytavern"
                 ]
@@ -779,6 +780,7 @@
                   "pt/guides/codex-desktop",
                   "pt/guides/openclaw",
                   "pt/guides/hermes-agent",
+                  "pt/guides/goose",
                   "pt/guides/n8n"
                 ]
               },

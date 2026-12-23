@@ -1,0 +1,145 @@
+---
+title: "Use o DeepSeek no goose com uma chave do Flatkey"
+sidebarTitle: "goose"
+description: "Conecte o goose, o agente de IA de código aberto, ao Flatkey no terminal ou no aplicativo e use o DeepSeek V4.1 Flash. Você paga pelos tokens que usa, sem plano mensal."
+---
+
+O [goose](https://goose-docs.ai) é um agente de IA gratuito e de código aberto para o seu computador. Ele escreve e edita código, executa comandos e trabalha em tarefas mais longas, em um aplicativo ou no terminal. Ele precisa de um modelo de um provedor de IA e aceita qualquer provedor que fale o formato da OpenAI. Com uma só chave do Flatkey, o goose pode usar o DeepSeek V4.1 Flash e os outros modelos da sua conta Flatkey.
+
+<Card title="Criar uma chave do Flatkey" icon="key" href="https://console.flatkey.ai/sign-up?redirect=%2Fkeys&lng=pt&utm_source=docs&utm_medium=guide&utm_campaign=docs_goose_pt">
+  Contas novas ganham créditos extras no primeiro pagamento, até 31 de dezembro de 2026. O console mostra quanto você paga e quanto recebe.
+</Card>
+
+## O que você precisa
+
+- goose, versão 1.64 ou mais nova, como aplicativo ou como ferramenta de terminal. No terminal, confira com `goose --version`.
+- Uma conta Flatkey com saldo. Você pode pagar com Pix ou cartão.
+- Uma chave de API do Flatkey. As chaves começam com `sk-fk-`.
+
+<Tip>
+  Crie uma chave separada para o goose em [Chaves de API](https://console.flatkey.ai/keys) e dê a ela um limite de crédito próprio. O goose pode trabalhar sozinho em uma tarefa por muito tempo, e o limite segura isso.
+</Tip>
+
+## Passo 1: Conecte o goose
+
+Escolha um destes três caminhos.
+
+### Cole um bloco só
+
+É o caminho mais rápido no terminal, no macOS e no Linux. O bloco cria um arquivo pequeno com as configurações do Flatkey e abre a configuração do goose. A sua chave não está nele:
+
+```bash
+mkdir -p ~/.config/goose/custom_providers
+cat > ~/.config/goose/custom_providers/flatkey.json <<'EOF_FLATKEY'
+{
+  "name": "flatkey",
+  "engine": "openai",
+  "display_name": "Flatkey",
+  "description": "DeepSeek, GLM, Kimi, Qwen e outros com uma só chave",
+  "api_key_env": "FLATKEY_API_KEY",
+  "base_url": "https://router.flatkey.ai/v1",
+  "models": [
+    { "name": "deepseek-v4-1-flash-1214", "context_limit": 1000000 },
+    { "name": "glm-5.4", "context_limit": 1000000 },
+    { "name": "kimi-k3.1-pro", "context_limit": 1000000 },
+    { "name": "qwen4-max", "context_limit": 1000000 }
+  ],
+  "supports_streaming": true,
+  "requires_auth": true
+}
+EOF_FLATKEY
+goose configure
+```
+
+Avance pela configuração com as setas e o Enter:
+
+1. Escolha **Configure Providers**. Se o goose é novo, ele primeiro pergunta sobre dados de uso e depois **How would you like to set up your provider?** Nesse caso, escolha **Manual Configuration**.
+2. Escolha **Search all providers...** no fim da lista, digite `flatkey`, aperte Enter e escolha **Flatkey**.
+3. Responda **Yes** para `FLATKEY_API_KEY` e cole a sua chave.
+4. Responda **No** para as configurações avançadas e escolha `deepseek-v4-1-flash-1214`.
+5. Se o goose perguntar pelo modo, escolha **Auto Mode** para ele trabalhar sem perguntar ou **Approve Mode** para confirmar cada passo.
+
+O goose guarda a chave no cofre de senhas do seu computador. No Windows, salve a parte entre as duas linhas `EOF_FLATKEY` como `%APPDATA%\Block\goose\config\custom_providers\flatkey.json` e rode `goose configure`.
+
+### Responda às perguntas
+
+Se o goose já funciona com outro provedor, dá para adicionar o Flatkey sem arquivo:
+
+1. Rode `goose configure`. Escolha **Custom Providers** e depois **Add A Custom Provider**.
+2. Responda:
+
+| Pergunta | O que colocar |
+| - | - |
+| What type of API is this? | **OpenAI Compatible** |
+| What should we call this provider? | `Flatkey` |
+| Provider API URL | `https://router.flatkey.ai/v1` |
+| Does this provider require authentication? | **Yes** |
+| How should goose obtain credentials for this provider? | **Static API key** |
+| API key | A sua chave do Flatkey |
+| Available models | `deepseek-v4-1-flash-1214, glm-5.4, kimi-k3.1-pro, qwen4-max` |
+| Does this provider support streaming responses? | **Yes** |
+| API base path | Deixe em branco e aperte Enter |
+| Does this provider require custom headers? | **No** |
+| Which model should be the default? | `deepseek-v4-1-flash-1214` |
+
+### Use o aplicativo
+
+1. Abra a barra lateral, depois **Definições** (Settings) e a aba **Modelos** (Models). Clique em **Configurar provedores** (Configure providers) e depois em **Adicionar fornecedor** (Add Provider). Se o goose é novo, clique em **Adicionar um fornecedor personalizado** (Add a custom provider) já na primeira janela.
+2. Preencha o formulário:
+
+| Campo | O que colocar |
+| - | - |
+| Tipo de fornecedor (Provider Type) | **Compatível com OpenAI** (OpenAI Compatible) |
+| Nome a apresentar (Display Name) | `Flatkey` |
+| URL da API (API URL) | `https://router.flatkey.ai/v1` |
+| Caminho base da API (API Base Path) | Deixe vazio |
+| Este fornecedor requer uma chave de API | Marcado |
+| Chave de API (API Key) | A sua chave do Flatkey |
+| Modelos disponíveis (Available Models) | `deepseek-v4-1-flash-1214, glm-5.4, kimi-k3.1-pro, qwen4-max` |
+| O provedor suporta respostas em streaming | Marcado |
+
+3. Clique em **Criar fornecedor** (Create Provider), escolha `deepseek-v4-1-flash-1214` na janela seguinte e clique em **Selecionar modelo** (Select model).
+
+## Passo 2: Dê uma tarefa pequena
+
+Entre em uma pasta vazia e rode:
+
+```bash
+goose run -t "Crie um arquivo hello.txt com uma saudação."
+```
+
+Se o arquivo aparecer, está tudo conectado. As chamadas também aparecem no console do Flatkey, em **Registros de uso**. Para conversar normalmente, rode `goose session`. No aplicativo, abra uma conversa nova e digite a mesma tarefa.
+
+<Warning>
+  No **Auto Mode**, que é o padrão, o goose altera arquivos e executa comandos sem perguntar antes. Comece em uma pasta que não tenha nada importante. Para confirmar cada passo, digite `/mode approve` na conversa.
+</Warning>
+
+## Troque o modelo
+
+| Você quer | Digite na conversa |
+| - | - |
+| Usar outro modelo | `/model glm-5.4` ou `/model qwen4-max` |
+| Ver o modelo atual e os tokens usados | `/status` |
+| Começar de novo com a conversa vazia | `/new` |
+
+Para trocar o modelo de todas as conversas novas, rode `goose configure` e escolha **Configure Providers**. No aplicativo, use **Trocar modelos** (Switch models) em **Definições**, **Modelos**. Todos os nomes de modelos estão em [flatkey.ai/pt/models](https://flatkey.ai/pt/models).
+
+## Quanto custa
+
+Você paga pelos tokens que cada etapa usa. Cada etapa de uma tarefa é uma chamada, e ela leva junto as etapas anteriores e a lista de ferramentas. Os preços atuais estão em [flatkey.ai/pt/models](https://flatkey.ai/pt/models). O goose não conhece os preços do Flatkey, então ignore qualquer custo que ele mostrar. Os valores reais estão em **Registros de uso** no [Console do Flatkey](https://console.flatkey.ai/usage-logs/common).
+
+Os modelos DeepSeek custam o dobro no horário de pico: das 01:00 às 04:00 e das 06:00 às 10:00 UTC, de segunda a sexta, menos nos feriados da China. No horário de Brasília, isso é das 22h à 1h (de domingo a quinta) e das 3h às 7h (de segunda a sexta). Se uma tarefa longa pode esperar, deixe para outro horário.
+
+## Erros comuns e soluções
+
+| O que aparece | Causa provável | O que fazer |
+| - | - | - |
+| "Please check your account with your provider to add more credits" | O saldo acabou. Com o `glm-5.4`, ele também pode ser pequeno demais, porque o goose reserva espaço para uma resposta muito longa | [Recarregue](https://console.flatkey.ai/wallet) ou escolha outro modelo |
+| "Authentication failed" e, na mesma linha, "Invalid token" | A chave foi digitada errada, foi excluída ou tem um espaço no fim | Copie a chave de novo, rode `goose configure`, escolha o Flatkey e digite a chave outra vez |
+| "Authentication failed" e, na mesma linha, uma frase com "cota" ou "quota" | A chave está certa, mas chegou ao próprio limite de crédito | Aumente o limite da chave em [Chaves de API](https://console.flatkey.ai/keys) |
+| "Error missing required key" e um nome que termina em `FLATKEY_API_KEY` | O goose ainda não tem a chave | Rode `goose configure`, escolha o Flatkey e coloque a sua chave |
+| "No available channel for model" | Erro de digitação no nome do modelo | Use hifens: `deepseek-v4-1-flash-1214` |
+
+<Note>
+  O goose é um projeto independente de código aberto, e o Flatkey não faz parte dele. Baixe o goose só no site oficial, [goose-docs.ai](https://goose-docs.ai).
+</Note>
