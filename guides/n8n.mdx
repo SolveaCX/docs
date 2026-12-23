@@ -1,0 +1,171 @@
+---
+title: "Use DeepSeek in n8n with a Flatkey key"
+sidebarTitle: "n8n"
+description: "Connect n8n's AI Agent to Flatkey with one credential, paste a ready workflow, and run DeepSeek V4.1 Flash in your automations. You pay for the tokens you use, with no monthly plan."
+---
+
+[n8n](https://n8n.io) builds automations out of nodes. Its **AI Agent** node needs a model from an AI provider, and n8n accepts any provider that speaks the OpenAI format. You enter Flatkey's address and your key once. After that, every AI step in your workflows can use the models of your Flatkey account.
+
+<Card title="Create a Flatkey key" icon="key" href="https://console.flatkey.ai/sign-up?redirect=%2Fkeys&utm_source=docs&utm_medium=guide&utm_campaign=docs_n8n_en">
+  New accounts get bonus credits on their first payment, until December 31, 2026. The console shows what you pay and what you get.
+</Card>
+
+## What you need
+
+- n8n, on your own server or on n8n Cloud. The steps were tested in n8n 2.49.9 and 2.50.18.
+- A Flatkey account with some balance.
+- A Flatkey API key. Keys start with `sk-fk-`.
+
+<Tip>
+  Create a separate key for n8n in [API Keys](https://console.flatkey.ai/keys) and give it its own credit limit. A workflow that repeats itself can send many requests, and the limit stops it.
+</Tip>
+
+## Step 1: Enter the key in n8n
+
+1. In n8n, click the plus sign at the top left and choose **New credential**.
+2. Search for **OpenAI**, select it and click **Continue**.
+3. Click the name at the top and change it to `Flatkey`.
+4. Fill in two fields and leave the others as they are:
+
+| Field | Your entry |
+| - | - |
+| API Key | Your Flatkey key |
+| Base URL | `https://router.flatkey.ai/v1` |
+
+5. Click **Save**. n8n tests the key and shows "Connection tested successfully".
+
+![The OpenAI credential in n8n with a Flatkey key and the Base URL https://router.flatkey.ai/v1](/images/guides/n8n/credential.png)
+
+<Warning>
+  Use the address exactly as shown. Don't add `/chat/completions`. n8n adds that part itself.
+</Warning>
+
+## Step 2: Paste a ready workflow
+
+This workflow is a chat with an AI Agent, a short memory and DeepSeek V4.1 Flash. Copy the whole block:
+
+```json AI Agent with Flatkey
+{
+  "nodes": [
+    {
+      "id": "b1a5d0a4-1111-4a11-8a11-000000000001",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [0, 0],
+      "parameters": { "options": {} }
+    },
+    {
+      "id": "b1a5d0a4-1111-4a11-8a11-000000000002",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [240, 0],
+      "parameters": { "options": {} }
+    },
+    {
+      "id": "b1a5d0a4-1111-4a11-8a11-000000000003",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [160, 220],
+      "parameters": {
+        "model": { "__rl": true, "mode": "id", "value": "deepseek-v4-1-flash-1214" },
+        "responsesApiEnabled": false,
+        "options": {}
+      }
+    },
+    {
+      "id": "b1a5d0a4-1111-4a11-8a11-000000000004",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [320, 220],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "When chat message received": { "main": [[{ "node": "AI Agent", "type": "main", "index": 0 }]] },
+    "OpenAI Chat Model": { "ai_languageModel": [[{ "node": "AI Agent", "type": "ai_languageModel", "index": 0 }]] },
+    "Simple Memory": { "ai_memory": [[{ "node": "AI Agent", "type": "ai_memory", "index": 0 }]] }
+  }
+}
+```
+
+1. Open a new workflow in n8n, click the empty canvas and press **Ctrl+V** (**Cmd+V** on a Mac). If n8n asks "Pasting this from an AI tool?", click **Skip**.
+2. n8n fills in an OpenAI credential by itself and tells you which one. If you also have a credential for OpenAI, double-click **OpenAI Chat Model** and select **Flatkey**.
+3. Click **Open chat** and send "Say hello in one sentence."
+
+![The pasted workflow in n8n: chat trigger, AI Agent, OpenAI Chat Model and Simple Memory](/images/guides/n8n/workflow.png)
+
+If a sentence comes back, everything is connected. The call also appears in the Flatkey console under **Usage Logs**.
+
+Now make it yours. Swap the chat for another trigger, such as WhatsApp, Telegram or a webhook. Connect a calculator, an HTTP request or another workflow under **Tool**, and the model decides when to call it.
+
+## Add Flatkey to a workflow you already have
+
+1. In your **AI Agent**, click the plus sign under **Chat Model** and choose **OpenAI Chat Model**.
+2. Select the **Flatkey** credential.
+3. Set **Model** to **By ID** and enter `deepseek-v4-1-flash-1214`.
+4. Switch **Use Responses API** off.
+
+### The Custom Model Endpoint credential in n8n 2.50
+
+From version 2.50, n8n also has a credential made for providers like Flatkey. Create a new credential of the type **Custom Model Endpoint**:
+
+| Field | Your entry |
+| - | - |
+| Base URL | `https://router.flatkey.ai/v1` |
+| Authentication | Bearer Token |
+| API Key | Your Flatkey key |
+
+In the AI Agent, choose **Custom Endpoint Chat Model** and enter the model name the same way. Leave **API Format** on **Chat Completions**. n8n doesn't test this credential when you save it, so send a short message to check it.
+
+## Choose a model
+
+| For | Model |
+| - | - |
+| Chat, WhatsApp bots, agents with tools, reading pictures | `deepseek-v4-1-flash-1214` |
+| The same steps with another model | `glm-5.4`, `kimi-k3.1-pro` or `qwen4-max` |
+
+All names are on [flatkey.ai/models](https://flatkey.ai/models). If you set **Model** to **From List**, n8n shows picture and video models too. An AI Agent can't use those.
+
+## Switch the thinking off
+
+DeepSeek thinks before it answers, and the thinking counts as output tokens. A bot with short answers often doesn't need it. In the **OpenAI Chat Model**, click **Add Option**, choose **Extra Body** and enter:
+
+```json
+{"thinking": {"type": "disabled"}}
+```
+
+In the **Custom Endpoint Chat Model**, **Extra Body** is a field of its own. This works with the DeepSeek V4 models.
+
+## Make pictures and videos
+
+Picture and video models have no node of their own. Use the **HTTP Request** node:
+
+1. **Authentication**: Generic Credential Type, then **Bearer Auth**. Paste your Flatkey key as the token.
+2. **Method**: POST. **URL**: `https://router.flatkey.ai/v1/images/generations` for a picture, or `https://router.flatkey.ai/v1/videos` for a Seedance video.
+3. Switch **Send Body** on, choose JSON and copy an example from [Image Generation](/guides/image-generation) or [Seedance](/guides/seedance).
+
+A video takes several minutes. The first request returns an `id`. Add a **Wait** node of 30 seconds, then a second HTTP Request with GET and `https://router.flatkey.ai/v1/videos/{{ $json.id }}`, and repeat both until `status` is `completed`. The file is then at `metadata.url`.
+
+## What it costs
+
+You pay for the tokens each step uses. The current prices are on [flatkey.ai/models](https://flatkey.ai/models), and every call shows up with its tokens and cost in **Usage Logs** in the [Flatkey Console](https://console.flatkey.ai/usage-logs/common).
+
+DeepSeek models cost double in peak hours: 01:00 to 04:00 UTC and 06:00 to 10:00 UTC, Monday to Friday, except Chinese public holidays. If a workflow can wait, set its **Schedule Trigger** to another time.
+
+## Common errors and fixes
+
+| What n8n shows | Likely cause | Fix |
+| - | - | - |
+| "Authorization failed - please check your credentials", with "Invalid token" in the details | The key is mistyped, deleted, or has a space at the end | Copy the key again and save the credential |
+| "Payment required - perhaps check your payment details?" | The key is right. Your balance is empty | [Top up](https://console.flatkey.ai/wallet) |
+| "Forbidden - perhaps check your credentials?", with "quota" in the details | The key is right. It has reached its own credit limit | Raise the limit on the key in [API Keys](https://console.flatkey.ai/keys) |
+| "503 No available channel for model" | The model name is mistyped | Use hyphens: `deepseek-v4-1-flash-1214` |
+| The answer is empty | The maximum number of tokens was used up by thinking | Raise **Maximum Number of Tokens**, or switch the thinking off |
+
+<Note>
+  n8n is an independent product. It is not part of Flatkey.
+</Note>

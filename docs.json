@@ -368,7 +368,11 @@
                   "guides/codex-cli",
                   "guides/claude-code",
                   "guides/opencode",
+                  "guides/deepseek-harness",
                   "guides/codex-desktop",
+                  "guides/openclaw",
+                  "guides/hermes-agent",
+                  "guides/n8n",
                   "guides/janitor-ai-sillytavern"
                 ]
               },
@@ -771,7 +775,11 @@
                   "pt/guides/codex-cli",
                   "pt/guides/claude-code",
                   "pt/guides/opencode",
-                  "pt/guides/codex-desktop"
+                  "pt/guides/deepseek-harness",
+                  "pt/guides/codex-desktop",
+                  "pt/guides/openclaw",
+                  "pt/guides/hermes-agent",
+                  "pt/guides/n8n"
                 ]
               },
               {

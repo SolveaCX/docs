@@ -1,0 +1,133 @@
+---
+title: "Use o DeepSeek Harness com uma chave do Flatkey"
+sidebarTitle: "DeepSeek Harness"
+description: "Conecte o DeepSeek Harness, o agente de programação gratuito da própria DeepSeek, ao Flatkey pela janela ou pela linha de comando. Você paga pelos tokens que usa, sem plano mensal."
+---
+
+O [DeepSeek Harness](https://deepseek.com/harness) é o agente de programação gratuito da própria DeepSeek. Ele começa a trabalhar depois que você entra na sua conta da DeepSeek ou informa uma chave de API, e aceita chaves de outros provedores como **modelo personalizado**. Com uma só chave do Flatkey ele pode usar o DeepSeek V4.1 Flash e os outros modelos da sua conta Flatkey.
+
+<Card title="Criar uma chave do Flatkey" icon="key" href="https://console.flatkey.ai/sign-up?redirect=%2Fkeys&lng=pt&utm_source=docs&utm_medium=guide&utm_campaign=docs_harness_pt">
+  Contas novas ganham créditos extras no primeiro pagamento, até 31 de dezembro de 2026. O console mostra quanto você paga e quanto recebe.
+</Card>
+
+## O que você precisa
+
+- Node.js 24.22.3 ou mais novo. Confira com `node --version`.
+- DeepSeek Harness 0.3. Os passos foram testados na versão 0.3.0-rc.4. Guias mais antigos falam de um arquivo `settings.yaml`, que é da versão 0.1.
+- Uma conta Flatkey com saldo. Você pode pagar com Pix ou cartão.
+- Uma chave de API do Flatkey. As chaves começam com `sk-fk-`.
+
+<Tip>
+  Crie uma chave separada para o DeepSeek Harness em [Chaves de API](https://console.flatkey.ai/keys) e dê a ela um limite de crédito próprio. Um agente de programação pode fazer muitas chamadas sozinho, e o limite segura isso.
+</Tip>
+
+## Passo 1: Conecte o DeepSeek Harness
+
+Use a janela no navegador, ou o arquivo de configuração se você só trabalha na linha de comando.
+
+### Pela janela
+
+1. Inicie o DeepSeek Harness e abra o endereço que ele mostra:
+
+```bash
+npx @deepseek-ai/dsh web
+```
+
+2. Clique em **Continuar** no aviso de visualização.
+3. Uma caixa pede para você fazer login na DeepSeek ou adicionar uma chave de API. Essa caixa só aceita chaves da própria DeepSeek. Feche com a tecla **Esc**.
+4. Clique em **Mais** no canto inferior esquerdo da tela, depois em **Configurações** e em **Modelos**. Existe outro **Mais** no menu, um pouco acima. Você não precisa dele.
+5. Clique em **Adicionar provedor de modelo** e escolha **Modelo personalizado API**.
+6. Preencha o formulário:
+
+| Campo | O que colocar |
+| - | - |
+| ID do provedor | `flatkey` |
+| Nome de exibição | `Flatkey` |
+| API protocolo | Conclusões do bate-papo OpenAI |
+| URL base | `https://router.flatkey.ai/v1` |
+| API chave | A sua chave do Flatkey |
+
+7. Clique em **Buscar modelos disponíveis** e depois em **Desmarcar tudo**. Marque `deepseek-v4-1-flash-1214` e clique em **Lista de atualização**.
+8. Clique em **Criar provedor** e feche as configurações.
+
+<Warning>
+  Use o endereço exatamente como está aqui. Não acrescente `/chat/completions`. O DeepSeek Harness coloca essa parte sozinho.
+</Warning>
+
+### Pela linha de comando
+
+1. Salve este arquivo como `~/.dsh/profiles/headless/cordis.patch.yml`:
+
+```yaml ~/.dsh/profiles/headless/cordis.patch.yml
+- id: llm-pi-ai
+  name: "@deepseek-ai/dsh-llm-pi-ai"
+  config:
+    providers:
+      flatkey:
+        displayName: Flatkey
+        apiKeyEnv: FLATKEY_API_KEY
+        api: openai-completions
+        baseURL: https://router.flatkey.ai/v1
+        models:
+          - id: deepseek-v4-1-flash-1214
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: flatkey
+    model: deepseek-v4-1-flash-1214
+```
+
+2. Coloque a chave no ambiente do terminal:
+
+```bash
+export FLATKEY_API_KEY="SUA_CHAVE"
+```
+
+## Passo 2: Dê uma tarefa pequena
+
+Na janela:
+
+1. Clique em **Escolha o espaço de trabalho**, selecione uma pasta e clique em **Abrir**.
+2. Clique em **Selecione o modelo** e escolha **Flatkey** e o modelo.
+3. Escreva "Crie um arquivo hello.txt com uma saudação."
+
+Na linha de comando, entre em uma pasta vazia e rode:
+
+```bash
+npx @deepseek-ai/dsh headless "Crie um arquivo hello.txt com uma saudação."
+```
+
+Se o arquivo aparecer, está tudo conectado. As chamadas também aparecem no console do Flatkey, em **Registros de uso**.
+
+<Warning>
+  O DeepSeek Harness lê e altera arquivos na pasta que você escolhe e pode executar comandos nela. Comece com uma pasta que não tenha nada importante.
+</Warning>
+
+## Use um segundo modelo
+
+1. Abra o provedor Flatkey em **Configurações**, **Modelos**.
+2. Marque outro modelo na lista, por exemplo `glm-5.4`, `qwen4-max` ou `kimi-k3.1-pro`.
+3. Comece uma sessão nova e escolha o modelo em **Selecione o modelo**.
+
+Todos os nomes de modelos estão em [flatkey.ai/pt/models](https://flatkey.ai/pt/models).
+
+## Quanto custa
+
+Você paga pelos tokens que cada etapa usa. Cada etapa de uma tarefa é uma chamada, e ela leva junto as etapas anteriores. Os preços atuais estão em [flatkey.ai/pt/models](https://flatkey.ai/pt/models), e cada chamada aparece com tokens e custo em **Registros de uso** no [Console do Flatkey](https://console.flatkey.ai/usage-logs/common).
+
+Os modelos DeepSeek custam o dobro no horário de pico: das 01:00 às 04:00 e das 06:00 às 10:00 UTC, de segunda a sexta, menos nos feriados da China. No horário de Brasília, isso é das 22h à 1h (de domingo a quinta) e das 3h às 7h (de segunda a sexta).
+
+## Erros comuns e soluções
+
+| O que aparece | Causa provável | O que fazer |
+| - | - | - |
+| "402" com "user quota" ou "Cota de usuário insuficiente" no texto | A chave está certa. O saldo acabou | [Recarregue](https://console.flatkey.ai/wallet) |
+| "A chave API é inválida" na janela ou "Invalid token" na linha de comando | A chave foi digitada errada, foi excluída ou tem um espaço no fim | Copie a chave de novo, abra o provedor Flatkey em **Configurações**, **Modelos**, e troque a chave |
+| "A chave API é inválida" na janela com a chave certa, ou "403" com "cota" ou "quota" na linha de comando | A chave chegou ao próprio limite de crédito | Aumente o limite da chave em [Chaves de API](https://console.flatkey.ai/keys) |
+| "MISSING_CREDENTIAL" na linha de comando | O terminal não conhece a chave | Rode a linha `export` de novo no mesmo terminal |
+| "No available channel for model" | Erro de digitação no nome do modelo | Use hifens: `deepseek-v4-1-flash-1214` |
+| A primeira caixa não aceita a chave do Flatkey | Essa caixa é só para chaves da DeepSeek | Feche com **Esc** e use **Configurações**, **Modelos** |
+
+<Note>
+  O DeepSeek Harness é um produto independente da DeepSeek. Ele não faz parte do Flatkey.
+</Note>

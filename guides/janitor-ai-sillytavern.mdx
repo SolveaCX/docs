@@ -54,6 +54,20 @@ In Janitor AI the Proxy URL must end in `/chat/completions`. The host is `router
 
 ## Step 2b: SillyTavern
 
+### With the Flatkey extension
+
+In SillyTavern 1.20.0 or newer, you can add Flatkey as a source with its own name. Flatkey makes this extension, and its code is public on [GitHub](https://github.com/flatkey-ai/SillyTavern-Flatkey).
+
+1. Open **Extensions** and click **Install extension**. Paste `https://github.com/flatkey-ai/SillyTavern-Flatkey` and confirm.
+2. Open **API Connections** (the plug icon) and set **API** to **Chat Completion**.
+3. Under **Chat Completion Source**, choose **Flatkey** in the **Custom Providers** group.
+4. Enter your Flatkey key and click **Connect**. The light turns green and says "Valid".
+5. Choose a model. DeepSeek V4.1 Flash is selected at the start.
+
+The extension also has a switch for the thinking of the DeepSeek models. **Off** uses fewer tokens.
+
+### By hand, in any version
+
 1. Open SillyTavern's API connection settings.
 2. Set the API type to **Chat Completion**.
 3. Set **Chat Completion Source** to **Custom (OpenAI-compatible)**.
