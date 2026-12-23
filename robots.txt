@@ -1,2 +1,4 @@
 User-agent: *
-Disallow: /
+Disallow: /zh/
+
+Sitemap: https://docs.flatkey.ai/sitemap.xml
