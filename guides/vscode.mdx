@@ -22,12 +22,15 @@ description: "Add Flatkey to the chat in VS Code and run its coding agent on Dee
 
 ## Step 1: Add Flatkey as a provider
 
-1. Open the Command Palette with `Ctrl+Shift+P`, or with `Cmd+Shift+P` on a Mac.
-2. Run **Chat: Manage Language Models**.
-3. Select **Add Models**, and then select **Custom Endpoint**.
-4. Enter `Flatkey` as the group name.
-5. Paste your Flatkey key.
-6. Select **Chat Completions** as the API type.
+The chat in VS Code offers several agents. This guide uses **Local**, which works with your own key and needs no GitHub account.
+
+1. Open the chat. Below the message box, change **Copilot** to **Local**.
+2. Open the Command Palette with `Ctrl+Shift+P`, or with `Cmd+Shift+P` on a Mac.
+3. Run **Chat: Manage Language Models**.
+4. Select **Add Models**, and then select **Custom Endpoint**.
+5. Enter `Flatkey` as the group name.
+6. Paste your Flatkey key.
+7. Select **Chat Completions** as the API type.
 
 VS Code then opens the file `chatLanguageModels.json`, with a new entry for Flatkey.
 
@@ -87,8 +90,9 @@ Leave the `apiKey` line as VS Code wrote it. It points to your key in VS Code's 
 
 ## Step 3: Test the connection
 
-1. Open the chat and select **DeepSeek V4.1 Flash** in the model picker.
-2. Send `Say hi`.
+1. Open the chat, and check that it says **Local** below the message box.
+2. Select **DeepSeek V4.1 Flash** in the model picker.
+3. Send `Say hi`.
 
 If you get a reply, the key and the file are correct. If the Flatkey models are not in the model picker, restart VS Code.
 
@@ -96,6 +100,7 @@ Then open a project and give the agent a small task, such as `Explain what this 
 
 ## Adjust the setup
 
+- **Local in every new chat**: VS Code goes back to **Copilot** in each new chat. To stay on **Local**, turn off `chat.defaultToCopilotHarness` and `chat.editor.preferCopilotHarness` in the settings.
 - **Thinking effort**: DeepSeek V4.1 Flash and GLM 5.4 have an **Effort Level** setting in the model picker. **Low** answers faster and uses fewer tokens.
 - **Longer conversations**: The file sets each model to 200,000 tokens, input and output together. VS Code sends the conversation again at every step, so a shorter window keeps long chats cheap. DeepSeek V4.1 Flash reads up to 1 million tokens. Raise its `maxInputTokens` if your project needs more.
 - **More models**: Copy one block and change `id` and `name`. The ids are on [flatkey.ai/models](https://flatkey.ai/models). The agent needs a model that can call tools. To open the file again, run **Chat: Open Language Models (JSON)**.
@@ -123,10 +128,11 @@ Every request shows up with its tokens and cost in **Usage Logs** in the [Flatke
 | What you see | Likely cause | Fix |
 | - | - | - |
 | "Quota Exceeded" | Your balance is empty, or too low for a long answer | [Top up](https://console.flatkey.ai/wallet) |
-| "Invalid token" | The key is mistyped, incomplete or was deleted | Copy the key again, or create a new one in [API Keys](https://console.flatkey.ai/keys). Run **Chat: Manage Language Models**, open the menu of the Flatkey group and select **Update API Key** |
+| "Invalid token" | The key is mistyped, incomplete or was deleted | Copy the key again, or create a new one in [API Keys](https://console.flatkey.ai/keys). Run **Chat: Manage Language Models**, right-click a Flatkey model and select **Update API Key** |
+| VS Code asks you to sign in to GitHub | The chat is set to **Copilot** | Change it to **Local** below the message box |
 | "The resource was not found" | An `id` or a `url` has a typo | Compare both with the list in step 2 |
-| No Flatkey models in the model picker | VS Code has not read the file yet, or a comma or bracket is missing | Check the file, save it and restart VS Code. In the settings, turn on `chat.agentHost.byokModels.enabled` |
-| You can't select **Add Models** | Your organization manages your Copilot plan | Ask your administrator to allow **Bring Your Own Language Model Key in VS Code** |
+| No Flatkey models in the model picker | The chat is set to **Copilot**, VS Code has not read the file yet, or a comma or bracket is missing | Change the chat to **Local**. If the models are still missing, check the file, save it and restart VS Code |
+| You can't select **Add Models** | The chat is set to **Copilot** in a remote window (SSH, WSL or a container), or your organization manages your Copilot plan | Change the chat to **Local**. In a managed plan, ask your administrator to allow **Bring Your Own Language Model Key in VS Code** |
 
 For more settings, see [VS Code's guide to model providers](https://code.visualstudio.com/docs/agent-customization/model-providers).
 
