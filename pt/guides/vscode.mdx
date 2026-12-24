@@ -100,7 +100,7 @@ Depois abra um projeto e dê uma tarefa pequena ao agente, como `Explique o que 
 
 ## Ajuste a configuração
 
-- **Local em todo chat novo**: a cada chat novo, o VS Code volta para o **Copilot**. Para ficar no **Local**, desligue `chat.defaultToCopilotHarness` e `chat.editor.preferCopilotHarness` nas configurações.
+- **Sempre começar com o Local**: toda vez que você abre o VS Code, o chat volta para o **Copilot**. Para ficar no **Local**, desligue `chat.defaultToCopilotHarness` e `chat.editor.preferCopilotHarness` nas configurações.
 - **Esforço de raciocínio**: o DeepSeek V4.1 Flash e o GLM 5.4 têm a opção **Effort Level** no seletor de modelos. **Low** responde mais rápido e usa menos tokens.
 - **Conversas mais longas**: o arquivo define 200.000 tokens para cada modelo, somando entrada e saída. A cada passo, o VS Code envia a conversa de novo, então uma janela menor deixa os chats longos mais baratos. O DeepSeek V4.1 Flash lê até 1 milhão de tokens. Aumente o `maxInputTokens` dele se o seu projeto precisar.
 - **Mais modelos**: copie um bloco e troque `id` e `name`. Os ids estão em [flatkey.ai/pt/models](https://flatkey.ai/pt/models). O agente precisa de um modelo que saiba chamar ferramentas. Para abrir o arquivo de novo, execute **Chat: Open Language Models (JSON)**.
