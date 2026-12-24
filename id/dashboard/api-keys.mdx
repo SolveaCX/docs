@@ -1,27 +1,27 @@
 ---
 title: "Buat dan Kelola API Key Flatkey Anda di Konsol"
 sidebarTitle: "API Keys"
-description: "Pelajari cara membuat, memberi nama, dan mencabut API key Flatkey di konsol. Kelola beberapa key per lingkungan dan jaga keamanan integrasi Anda."
+description: "Pelajari cara membuat, membatasi, dan menghapus API key Flatkey di konsol. Beri setiap key kuota, tanggal kedaluwarsa, dan model sendiri, dan jaga keamanan integrasi Anda."
 ---
 
-API key Flatkey Anda mengautentikasi setiap permintaan ke `https://router.flatkey.ai/v1`. Anda membuat dan mengelola key dari bagian **Keys** di konsol. Anda dapat membuat beberapa key — satu per lingkungan, aplikasi, atau anggota tim — dan mencabut key mana pun secara instan jika key tersebut disusupi.
+API key Flatkey Anda mengautentikasi setiap permintaan ke `https://router.flatkey.ai/v1`. Anda membuat dan mengelola key di halaman **API Keys** di konsol. Anda dapat membuat beberapa key, satu per lingkungan, aplikasi, atau anggota tim, dan mencabut key mana pun secara instan jika key tersebut bocor.
 
 ## Membuat key
 
 <Steps>
-  <Step title="Buka halaman Keys">
-    Masuk ke [console.flatkey.ai](https://console.flatkey.ai) dan klik **Keys** di sidebar kiri.
+  <Step title="Buka halaman API Keys">
+    Masuk ke [console.flatkey.ai](https://console.flatkey.ai) dan klik **API Keys** di sidebar kiri.
   </Step>
-  <Step title="Klik Buat Key">
-    Masukkan nama deskriptif untuk key tersebut. Pilih sesuatu yang bermakna seperti `production-api`, `staging-test`, atau `john-dev`. Nama ini hanya terlihat oleh Anda.
+  <Step title="Klik Create API Key">
+    Masukkan nama deskriptif untuk key tersebut. Pilih sesuatu yang bermakna seperti `production-api`, `staging-test`, atau `john-dev`. Nama ini hanya terlihat oleh Anda. Jendela ini tidak meminta hal lain: kuota, tanggal kedaluwarsa, dan model yang diizinkan Anda atur setelahnya, seperti dijelaskan di bagian terakhir halaman ini.
   </Step>
-  <Step title="Salin dan simpan rahasia">
-    Key lengkap (dimulai dengan `sk-fk-`) ditampilkan **hanya sekali**. Salin segera dan simpan di manajer rahasia, manajer kata sandi, atau variabel lingkungan. Anda tidak dapat mengambilnya lagi setelah menutup dialog.
+  <Step title="Salin dan simpan key">
+    Jendela **Your new key** menampilkan key lengkap, yang diawali dengan `sk-fk-`. Salin dan simpan di manajer rahasia, manajer kata sandi, atau variabel lingkungan.
   </Step>
 </Steps>
 
 <Warning>
-  Jika Anda kehilangan API key, Anda harus membuat yang baru. Tidak ada cara untuk melihat rahasia tersebut lagi setelah pembuatan. Key lama akan terus berfungsi hingga Anda mencabutnya.
+  Siapa pun yang bisa masuk ke akun Anda dapat menyalin key Anda lagi dari daftar. Lindungi akses masuk akun Anda secermat Anda melindungi key itu sendiri.
 </Warning>
 
 ## Praktik terbaik
@@ -30,25 +30,60 @@ API key Flatkey Anda mengautentikasi setiap permintaan ke `https://router.flatke
 - **Nama deskriptif**: Sertakan lingkungan dan tujuan (mis., `prod-customer-chatbot`, `dev-local`).
 - **Gunakan variabel lingkungan**: Jangan pernah hardcode key di kode sumber. Gunakan `FLATKEY_API_KEY` sebagai nama variabel.
 - **Rotasi secara berkala**: Cabut dan ganti key secara terjadwal, terutama untuk beban kerja produksi.
+- **Batasi setiap key**: Beri kuota sendiri pada key untuk uji coba, pekerja lepas, atau program milik perusahaan lain. Jika bocor, key itu tidak bisa menghabiskan seluruh saldo Anda.
 
 ## Melihat key Anda
 
-Halaman **Keys** menampilkan semua key aktif Anda beserta:
-- Nama key
-- Tanggal pembuatan
-- Stempel waktu terakhir digunakan
-- Prefiks key yang disamarkan (mis., `sk-fk-****abcd`)
+Halaman **API Keys** menampilkan semua key Anda beserta:
+- Nama dan status
+- Key yang disamarkan (mis., `sk-fk-****abcd`)
+- Kuota: **Unlimited** (tanpa batas), atau sisa kuota milik key itu sendiri
+- Pembatasan IP, tanggal pembuatan, terakhir digunakan, dan tanggal kedaluwarsa
 
-Anda tidak dapat melihat nilai key lengkap setelah pembuatan — hanya prefiks-nya.
+Untuk mendapatkan key lengkap lagi, klik ikon salin di sebelahnya, atau buka menu tiga titik dan pilih **Copy Key**.
 
 ## Mencabut key
 
-Untuk mencabut key, klik ikon **Delete** (tempat sampah) di sebelahnya pada halaman Keys. Pencabutan bersifat langsung — setiap permintaan yang menggunakan key tersebut akan segera menerima respons `401 Unauthorized`. Tidak ada soft-delete atau masa tenggang.
+Ada dua cara untuk menghentikan key:
+
+- **Disable** (nonaktifkan): Klik ikon daya merah di sebelah key. Permintaan dengan key ini menerima `403 Forbidden` sampai Anda mengaktifkannya lagi.
+- **Delete** (hapus): Buka menu tiga titik dan pilih **Delete**. Key hilang secara permanen, dan permintaan dengan key ini menerima `401 Unauthorized`.
+
+Keduanya langsung berlaku.
 
 <Tip>
   Sebelum mencabut key yang digunakan di produksi, deploy key pengganti ke aplikasi Anda terlebih dahulu. Mencabut key lama sebelum key baru Anda aktif akan menyebabkan downtime.
 </Tip>
 
-## Izin key
+## Batas, model yang diizinkan, dan tanggal kedaluwarsa
 
-Semua key berbagi saldo akun yang sama dan dapat mengakses semua model secara default. Jika Anda perlu membatasi key ke model tertentu atau menetapkan kuota pengeluaran, gunakan **Groups** di konsol untuk menerapkan kebijakan perutean dan akses.
+Semua key berbagi saldo akun yang sama dan secara default dapat memanggil semua model. Untuk membatasi key, buka menu tiga titik di sebelahnya dan pilih **Edit**.
+
+<Frame>
+  ![Menu tiga titik sebuah API key, dengan pilihan Edit yang ditandai](/images/guides/api-keys/key-menu.png)
+</Frame>
+
+Ubah pengaturan yang Anda perlukan, lalu klik **Save changes**.
+
+| Pengaturan | Fungsinya |
+|---|---|
+| **Quota (USD)** | Matikan **Unlimited Quota**, lalu masukkan jumlah yang masih boleh dihabiskan key ini. Jumlahnya berkurang pada setiap permintaan dan tidak terisi ulang sendiri. |
+| **Expiration Time** | Key berhenti berfungsi pada waktu ini. **Never** berarti tanpa tanggal akhir. |
+| **Allowed models** | Nyalakan **Enable model allowlist** dan pilih modelnya. Key hanya bisa memanggil model-model ini. Daftar kosong berarti tidak ada model yang diizinkan. |
+| **Blocked models** | Nyalakan **Enable model blacklist** dan pilih model yang tidak boleh dipanggil key ini. Daftar ini mengalahkan daftar model yang diizinkan. |
+| **IP Whitelist (supports CIDR)** | Satu alamat atau rentang per baris. Permintaan dari alamat lain ditolak. Kosongkan jika tidak perlu pembatasan. |
+
+<Frame>
+  ![Jendela Edit API key dengan kuota, waktu kedaluwarsa, dan model yang diizinkan](/images/guides/api-keys/edit-key.png)
+</Frame>
+
+Saat sebuah batas menghentikan permintaan, responsnya menunjukkan batas yang mana:
+
+| Respons | Penyebab | Yang perlu dilakukan |
+|---|---|---|
+| `402` dengan kode `insufficient_user_quota` | Saldo akun Anda habis | [Isi saldo](https://console.flatkey.ai/wallet) |
+| `403` dengan kode `insufficient_user_quota` | Kuota milik key itu sendiri habis | Naikkan **Quota (USD)** di **Edit** |
+| `403` dengan kode `pre_consume_token_quota_failed` | Sisa kuota key tidak cukup untuk permintaan ini | Naikkan kuota atau kecilkan `max_tokens` |
+| `403` dengan nama model di pesannya | Model itu tidak diizinkan untuk key ini | Ubah daftar di **Edit** |
+| `403` dengan kode `access_denied` | Key dinonaktifkan, atau permintaan datang dari alamat IP yang tidak ada di daftar key | Aktifkan key atau tambahkan alamatnya |
+| `401` | Key kedaluwarsa, sudah dihapus, atau salah ketik | Atur waktu kedaluwarsa baru atau buat key baru |
