@@ -51,8 +51,15 @@ const englishOnlyPages = [
   "guides/kling-4",
   "guides/wan-3",
 ];
-// This guide exists in English and Portuguese only so far.
-const englishAndPortuguesePages = ["guides/opencode", "pt/guides/opencode"];
+// These guides exist in English and Portuguese only so far.
+const englishAndPortuguesePages = [
+  "guides/deepseek-harness",
+  "guides/goose",
+  "guides/hermes-agent",
+  "guides/n8n",
+  "guides/openclaw",
+  "guides/opencode",
+].flatMap((page) => [page, `pt/${page}`]);
 for (const page of [...englishOnlyPages, ...englishAndPortuguesePages]) {
   assert.ok(navigationPages.includes(page), `${page} is missing from navigation`);
 }

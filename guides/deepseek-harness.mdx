@@ -1,0 +1,133 @@
+---
+title: "Use DeepSeek Harness with a Flatkey key"
+sidebarTitle: "DeepSeek Harness"
+description: "Connect DeepSeek Harness, DeepSeek's own free coding agent, to Flatkey in the window or on the command line. You pay for the tokens you use, with no monthly plan."
+---
+
+[DeepSeek Harness](https://deepseek.com/harness) is DeepSeek's own free coding agent. It starts working once you sign in to DeepSeek or give it an API key, and it accepts keys from other providers as a **custom model API**. With one Flatkey key it can use DeepSeek V4.1 Flash and the other models of your Flatkey account.
+
+<Card title="Create a Flatkey key" icon="key" href="https://console.flatkey.ai/sign-up?redirect=%2Fkeys&utm_source=docs&utm_medium=guide&utm_campaign=docs_harness_en">
+  New accounts get bonus credits on their first payment, until December 31, 2026. The console shows what you pay and what you get.
+</Card>
+
+## What you need
+
+- Node.js 24.22.3 or newer. Check it with `node --version`.
+- DeepSeek Harness 0.3. The steps were tested in 0.3.0-rc.4. Older guides describe a file called `settings.yaml`, which belongs to version 0.1.
+- A Flatkey account with some balance.
+- A Flatkey API key. Keys start with `sk-`.
+
+<Tip>
+  Create a separate key for DeepSeek Harness in [API Keys](https://console.flatkey.ai/keys) and give it its own credit limit. A coding agent can send many requests on its own, and the limit stops it.
+</Tip>
+
+## Step 1: Connect DeepSeek Harness
+
+Use the window in your browser, or the settings file if you only work on the command line.
+
+### In the window
+
+1. Start DeepSeek Harness and open the address it prints:
+
+```bash
+npx @deepseek-ai/dsh web
+```
+
+2. Click **Continue** under the preview notice.
+3. A box asks you to sign in to DeepSeek or to add an API key. That box only takes keys from DeepSeek itself. Close it with the **Esc** key.
+4. Click **More** at the very bottom left, then **Settings**, then **Models**. Another **More** sits in the menu above. You don't need that one.
+5. Click **Add model provider** and choose **Custom model API**.
+6. Fill in the form:
+
+| Field | Your entry |
+| - | - |
+| Provider ID | `flatkey` |
+| Display name | `Flatkey` |
+| API protocol | OpenAI Chat Completions |
+| Base URL | `https://router.flatkey.ai/v1` |
+| API key | Your Flatkey key |
+
+7. Click **Fetch available models**, then **Deselect all**. Tick `deepseek-v4-1-flash-1214` and click **Update list**.
+8. Click **Create provider** and close the settings.
+
+<Warning>
+  Use the address exactly as shown. Don't add `/chat/completions`. DeepSeek Harness adds that part itself.
+</Warning>
+
+### On the command line
+
+1. Save this file as `~/.dsh/profiles/headless/cordis.patch.yml`:
+
+```yaml ~/.dsh/profiles/headless/cordis.patch.yml
+- id: llm-pi-ai
+  name: "@deepseek-ai/dsh-llm-pi-ai"
+  config:
+    providers:
+      flatkey:
+        displayName: Flatkey
+        apiKeyEnv: FLATKEY_API_KEY
+        api: openai-completions
+        baseURL: https://router.flatkey.ai/v1
+        models:
+          - id: deepseek-v4-1-flash-1214
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: flatkey
+    model: deepseek-v4-1-flash-1214
+```
+
+2. Put your key into the terminal's environment:
+
+```bash
+export FLATKEY_API_KEY="YOUR_KEY"
+```
+
+## Step 2: Give it a small task
+
+In the window:
+
+1. Click **Choose workspace**, pick a folder and click **Open**.
+2. Click **Select model** and choose **Flatkey** and the model.
+3. Type "Create a file hello.txt with a greeting."
+
+On the command line, go into an empty folder and run:
+
+```bash
+npx @deepseek-ai/dsh headless "Create a file hello.txt with a greeting."
+```
+
+If the file appears, everything is connected. The calls also appear in the Flatkey console under **Usage Logs**.
+
+<Warning>
+  DeepSeek Harness reads and changes files in the folder you choose and can run commands there. Start with a folder that has nothing important in it.
+</Warning>
+
+## Use a second model
+
+1. Open the Flatkey provider in **Settings**, **Models**.
+2. Tick another model in the list, for example `glm-5.4`, `qwen4-max` or `kimi-k3.1-pro`.
+3. Start a new session and choose the model under **Select model**.
+
+All model names are on [flatkey.ai/models](https://flatkey.ai/models).
+
+## What it costs
+
+You pay for the tokens each step uses. Every step of a task is a call of its own, and it carries the earlier steps. The current prices are on [flatkey.ai/models](https://flatkey.ai/models), and every call shows up with its tokens and cost in **Usage Logs** in the [Flatkey Console](https://console.flatkey.ai/usage-logs/common).
+
+DeepSeek models cost double in peak hours: 01:00 to 04:00 UTC and 06:00 to 10:00 UTC, Monday to Friday, except Chinese public holidays.
+
+## Common errors and fixes
+
+| What you see | Likely cause | Fix |
+| - | - | - |
+| "402" with "user quota" in the text | The key is right. Your balance is empty | [Top up](https://console.flatkey.ai/wallet) |
+| "API key is invalid" in the window, or "Invalid token" on the command line | The key is mistyped, deleted, or has a space at the end | Copy the key again, open the Flatkey provider in **Settings**, **Models**, and replace it |
+| "API key is invalid" in the window although the key is right, or "403" with "quota" on the command line | The key has reached its own credit limit | Raise the limit on the key in [API Keys](https://console.flatkey.ai/keys) |
+| "MISSING_CREDENTIAL" on the command line | The terminal doesn't know the key | Run the `export` line again in the same terminal |
+| "No available channel for model" | The model name is mistyped | Use hyphens: `deepseek-v4-1-flash-1214` |
+| The first box doesn't take your Flatkey key | That box is only for keys from DeepSeek | Close it with **Esc** and use **Settings**, **Models** |
+
+<Note>
+  DeepSeek Harness is an independent product by DeepSeek. It is not part of Flatkey.
+</Note>

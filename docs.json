@@ -370,7 +370,12 @@
                   "guides/cline",
                   "guides/vscode",
                   "guides/opencode",
+                  "guides/deepseek-harness",
                   "guides/codex-desktop",
+                  "guides/openclaw",
+                  "guides/hermes-agent",
+                  "guides/goose",
+                  "guides/n8n",
                   "guides/janitor-ai-sillytavern"
                 ]
               },
@@ -775,7 +780,12 @@
                   "pt/guides/cline",
                   "pt/guides/vscode",
                   "pt/guides/opencode",
-                  "pt/guides/codex-desktop"
+                  "pt/guides/deepseek-harness",
+                  "pt/guides/codex-desktop",
+                  "pt/guides/openclaw",
+                  "pt/guides/hermes-agent",
+                  "pt/guides/goose",
+                  "pt/guides/n8n"
                 ]
               },
               {

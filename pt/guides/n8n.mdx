@@ -1,0 +1,171 @@
+---
+title: "Use o DeepSeek no n8n com uma chave do Flatkey"
+sidebarTitle: "n8n"
+description: "Conecte o AI Agent do n8n ao Flatkey com uma só credencial, cole um fluxo pronto e use o DeepSeek V4.1 Flash nas suas automações. Você paga pelos tokens que usa, sem plano mensal."
+---
+
+O [n8n](https://n8n.io) monta automações com nós. O nó **AI Agent** precisa de um modelo de um provedor de IA, e o n8n aceita qualquer provedor que fale o formato da OpenAI. Você coloca o endereço e a chave do Flatkey uma vez. Depois disso, todas as etapas de IA dos seus fluxos podem usar os modelos da sua conta Flatkey.
+
+<Card title="Criar uma chave do Flatkey" icon="key" href="https://console.flatkey.ai/sign-up?redirect=%2Fkeys&lng=pt&utm_source=docs&utm_medium=guide&utm_campaign=docs_n8n_pt">
+  Contas novas ganham créditos extras no primeiro pagamento, até 31 de dezembro de 2026. O console mostra quanto você paga e quanto recebe.
+</Card>
+
+## O que você precisa
+
+- O n8n, no seu servidor ou no n8n Cloud. Os passos foram testados no n8n 2.49.9 e no 2.50.18.
+- Uma conta Flatkey com saldo. Você pode pagar com Pix ou cartão.
+- Uma chave de API do Flatkey. As chaves começam com `sk-`.
+
+<Tip>
+  Crie uma chave separada para o n8n em [Chaves de API](https://console.flatkey.ai/keys) e dê a ela um limite de crédito próprio. Um fluxo que se repete pode fazer muitas chamadas, e o limite segura isso.
+</Tip>
+
+## Passo 1: Coloque a chave no n8n
+
+1. No n8n, clique no sinal de mais no canto superior esquerdo e escolha **New credential**.
+2. Procure por **OpenAI**, selecione e clique em **Continue**.
+3. Clique no nome, no topo, e troque por `Flatkey`.
+4. Preencha dois campos e deixe os outros como estão:
+
+| Campo | O que colocar |
+| - | - |
+| API Key | A sua chave do Flatkey |
+| Base URL | `https://router.flatkey.ai/v1` |
+
+5. Clique em **Save**. O n8n testa a chave e mostra "Connection tested successfully".
+
+![A credencial OpenAI no n8n com uma chave do Flatkey e a Base URL https://router.flatkey.ai/v1](/images/guides/n8n/credential.png)
+
+<Warning>
+  Use o endereço exatamente como está aqui. Não acrescente `/chat/completions`. O n8n coloca essa parte sozinho.
+</Warning>
+
+## Passo 2: Cole um fluxo pronto
+
+Este fluxo é um chat com um AI Agent, uma memória curta e o DeepSeek V4.1 Flash. Copie o bloco inteiro:
+
+```json AI Agent com o Flatkey
+{
+  "nodes": [
+    {
+      "id": "b1a5d0a4-1111-4a11-8a11-000000000001",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [0, 0],
+      "parameters": { "options": {} }
+    },
+    {
+      "id": "b1a5d0a4-1111-4a11-8a11-000000000002",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [240, 0],
+      "parameters": { "options": {} }
+    },
+    {
+      "id": "b1a5d0a4-1111-4a11-8a11-000000000003",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [160, 220],
+      "parameters": {
+        "model": { "__rl": true, "mode": "id", "value": "deepseek-v4-1-flash-1214" },
+        "responsesApiEnabled": false,
+        "options": {}
+      }
+    },
+    {
+      "id": "b1a5d0a4-1111-4a11-8a11-000000000004",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [320, 220],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "When chat message received": { "main": [[{ "node": "AI Agent", "type": "main", "index": 0 }]] },
+    "OpenAI Chat Model": { "ai_languageModel": [[{ "node": "AI Agent", "type": "ai_languageModel", "index": 0 }]] },
+    "Simple Memory": { "ai_memory": [[{ "node": "AI Agent", "type": "ai_memory", "index": 0 }]] }
+  }
+}
+```
+
+1. Abra um fluxo novo no n8n, clique na tela vazia e aperte **Ctrl+V** (**Cmd+V** no Mac). Se o n8n perguntar "Pasting this from an AI tool?", clique em **Skip**.
+2. O n8n escolhe uma credencial OpenAI sozinho e avisa qual foi. Se você também tem uma credencial da própria OpenAI, dê dois cliques em **OpenAI Chat Model** e selecione **Flatkey**.
+3. Clique em **Open chat** e mande "Diga oi em uma frase."
+
+![O fluxo colado no n8n: gatilho de chat, AI Agent, OpenAI Chat Model e Simple Memory](/images/guides/n8n/workflow.png)
+
+Se voltar uma frase, está tudo conectado. A chamada também aparece no console do Flatkey, em **Registros de uso**.
+
+Agora adapte o fluxo. Troque o chat por outro gatilho, como WhatsApp, Telegram ou um webhook. Conecte uma calculadora, uma requisição HTTP ou outro fluxo em **Tool**, e o modelo decide quando usar.
+
+## Coloque o Flatkey em um fluxo que você já tem
+
+1. No seu **AI Agent**, clique no sinal de mais embaixo de **Chat Model** e escolha **OpenAI Chat Model**.
+2. Selecione a credencial **Flatkey**.
+3. Em **Model**, mude para **By ID** e digite `deepseek-v4-1-flash-1214`.
+4. Desligue **Use Responses API**.
+
+### A credencial Custom Model Endpoint no n8n 2.50
+
+A partir da versão 2.50, o n8n também tem uma credencial feita para provedores como o Flatkey. Crie uma credencial nova do tipo **Custom Model Endpoint**:
+
+| Campo | O que colocar |
+| - | - |
+| Base URL | `https://router.flatkey.ai/v1` |
+| Authentication | Bearer Token |
+| API Key | A sua chave do Flatkey |
+
+No AI Agent, escolha **Custom Endpoint Chat Model** e coloque o nome do modelo do mesmo jeito. Deixe **API Format** em **Chat Completions**. O n8n não testa essa credencial na hora de salvar, então mande uma mensagem curta para conferir.
+
+## Escolha um modelo
+
+| Para | Modelo |
+| - | - |
+| Conversa, atendente de WhatsApp, agente com ferramentas, leitura de imagens | `deepseek-v4-1-flash-1214` |
+| Os mesmos passos com outro modelo | `glm-5.4`, `kimi-k3.1-pro` ou `qwen4-max` |
+
+Todos os nomes estão em [flatkey.ai/pt/models](https://flatkey.ai/pt/models). Se você deixar **Model** em **From List**, o n8n também mostra modelos de imagem e vídeo. O AI Agent não consegue usar esses.
+
+## Desligue o raciocínio
+
+O DeepSeek pensa antes de responder, e esse raciocínio conta como tokens de saída. Um atendente com respostas curtas muitas vezes não precisa disso. No **OpenAI Chat Model**, clique em **Add Option**, escolha **Extra Body** e coloque:
+
+```json
+{"thinking": {"type": "disabled"}}
+```
+
+No **Custom Endpoint Chat Model**, **Extra Body** é um campo próprio. Isso funciona com os modelos DeepSeek V4.
+
+## Faça imagens e vídeos
+
+Modelos de imagem e vídeo não têm um nó próprio. Use o nó **HTTP Request**:
+
+1. **Authentication**: Generic Credential Type, depois **Bearer Auth**. Cole a sua chave do Flatkey como token.
+2. **Method**: POST. **URL**: `https://router.flatkey.ai/v1/images/generations` para uma imagem, ou `https://router.flatkey.ai/v1/videos` para um vídeo do Seedance.
+3. Ligue **Send Body**, escolha JSON e copie um exemplo de [Geração e Edição de Imagens](/pt/guides/image-generation) ou de [Seedance](/pt/guides/seedance).
+
+Um vídeo leva alguns minutos. A primeira chamada devolve um `id`. Coloque um nó **Wait** de 30 segundos e depois um segundo HTTP Request com GET e `https://router.flatkey.ai/v1/videos/{{ $json.id }}`. Repita os dois até o `status` ser `completed`. O arquivo fica em `metadata.url`.
+
+## Quanto custa
+
+Você paga pelos tokens que cada etapa usa. Os preços atuais estão em [flatkey.ai/pt/models](https://flatkey.ai/pt/models), e cada chamada aparece com tokens e custo em **Registros de uso** no [Console do Flatkey](https://console.flatkey.ai/usage-logs/common).
+
+Os modelos DeepSeek custam o dobro no horário de pico: das 01:00 às 04:00 e das 06:00 às 10:00 UTC, de segunda a sexta, menos nos feriados da China. No horário de Brasília, isso é das 22h à 1h (de domingo a quinta) e das 3h às 7h (de segunda a sexta). Se um fluxo pode esperar, marque outro horário no **Schedule Trigger**.
+
+## Erros comuns e soluções
+
+| O que o n8n mostra | Causa provável | O que fazer |
+| - | - | - |
+| "Authorization failed - please check your credentials", com "Invalid token" nos detalhes | A chave foi digitada errada, foi excluída ou tem um espaço no fim | Copie a chave de novo e salve a credencial |
+| "Payment required - perhaps check your payment details?" | A chave está certa. O saldo acabou | [Recarregue](https://console.flatkey.ai/wallet) |
+| "Forbidden - perhaps check your credentials?", com "quota" ou "cota" nos detalhes | A chave está certa, mas chegou ao próprio limite de crédito | Aumente o limite da chave em [Chaves de API](https://console.flatkey.ai/keys) |
+| "503 No available channel for model" | Erro de digitação no nome do modelo | Use hifens: `deepseek-v4-1-flash-1214` |
+| A resposta vem vazia | O raciocínio gastou o número máximo de tokens | Aumente **Maximum Number of Tokens** ou desligue o raciocínio |
+
+<Note>
+  O n8n é um produto independente. Ele não faz parte do Flatkey.
+</Note>

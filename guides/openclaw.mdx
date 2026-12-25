@@ -1,0 +1,143 @@
+---
+title: "Use DeepSeek in OpenClaw with a Flatkey key"
+sidebarTitle: "OpenClaw"
+description: "Connect OpenClaw to Flatkey on a new installation, an existing one or a hosted one, and run your assistant on DeepSeek V4.1 Flash. You pay for the tokens you use, with no monthly plan."
+---
+
+[OpenClaw](https://openclaw.ai) is a personal AI assistant that runs on your own computer or server. It needs an API key from an AI provider before it can answer, and it accepts providers that speak the OpenAI format as a **custom provider**. With one Flatkey key it can use DeepSeek V4.1 Flash and the other models of your Flatkey account.
+
+<Card title="Create a Flatkey key" icon="key" href="https://console.flatkey.ai/sign-up?redirect=%2Fkeys&utm_source=docs&utm_medium=guide&utm_campaign=docs_openclaw_en">
+  New accounts get bonus credits on their first payment, until December 31, 2026. The console shows what you pay and what you get.
+</Card>
+
+## What you need
+
+- OpenClaw. The steps were tested in version 2026.12.18. Check yours with `openclaw --version`.
+- A Flatkey account with some balance.
+- A Flatkey API key. Keys start with `sk-`.
+
+<Tip>
+  Create a separate key for OpenClaw in [API Keys](https://console.flatkey.ai/keys) and give it its own credit limit. An assistant that works on its own can send many requests, and the limit stops it.
+</Tip>
+
+## Step 1: Connect OpenClaw
+
+Choose the way that fits your installation.
+
+### New installation
+
+Run `openclaw onboard`. When it asks for the AI provider, choose **Custom Provider**. You may find it under **More…**. Then answer:
+
+| Question | Your answer |
+| - | - |
+| Base URL | `https://router.flatkey.ai/v1` |
+| API key | Your Flatkey key |
+| Compatibility | OpenAI-compatible |
+| Model | `deepseek-v4-1-flash-1214` |
+
+OpenClaw sends a real test message before it saves the settings.
+
+On a server without a screen, one command does the same. `--accept-risk` confirms OpenClaw's own notice that an agent can run commands on this machine, so read that notice first. Replace `YOUR_KEY` with your key:
+
+```bash
+openclaw onboard --non-interactive --accept-risk --skip-health \
+  --auth-choice custom-api-key \
+  --custom-provider-id flatkey \
+  --custom-base-url "https://router.flatkey.ai/v1" \
+  --custom-model-id "deepseek-v4-1-flash-1214" \
+  --custom-api-key "YOUR_KEY" \
+  --custom-compatibility openai \
+  --custom-image-input
+```
+
+Then start OpenClaw with `openclaw gateway run`. Use `openclaw gateway install` to keep it running in the background.
+
+### OpenClaw already runs
+
+These two commands add Flatkey next to your current provider and make it the default. Everything else stays as it is. Replace `YOUR_KEY` with your key:
+
+```bash
+openclaw config set models.providers.flatkey '{"baseUrl":"https://router.flatkey.ai/v1","api":"openai-completions","apiKey":"YOUR_KEY","models":[{"id":"deepseek-v4-1-flash-1214","name":"DeepSeek V4.1 Flash (Flatkey)","input":["text","image"],"contextWindow":128000,"maxTokens":32768}]}' --strict-json --merge
+
+openclaw models set flatkey/deepseek-v4-1-flash-1214
+```
+
+To go back, run `openclaw models set` with the name of your old model.
+
+### Hosted OpenClaw without a terminal
+
+Many hosting companies give you OpenClaw as a web page. There you add Flatkey in the settings:
+
+1. Open **Settings**, then **Advanced**, and choose **Raw**.
+2. Click the eye button to show the file.
+3. Paste this block right after the first `{` and replace `YOUR_KEY` with your key. If the file already has a `"models"` part, add only the `"flatkey"` block to its `"providers"`.
+
+```json
+"models": {
+  "providers": {
+    "flatkey": {
+      "baseUrl": "https://router.flatkey.ai/v1",
+      "apiKey": "YOUR_KEY",
+      "api": "openai-completions",
+      "models": [{
+        "id": "deepseek-v4-1-flash-1214",
+        "name": "DeepSeek V4.1 Flash (Flatkey)",
+        "input": ["text", "image"],
+        "contextWindow": 128000,
+        "maxTokens": 32768
+      }]
+    }
+  }
+},
+```
+
+4. Click **Save**. You don't need to restart.
+5. Open **Settings**, then **Models**. Under **Defaults for all agents**, open **Model** and choose **DeepSeek V4.1 Flash (Flatkey)**.
+6. Go to the chat and send "hello".
+
+In version 2026.12.18, the form **Custom OpenAI/Anthropic-compatible endpoint** stops with "Request failed" after you enter the key. Use the steps above instead.
+
+<Warning>
+  Use the address exactly as shown. Don't add `/chat/completions`. OpenClaw adds that part itself.
+</Warning>
+
+## Step 2: Send a test message
+
+```bash
+openclaw agent --agent main --message "Reply with one short sentence: which model are you?"
+```
+
+If a sentence comes back, everything is connected. Then try one that needs a tool:
+
+```bash
+openclaw agent --agent main --message "List the files in your workspace"
+```
+
+Both calls also appear in the Flatkey console under **Usage Logs**.
+
+## Good to know
+
+- **Second model.** Add it to the `models` list, for example `glm-5.4`, and choose it in a chat with `/model flatkey/glm-5.4`. All names are on [flatkey.ai/models](https://flatkey.ai/models).
+- **Long conversations.** With these settings, OpenClaw shortens a conversation at 128,000 tokens. The model itself takes 1,000,000. A higher `contextWindow` keeps more of the conversation, and every message then uses more tokens.
+- **Key outside the settings file.** Write `FLATKEY_API_KEY=your key` into `~/.openclaw/.env` and run `openclaw config set models.providers.flatkey.apiKey '${FLATKEY_API_KEY}'`.
+
+## What it costs
+
+You pay for the tokens each step uses. The current prices are on [flatkey.ai/models](https://flatkey.ai/models). OpenClaw doesn't know Flatkey's prices, so ignore the cost it shows. The real amounts are in **Usage Logs** in the [Flatkey Console](https://console.flatkey.ai/usage-logs/common).
+
+DeepSeek models cost double in peak hours: 01:00 to 04:00 UTC and 06:00 to 10:00 UTC, Monday to Friday, except Chinese public holidays. If a planned task can wait, let it run at another time.
+
+## Common errors and fixes
+
+| What you see | Likely cause | Fix |
+| - | - | - |
+| "Couldn't sign in to the AI service", with "Invalid token" in the details | The key is mistyped, deleted, or has a space at the end | Copy the key again and run `openclaw config set models.providers.flatkey.apiKey "YOUR_KEY"` |
+| "returned a billing error" | The key is right. Your balance is empty | [Top up](https://console.flatkey.ai/wallet) |
+| "Couldn't sign in to the AI service", with "quota" in the details | The key is right. It has reached its own credit limit | Raise the limit on the key in [API Keys](https://console.flatkey.ai/keys) |
+| "No available channel for model" | The model name is mistyped | Use hyphens: `deepseek-v4-1-flash-1214` |
+| "Invalid URL (POST /v1/chat/completions/chat/completions)" | `/chat/completions` was added to the address | Set the address to `https://router.flatkey.ai/v1` |
+| The old model still answers in one chat | A model chosen in a chat stays there, even after `/new` | Send `/model default` in that chat |
+
+<Note>
+  OpenClaw is an independent product. It is not part of Flatkey.
+</Note>

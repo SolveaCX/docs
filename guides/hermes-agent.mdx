@@ -1,0 +1,153 @@
+---
+title: "Use DeepSeek in Hermes Agent with a Flatkey key"
+sidebarTitle: "Hermes Agent"
+description: "Connect Hermes Agent to Flatkey with four lines in the terminal or one form in the desktop app, and run it on DeepSeek V4.1 Flash. You pay for the tokens you use, with no monthly plan."
+---
+
+[Hermes Agent](https://hermesagent.com) is a free, open-source AI assistant by Nous Research. It works on your computer or on a server, remembers what you tell it, and can run tasks around the clock. It needs a model from an AI provider, and it accepts any provider that speaks the OpenAI format. With one Flatkey key, Hermes can use DeepSeek V4.1 Flash and the other models of your Flatkey account.
+
+<Card title="Create a Flatkey key" icon="key" href="https://console.flatkey.ai/sign-up?redirect=%2Fkeys&utm_source=docs&utm_medium=guide&utm_campaign=docs_hermes_en">
+  New accounts get bonus credits on their first payment, until December 31, 2026. The console shows what you pay and what you get.
+</Card>
+
+## What you need
+
+- Hermes Agent, version 1.0 or newer. Check it with `hermes --version`.
+- A Flatkey account with some balance.
+- A Flatkey API key. Keys start with `sk-`.
+
+<Tip>
+  Create a separate key for Hermes in [API Keys](https://console.flatkey.ai/keys) and give it its own credit limit. Hermes can work on its own for hours, and the limit stops it.
+</Tip>
+
+## Step 1: Connect Hermes
+
+Choose one of these four ways. The first three lead to the same result, and the fourth adds a small plugin.
+
+### Paste one block
+
+This is the fastest way. Replace `YOUR_KEY` with your key and paste all four lines into the terminal:
+
+```bash
+hermes config set model.provider custom
+hermes config set model.base_url https://router.flatkey.ai/v1
+hermes config set model.api_key YOUR_KEY
+hermes config set model.default deepseek-v4-1-flash-1214
+```
+
+Hermes keeps the key in `~/.hermes/.env` and the rest in `~/.hermes/config.yaml`.
+
+### Answer the questions
+
+1. Run `hermes model`. If Hermes is new and asks **How do you want to power Hermes?**, choose **Use my own API key or a subscription**.
+2. Choose **Custom endpoint (enter URL manually)**. It is far down the list.
+3. Answer the questions:
+
+| Question | Your answer |
+| - | - |
+| API base URL | `https://router.flatkey.ai/v1` |
+| API key | Your Flatkey key |
+| Select API compatibility mode | Press Enter for **Auto-detect** |
+| Select model | `deepseek-v4-1-flash-1214` |
+| Context length in tokens | Leave it blank and press Enter |
+| Display name | `Flatkey` |
+
+### Use the desktop app
+
+1. Open **Settings**, then **Providers**, then **Custom Endpoints**.
+2. Fill in the **Add Endpoint** form:
+
+| Field | Your entry |
+| - | - |
+| Name | `Flatkey` |
+| Provider ID | `flatkey` |
+| Endpoint URL | `https://router.flatkey.ai/v1` |
+| API Mode | **Auto-detect** |
+| Default Model | `deepseek-v4-1-flash-1214` |
+| Context | Leave it empty |
+| API Key | Your Flatkey key |
+
+3. Leave **Use for new chats** ticked. Click **Test**, then **Save**.
+
+### Install the Flatkey plugin
+
+Replace `YOUR_KEY` with your key and paste all four lines into the terminal:
+
+```bash
+hermes config set FLATKEY_API_KEY YOUR_KEY
+hermes plugins install flatkey-ai/hermes-flatkey
+hermes config set model.provider flatkey
+hermes config set model.default deepseek-v4-1-flash-1214
+```
+
+Flatkey makes this plugin, and its code is public on [GitHub](https://github.com/flatkey-ai/hermes-flatkey). With the plugin, `/model` lists the chat models of your key, and each model gets a thinking level that it accepts. Hermes also tells you when a key has reached its own credit limit.
+
+## Step 2: Give it a small task
+
+Go into an empty folder and run:
+
+```bash
+hermes -z "Create a file hello.txt with a greeting."
+```
+
+If the file appears, everything is connected. The calls also appear in the Flatkey console under **Usage Logs**. Start a normal chat with `hermes`.
+
+<Warning>
+  Hermes reads and changes files and can run commands. Start in a folder that has nothing important in it.
+</Warning>
+
+## Use Flatkey as the fallback
+
+If Hermes runs on a model on your own computer, Flatkey can step in when that model doesn't answer. Leave your main model as it is and store the key:
+
+```bash
+hermes config set FLATKEY_API_KEY YOUR_KEY
+```
+
+Then add this to the end of `~/.hermes/config.yaml`:
+
+```yaml ~/.hermes/config.yaml
+fallback_providers:
+  - provider: custom
+    model: deepseek-v4-1-flash-1214
+    base_url: https://router.flatkey.ai/v1
+    key_env: FLATKEY_API_KEY
+```
+
+If the file already has a `fallback_providers:` part, add only the last four lines to that list. Then check it:
+
+```bash
+hermes fallback check --live
+```
+
+The command sends one short request and shows **ready**. Hermes switches to Flatkey when the main model can't be reached, reports an error or has reached a rate limit.
+
+## Change the model or the thinking
+
+| You want to | Type in the chat |
+| - | - |
+| Use another model | `/model qwen4-max` or `/model kimi-k3.1-pro` |
+| Make the model think less | `/reasoning low` |
+| Switch the thinking off for DeepSeek V4.1 Flash | `/reasoning none` |
+
+Add `--global` to a `/reasoning` command to keep the setting for new chats. All model names are on [flatkey.ai/models](https://flatkey.ai/models).
+
+## What it costs
+
+You pay for the tokens each step uses. Every step of a task is a call of its own, and it carries the earlier steps and the list of tools. The current prices are on [flatkey.ai/models](https://flatkey.ai/models), and every call shows up with its tokens and cost in **Usage Logs** in the [Flatkey Console](https://console.flatkey.ai/usage-logs/common).
+
+DeepSeek models cost double in peak hours: 01:00 to 04:00 UTC and 06:00 to 10:00 UTC, Monday to Friday, except Chinese public holidays. If a planned task can wait, let it run at another time.
+
+## Common errors and fixes
+
+| What you see | Likely cause | Fix |
+| - | - | - |
+| "billing, credits, or account entitlement is exhausted" | Your balance is empty | [Top up](https://console.flatkey.ai/wallet) |
+| "rejected your API key", and below it "Invalid token" | The key is mistyped, deleted, or has a space at the end | Copy the key again and run the line with `model.api_key` once more |
+| "rejected your API key", and below it a sentence with "quota" | The key is right. It has reached its own credit limit | Raise the limit on the key in [API Keys](https://console.flatkey.ai/keys) |
+| "This model always thinks" | You chose `glm-5.4`, which has no "medium" level | Type `/reasoning low` |
+| "No available channel for model" | The model name is mistyped | Use hyphens: `deepseek-v4-1-flash-1214` |
+
+<Note>
+  Hermes Agent is an independent product, and Flatkey is not part of Nous Research. Download Hermes only from its own site, [hermesagent.com](https://hermesagent.com).
+</Note>

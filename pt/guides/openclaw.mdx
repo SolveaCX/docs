@@ -1,0 +1,143 @@
+---
+title: "Use o DeepSeek no OpenClaw com uma chave do Flatkey"
+sidebarTitle: "OpenClaw"
+description: "Conecte o OpenClaw ao Flatkey em uma instalação nova, em uma que já funciona ou em uma hospedada, e use o DeepSeek V4.1 Flash no seu assistente. Você paga pelos tokens que usa, sem plano mensal."
+---
+
+O [OpenClaw](https://openclaw.ai) é um assistente pessoal de IA que roda no seu computador ou no seu servidor. Para responder, ele precisa da chave de API de um provedor de IA, e aceita provedores que falam o formato da OpenAI como **Custom Provider**. Com uma só chave do Flatkey ele pode usar o DeepSeek V4.1 Flash e os outros modelos da sua conta Flatkey.
+
+<Card title="Criar uma chave do Flatkey" icon="key" href="https://console.flatkey.ai/sign-up?redirect=%2Fkeys&lng=pt&utm_source=docs&utm_medium=guide&utm_campaign=docs_openclaw_pt">
+  Contas novas ganham créditos extras no primeiro pagamento, até 31 de dezembro de 2026. O console mostra quanto você paga e quanto recebe.
+</Card>
+
+## O que você precisa
+
+- O OpenClaw. Os passos foram testados na versão 2026.12.18. Confira a sua com `openclaw --version`.
+- Uma conta Flatkey com saldo. Você pode pagar com Pix ou cartão.
+- Uma chave de API do Flatkey. As chaves começam com `sk-`.
+
+<Tip>
+  Crie uma chave separada para o OpenClaw em [Chaves de API](https://console.flatkey.ai/keys) e dê a ela um limite de crédito próprio. Um assistente que trabalha sozinho pode fazer muitas chamadas, e o limite segura isso.
+</Tip>
+
+## Passo 1: Conecte o OpenClaw
+
+Escolha o caminho que combina com a sua instalação.
+
+### Instalação nova
+
+Rode `openclaw onboard`. Quando ele perguntar pelo provedor de IA, escolha **Custom Provider**. Ele pode estar dentro de **More…**. Depois responda:
+
+| Pergunta | A sua resposta |
+| - | - |
+| Base URL | `https://router.flatkey.ai/v1` |
+| API key | A sua chave do Flatkey |
+| Compatibilidade | OpenAI-compatible |
+| Modelo | `deepseek-v4-1-flash-1214` |
+
+O OpenClaw envia uma mensagem de teste de verdade antes de salvar.
+
+Em um servidor sem tela, um comando faz o mesmo. O `--accept-risk` confirma o aviso do próprio OpenClaw de que um agente pode executar comandos nessa máquina, então leia esse aviso antes. Troque `SUA_CHAVE` pela sua chave:
+
+```bash
+openclaw onboard --non-interactive --accept-risk --skip-health \
+  --auth-choice custom-api-key \
+  --custom-provider-id flatkey \
+  --custom-base-url "https://router.flatkey.ai/v1" \
+  --custom-model-id "deepseek-v4-1-flash-1214" \
+  --custom-api-key "SUA_CHAVE" \
+  --custom-compatibility openai \
+  --custom-image-input
+```
+
+Depois inicie o OpenClaw com `openclaw gateway run`. Use `openclaw gateway install` para ele continuar rodando em segundo plano.
+
+### O OpenClaw já funciona
+
+Estes dois comandos colocam o Flatkey ao lado do provedor atual e fazem dele o padrão. O resto fica como está. Troque `SUA_CHAVE` pela sua chave:
+
+```bash
+openclaw config set models.providers.flatkey '{"baseUrl":"https://router.flatkey.ai/v1","api":"openai-completions","apiKey":"SUA_CHAVE","models":[{"id":"deepseek-v4-1-flash-1214","name":"DeepSeek V4.1 Flash (Flatkey)","input":["text","image"],"contextWindow":128000,"maxTokens":32768}]}' --strict-json --merge
+
+openclaw models set flatkey/deepseek-v4-1-flash-1214
+```
+
+Para voltar, rode `openclaw models set` com o nome do modelo antigo.
+
+### OpenClaw hospedado, sem terminal
+
+Muitas empresas de hospedagem entregam o OpenClaw como uma página da web. Nesse caso, o Flatkey entra pelas configurações:
+
+1. Abra **Configurações**, depois **Avançado**, e escolha **Bruto**.
+2. Clique no botão do olho para mostrar o arquivo.
+3. Cole este bloco logo depois da primeira `{` e troque `SUA_CHAVE` pela sua chave. Se o arquivo já tiver uma parte `"models"`, coloque só o bloco `"flatkey"` dentro de `"providers"`.
+
+```json
+"models": {
+  "providers": {
+    "flatkey": {
+      "baseUrl": "https://router.flatkey.ai/v1",
+      "apiKey": "SUA_CHAVE",
+      "api": "openai-completions",
+      "models": [{
+        "id": "deepseek-v4-1-flash-1214",
+        "name": "DeepSeek V4.1 Flash (Flatkey)",
+        "input": ["text", "image"],
+        "contextWindow": 128000,
+        "maxTokens": 32768
+      }]
+    }
+  }
+},
+```
+
+4. Clique em **Salvar**. Não precisa reiniciar.
+5. Abra **Configurações**, depois **Modelos**. Em **Padrões para todos os agentes**, abra **Modelo** e escolha **DeepSeek V4.1 Flash (Flatkey)**.
+6. Vá para o chat e mande "oi".
+
+Na versão 2026.12.18, o formulário **Custom OpenAI/Anthropic-compatible endpoint** para com uma mensagem de erro depois que você coloca a chave. Use os passos acima no lugar dele.
+
+<Warning>
+  Use o endereço exatamente como está aqui. Não acrescente `/chat/completions`. O OpenClaw coloca essa parte sozinho.
+</Warning>
+
+## Passo 2: Mande uma mensagem de teste
+
+```bash
+openclaw agent --agent main --message "Responda com uma frase curta: qual modelo é você?"
+```
+
+Se voltar uma frase, está tudo conectado. Depois teste uma que precisa de ferramenta:
+
+```bash
+openclaw agent --agent main --message "Liste os arquivos do seu workspace"
+```
+
+As duas chamadas também aparecem no console do Flatkey, em **Registros de uso**.
+
+## Bom saber
+
+- **Segundo modelo.** Acrescente o modelo à lista `models`, por exemplo `glm-5.4`, e escolha na conversa com `/model flatkey/glm-5.4`. Todos os nomes estão em [flatkey.ai/pt/models](https://flatkey.ai/pt/models).
+- **Conversas longas.** Com essas configurações, o OpenClaw resume a conversa aos 128.000 tokens. O modelo aceita 1.000.000. Um `contextWindow` maior guarda mais da conversa, e cada mensagem passa a gastar mais tokens.
+- **Chave fora do arquivo de configuração.** Escreva `FLATKEY_API_KEY=sua chave` em `~/.openclaw/.env` e rode `openclaw config set models.providers.flatkey.apiKey '${FLATKEY_API_KEY}'`.
+
+## Quanto custa
+
+Você paga pelos tokens que cada etapa usa. Os preços atuais estão em [flatkey.ai/pt/models](https://flatkey.ai/pt/models). O OpenClaw não conhece os preços do Flatkey, então ignore o custo que ele mostra. Os valores reais estão em **Registros de uso** no [Console do Flatkey](https://console.flatkey.ai/usage-logs/common).
+
+Os modelos DeepSeek custam o dobro no horário de pico: das 01:00 às 04:00 e das 06:00 às 10:00 UTC, de segunda a sexta, menos nos feriados da China. No horário de Brasília, isso é das 22h à 1h (de domingo a quinta) e das 3h às 7h (de segunda a sexta). Se uma tarefa programada pode esperar, marque outro horário.
+
+## Erros comuns e soluções
+
+| O que aparece | Causa provável | O que fazer |
+| - | - | - |
+| "Couldn't sign in to the AI service", com "Invalid token" nos detalhes | A chave foi digitada errada, foi excluída ou tem um espaço no fim | Copie a chave de novo e rode `openclaw config set models.providers.flatkey.apiKey "SUA_CHAVE"` |
+| "returned a billing error" | A chave está certa. O saldo acabou | [Recarregue](https://console.flatkey.ai/wallet) |
+| "Couldn't sign in to the AI service", com "quota" ou "cota" nos detalhes | A chave está certa, mas chegou ao próprio limite de crédito | Aumente o limite da chave em [Chaves de API](https://console.flatkey.ai/keys) |
+| "No available channel for model" | Erro de digitação no nome do modelo | Use hifens: `deepseek-v4-1-flash-1214` |
+| "Invalid URL (POST /v1/chat/completions/chat/completions)" | `/chat/completions` foi acrescentado ao endereço | Use o endereço `https://router.flatkey.ai/v1` |
+| O modelo antigo continua respondendo em uma conversa | O modelo escolhido em uma conversa fica nela, mesmo depois de `/new` | Mande `/model default` nessa conversa |
+
+<Note>
+  O OpenClaw é um produto independente. Ele não faz parte do Flatkey.
+</Note>
