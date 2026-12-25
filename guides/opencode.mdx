@@ -33,11 +33,34 @@ Save this file as `~/.config/opencode/opencode.json` and replace `sk-...` with y
         "apiKey": "sk-..."
       },
       "models": {
-        "deepseek-v4-1-flash-1214": { "name": "DeepSeek V4.1 Flash", "limit": { "context": 200000, "output": 32000 } },
-        "deepseek-v4-flash": { "name": "DeepSeek V4 Flash", "limit": { "context": 200000, "output": 32000 } },
-        "glm-5.4": { "name": "GLM 5.4", "limit": { "context": 200000, "output": 32000 } },
-        "qwen4-max": { "name": "Qwen4 Max", "limit": { "context": 200000, "output": 32000 } },
-        "kimi-k3.1-pro": { "name": "Kimi K3.1 Pro", "limit": { "context": 200000, "output": 32000 } }
+        "deepseek-v4-1-flash-1214": {
+          "name": "DeepSeek V4.1 Flash",
+          "limit": { "context": 200000, "output": 32000 },
+          "modalities": { "input": ["text", "image"], "output": ["text"] }
+        },
+        "deepseek-v4-flash": {
+          "name": "DeepSeek V4 Flash",
+          "limit": { "context": 200000, "output": 32000 },
+          "modalities": { "input": ["text"], "output": ["text"] }
+        },
+        "glm-5.4": {
+          "name": "GLM 5.4",
+          "limit": { "context": 200000, "output": 32000 },
+          "modalities": { "input": ["text", "image"], "output": ["text"] },
+          "interleaved": { "field": "reasoning_content" }
+        },
+        "qwen4-max": {
+          "name": "Qwen4 Max",
+          "limit": { "context": 200000, "output": 32000 },
+          "modalities": { "input": ["text", "image"], "output": ["text"] },
+          "interleaved": { "field": "reasoning_content" }
+        },
+        "kimi-k3.1-pro": {
+          "name": "Kimi K3.1 Pro",
+          "limit": { "context": 200000, "output": 32000 },
+          "modalities": { "input": ["text", "image"], "output": ["text"] },
+          "interleaved": { "field": "reasoning_content" }
+        }
       }
     }
   }
@@ -45,6 +68,11 @@ Save this file as `~/.config/opencode/opencode.json` and replace `sk-...` with y
 ```
 
 On Windows, the `.config` folder is inside your user folder. If you already have this file, copy only the `"flatkey"` block into your `"provider"` section.
+
+The file sets two more options for the models:
+
+- `modalities` tells OpenCode which models read pictures, so you can paste screenshots. DeepSeek V4 Flash reads only text.
+- `interleaved` sends a model's earlier thinking back with the next step. OpenCode does this on its own for DeepSeek models.
 
 <Warning>
   Your key is in this file. Don't commit it to a repository, and don't show it in a video. To keep the key out of the file, write `"apiKey": "{env:FLATKEY_API_KEY}"` and set the `FLATKEY_API_KEY` variable in your terminal.
@@ -94,6 +122,7 @@ Every request shows up with its tokens and cost in **Usage Logs** in the [Flatke
 | - | - | - |
 | "Invalid token" | The key is mistyped, incomplete or was deleted | Copy the key again, or create a new one in [API Keys](https://console.flatkey.ai/keys) |
 | An error about insufficient quota | Your balance is $0, or the key reached its credit limit | [Top up](https://console.flatkey.ai/wallet), or raise the limit on the key |
+| "this model does not support image input" | The model reads only text, or your file has no `modalities` line for it | Switch to DeepSeek V4.1 Flash with `/models`, or copy the file from step 1 again and restart OpenCode |
 | No **Flatkey** group in `/models` | The file is in the wrong folder, or a comma or bracket is missing | Check the path `~/.config/opencode/opencode.json` and copy the file again |
 
 <Note>
