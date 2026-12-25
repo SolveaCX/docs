@@ -12,16 +12,20 @@ Flatkey cung cấp hai họ API hình ảnh. Sử dụng các endpoint tương t
 
 ## Các mô hình hình ảnh được hỗ trợ
 
-| Mô hình | API | Giá chính thức | Giá sau ưu đãi |
-|---|---|---|---|
-| `gpt-image-2` | OpenAI Images API | $6.65 / 1M token | ~$3.99 / 1M token |
-| `gemini-3-pro-image` | Native Gemini API | $2.00 / 1M token | ~$1.20 / 1M token |
-| `gemini-2.5-flash-image` | Native Gemini API | $0.30 / 1M token | ~$0.18 / 1M token |
-| `gemini-3.1-flash-image` | Native Gemini API | Xem bảng điều khiển | Xem bảng điều khiển |
-| `gemini-3.1-flash-lite-image` | Native Gemini API | Xem bảng điều khiển | Xem bảng điều khiển |
-| `nano-banana-pro-preview` | Native Gemini API | Xem bảng điều khiển | Xem bảng điều khiển |
+| Mô hình | API |
+|---|---|
+| `gpt-image-2.6-flare` | OpenAI Images API |
+| `gpt-image-2.6-sunburst` | OpenAI Images API |
+| `gpt-image-2` | OpenAI Images API |
+| `gemini-nano-banana-3` | Native Gemini API |
+| `gemini-3-pro-image` | Native Gemini API |
+| `gemini-2.5-flash-image` | Native Gemini API |
+| `gemini-3.1-flash-image` | Native Gemini API |
+| `gemini-3.1-flash-lite-image` | Native Gemini API |
 
 Xem [Danh mục Mô hình](https://flatkey.ai/models) để có danh sách mô hình đầy đủ và giá hiện tại.
+
+OpenAI ngừng `gpt-image-2` vào ngày 10 tháng 2 năm 2027. Với dự án mới, hãy dùng `gpt-image-2.6-flare` với cùng yêu cầu.
 
 ## Sử dụng gpt-image-2
 
@@ -221,6 +225,10 @@ writeFileSync(`generated.${suffix}`, Buffer.from(image.data, "base64"));
 
 <ParamField body="generationConfig.responseModalities" type="array" required>
   Các phương thức phản hồi. Sử dụng `["TEXT", "IMAGE"]` cho văn bản và hình ảnh, hoặc `["IMAGE"]` để chỉ yêu cầu hình ảnh.
+</ParamField>
+
+<ParamField body="generationConfig.imageConfig" type="object">
+  Định dạng và kích thước hình ảnh. `aspectRatio` nhận tỷ lệ như `"16:9"`, `"9:16"` hoặc `"1:1"`. `imageSize` nhận `"1K"`, `"2K"` hoặc `"4K"`. `gemini-3.1-flash-lite-image` chỉ tạo hình ảnh 1K, còn `gemini-2.5-flash-image` bỏ qua cả hai trường.
 </ParamField>
 
 <ParamField body="model" type="string" required>
