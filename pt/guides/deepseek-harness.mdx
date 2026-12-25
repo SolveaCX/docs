@@ -14,6 +14,7 @@ O [DeepSeek Harness](https://deepseek.com/harness) é o agente de programação 
 
 - Node.js 24.22.3 ou mais novo. Confira com `node --version`.
 - DeepSeek Harness 0.3. Os passos foram testados na versão 0.3.0-rc.4. Guias mais antigos falam de um arquivo `settings.yaml`, que é da versão 0.1.
+- [Git](https://git-scm.com/downloads) e [pnpm](https://pnpm.io/installation), se você usar o plug-in. O DeepSeek Harness instala plug-ins com eles. O comando `npm install -g pnpm` instala o pnpm.
 - Uma conta Flatkey com saldo. Você pode pagar com Pix ou cartão.
 - Uma chave de API do Flatkey. As chaves começam com `sk-`.
 
@@ -23,9 +24,31 @@ O [DeepSeek Harness](https://deepseek.com/harness) é o agente de programação 
 
 ## Passo 1: Conecte o DeepSeek Harness
 
-Use a janela no navegador, ou o arquivo de configuração se você só trabalha na linha de comando.
+O [plug-in do Flatkey](https://github.com/flatkey-ai/dsh-flatkey) já traz onze modelos com as configurações certas, e você só adiciona a sua chave. Você também pode preencher tudo à mão.
 
-### Pela janela
+### Com o plug-in (recomendado)
+
+1. Instale o plug-in, inicie o DeepSeek Harness e abra o endereço que ele mostra:
+
+```bash
+npx @deepseek-ai/dsh plugin --profile web add github:flatkey-ai/dsh-flatkey
+npx @deepseek-ai/dsh web
+```
+
+2. Clique em **Continuar** no aviso de visualização.
+3. Uma caixa pede para você fazer login na DeepSeek ou adicionar uma chave de API. Essa caixa só aceita chaves da própria DeepSeek. Feche com a tecla **Esc**.
+4. Clique em **Mais** no canto inferior esquerdo da tela, depois em **Configurações** e em **Modelos**. Existe outro **Mais** no menu, um pouco acima. Você não precisa dele.
+5. Clique em **Editar** ao lado de **Flatkey**, cole a sua chave do Flatkey e clique em **Aplicar**.
+
+Siga para o [Passo 2](#passo-2-dê-uma-tarefa-pequena).
+
+<Tip>
+  Você também pode instalar o plug-in pela janela. Abra **Plug-ins**, clique em **Adicionar plug-in**, cole `https://github.com/flatkey-ai/dsh-flatkey` e clique em **Instalar**. Reinicie o DeepSeek Harness se ele pedir.
+</Tip>
+
+O plug-in é um arquivo de configuração, e nenhum programa a mais roda no seu computador. Se você já tinha adicionado o Flatkey à mão, a lista do plug-in entra no lugar da sua, e a chave salva continua valendo. Para a linha de comando, siga os passos da [página do plug-in](https://github.com/flatkey-ai/dsh-flatkey#on-the-command-line), em inglês.
+
+### À mão, pela janela
 
 1. Inicie o DeepSeek Harness e abra o endereço que ele mostra:
 
@@ -55,7 +78,7 @@ npx @deepseek-ai/dsh web
   Use o endereço exatamente como está aqui. Não acrescente `/chat/completions`. O DeepSeek Harness coloca essa parte sozinho.
 </Warning>
 
-### Pela linha de comando
+### À mão, pela linha de comando
 
 1. Salve este arquivo como `~/.dsh/profiles/headless/cordis.patch.yml`:
 
@@ -92,7 +115,7 @@ export FLATKEY_API_KEY="SUA_CHAVE"
 Na janela:
 
 1. Clique em **Escolha o espaço de trabalho**, selecione uma pasta e clique em **Abrir**.
-2. Clique em **Selecione o modelo** e escolha **Flatkey** e o modelo.
+2. Clique em **Selecione o modelo** e escolha **Flatkey** e um modelo. O `deepseek-v4-1-flash-1214` é um bom começo.
 3. Escreva "Crie um arquivo hello.txt com uma saudação."
 
 Na linha de comando, entre em uma pasta vazia e rode:
@@ -108,6 +131,10 @@ Se o arquivo aparecer, está tudo conectado. As chamadas também aparecem no con
 </Warning>
 
 ## Use um segundo modelo
+
+Com o plug-in, os onze modelos já estão no menu, em **Selecione o modelo**. Comece uma sessão nova e escolha outro. Nos modelos DeepSeek e no GLM 5.4, **Esforço**, no mesmo menu, define por quanto tempo o modelo pensa.
+
+Se você preencheu o Flatkey à mão, adicione o modelo primeiro:
 
 1. Abra o provedor Flatkey em **Configurações**, **Modelos**.
 2. Marque outro modelo na lista, por exemplo `gemini-4-hydrogen`, `glm-5.4`, `qwen4-max` ou `kimi-k3.1-pro`. Os quatro leem imagens, então marque **Imagem** para eles também.
@@ -128,6 +155,7 @@ Os modelos DeepSeek custam o dobro no horário de pico: das 01:00 às 04:00 e da
 | "402" com "user quota" ou "Cota de usuário insuficiente" no texto | A chave está certa. O saldo acabou | [Recarregue](https://console.flatkey.ai/wallet) |
 | "A chave API é inválida" na janela ou "Invalid token" na linha de comando | A chave foi digitada errada, foi excluída ou tem um espaço no fim | Copie a chave de novo, abra o provedor Flatkey em **Configurações**, **Modelos**, e troque a chave |
 | "A chave API é inválida" na janela com a chave certa, ou "403" com "cota" ou "quota" na linha de comando | A chave chegou ao próprio limite de crédito | Aumente o limite da chave em [Chaves de API](https://console.flatkey.ai/keys) |
+| "pnpm was not found" ou "pnpm não foi encontrado" ao instalar o plug-in | O DeepSeek Harness instala plug-ins com o pnpm | Rode `npm install -g pnpm` e instale o plug-in de novo |
 | "MISSING_CREDENTIAL" na linha de comando | O terminal não conhece a chave | Rode a linha `export` de novo no mesmo terminal |
 | "No available channel for model" | Erro de digitação no nome do modelo | Use hifens: `deepseek-v4-1-flash-1214` |
 | "O modelo atual não suporta imagens" | O DeepSeek Harness ainda não sabe que o modelo lê imagens | Marque **Imagem** em **Opções de modelo**, **Tipos de entrada**, e comece uma sessão nova |
