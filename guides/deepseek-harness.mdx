@@ -48,7 +48,8 @@ npx @deepseek-ai/dsh web
 | API key | Your Flatkey key |
 
 7. Click **Fetch available models**, then **Deselect all**. Tick `deepseek-v4-1-flash-1214` and click **Update list**.
-8. Click **Create provider** and close the settings.
+8. To send screenshots, open **Model options** in the model's row and tick **Image** under **Input types**.
+9. Click **Create provider** and close the settings.
 
 <Warning>
   Use the address exactly as shown. Don't add `/chat/completions`. DeepSeek Harness adds that part itself.
@@ -70,12 +71,15 @@ npx @deepseek-ai/dsh web
         baseURL: https://router.flatkey.ai/v1
         models:
           - id: deepseek-v4-1-flash-1214
+            input: [text, image]
 - id: agent-default-model
   name: "@deepseek-ai/dsh-agent-default-model"
   config:
     provider: flatkey
     model: deepseek-v4-1-flash-1214
 ```
+
+The `input` line lets the model read pictures. Leave it out for a model that reads only text, such as `deepseek-v4-flash`.
 
 2. Put your key into the terminal's environment:
 
@@ -106,7 +110,7 @@ If the file appears, everything is connected. The calls also appear in the Flatk
 ## Use a second model
 
 1. Open the Flatkey provider in **Settings**, **Models**.
-2. Tick another model in the list, for example `glm-5.4`, `qwen4-max` or `kimi-k3.1-pro`.
+2. Tick another model in the list, for example `gemini-4-hydrogen`, `glm-5.4`, `qwen4-max` or `kimi-k3.1-pro`. All four read pictures, so tick **Image** for them too.
 3. Start a new session and choose the model under **Select model**.
 
 All model names are on [flatkey.ai/models](https://flatkey.ai/models).
@@ -126,6 +130,7 @@ DeepSeek models cost double in peak hours: 01:00 to 04:00 UTC and 06:00 to 10:00
 | "API key is invalid" in the window although the key is right, or "403" with "quota" on the command line | The key has reached its own credit limit | Raise the limit on the key in [API Keys](https://console.flatkey.ai/keys) |
 | "MISSING_CREDENTIAL" on the command line | The terminal doesn't know the key | Run the `export` line again in the same terminal |
 | "No available channel for model" | The model name is mistyped | Use hyphens: `deepseek-v4-1-flash-1214` |
+| "The current model does not support images" | DeepSeek Harness doesn't know yet that the model reads pictures | Tick **Image** under **Model options**, **Input types**, and start a new session |
 | The first box doesn't take your Flatkey key | That box is only for keys from DeepSeek | Close it with **Esc** and use **Settings**, **Models** |
 
 <Note>
