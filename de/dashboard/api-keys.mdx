@@ -1,27 +1,27 @@
 ---
 title: "Flatkey API-Schlüssel in der Konsole erstellen und verwalten"
 sidebarTitle: "API-Schlüssel"
-description: "Erfahren Sie, wie Sie Flatkey API-Schlüssel in der Konsole erstellen, benennen und widerrufen. Verwalten Sie mehrere Schlüssel pro Umgebung und halten Sie Ihre Integrationen sicher."
+description: "Erfahren Sie, wie Sie Flatkey API-Schlüssel in der Konsole erstellen, begrenzen und löschen. Geben Sie jedem Schlüssel ein eigenes Limit, ein Ablaufdatum und eigene Modelle und halten Sie Ihre Integrationen sicher."
 ---
 
-Ihr Flatkey API-Schlüssel authentifiziert jede Anfrage an `https://router.flatkey.ai/v1`. Sie erstellen und verwalten Schlüssel im Bereich **Schlüssel** der Konsole. Sie können mehrere Schlüssel erstellen — einen pro Umgebung, Anwendung oder Teammitglied — und jeden Schlüssel sofort widerrufen, wenn er kompromittiert wurde.
+Ihr Flatkey API-Schlüssel authentifiziert jede Anfrage an `https://router.flatkey.ai/v1`. Sie erstellen und verwalten Schlüssel auf der Seite **API Keys** der Konsole. Sie können mehrere Schlüssel erstellen, einen pro Umgebung, Anwendung oder Teammitglied, und jeden Schlüssel sofort widerrufen, wenn er kompromittiert wurde.
 
 ## Einen Schlüssel erstellen
 
 <Steps>
-  <Step title="Die Schlüssel-Seite öffnen">
-    Melden Sie sich bei [console.flatkey.ai](https://console.flatkey.ai) an und klicken Sie in der linken Seitenleiste auf **Schlüssel**.
+  <Step title="Die Seite API Keys öffnen">
+    Melden Sie sich bei [console.flatkey.ai](https://console.flatkey.ai) an und klicken Sie in der linken Seitenleiste auf **API Keys**.
   </Step>
-  <Step title="Schlüssel erstellen anklicken">
-    Geben Sie einen beschreibenden Namen für den Schlüssel ein. Wählen Sie etwas Aussagekräftiges wie `production-api`, `staging-test` oder `john-dev`. Der Name ist nur für Sie sichtbar.
+  <Step title="Create API Key anklicken">
+    Geben Sie einen beschreibenden Namen für den Schlüssel ein. Wählen Sie etwas Aussagekräftiges wie `production-api`, `staging-test` oder `john-dev`. Der Name ist nur für Sie sichtbar. Mehr fragt das Fenster nicht ab: Limit, Ablaufdatum und erlaubte Modelle legen Sie danach fest, wie im letzten Abschnitt dieser Seite beschrieben.
   </Step>
-  <Step title="Das Secret kopieren und speichern">
-    Der vollständige Schlüssel (beginnend mit `sk-fk-`) wird **nur einmal** angezeigt. Kopieren Sie ihn sofort und speichern Sie ihn in einem Secrets-Manager, Passwort-Manager oder als Umgebungsvariable. Sie können ihn nach dem Schließen des Dialogs nicht mehr abrufen.
+  <Step title="Den Schlüssel kopieren und speichern">
+    Das Fenster **Your new key** zeigt den vollständigen Schlüssel, der mit `sk-fk-` beginnt. Kopieren Sie ihn und speichern Sie ihn in einem Secrets-Manager, Passwort-Manager oder als Umgebungsvariable.
   </Step>
 </Steps>
 
 <Warning>
-  Wenn Sie einen API-Schlüssel verlieren, müssen Sie einen neuen erstellen. Es gibt keine Möglichkeit, das Secret nach der Erstellung erneut einzusehen. Der alte Schlüssel funktioniert weiterhin, bis Sie ihn widerrufen.
+  Wer sich bei Ihrem Konto anmelden kann, kann Ihre Schlüssel aus der Liste erneut kopieren. Schützen Sie Ihre Anmeldung so sorgfältig wie die Schlüssel selbst.
 </Warning>
 
 ## Best Practices
@@ -30,25 +30,60 @@ Ihr Flatkey API-Schlüssel authentifiziert jede Anfrage an `https://router.flatk
 - **Beschreibende Namen**: Fügen Sie die Umgebung und den Zweck hinzu (z. B. `prod-customer-chatbot`, `dev-local`).
 - **Umgebungsvariablen verwenden**: Schlüssel niemals im Quellcode hardcoden. Verwenden Sie `FLATKEY_API_KEY` als Variablenname.
 - **Regelmäßig rotieren**: Widerrufen und ersetzen Sie Schlüssel nach einem regelmäßigen Zeitplan, insbesondere für Produktions-Workloads.
+- **Jeden Schlüssel begrenzen**: Geben Sie einem Schlüssel für einen Test, für Externe oder für das Programm einer anderen Firma ein eigenes Limit. Wird er bekannt, kann er nicht Ihr ganzes Guthaben ausgeben.
 
 ## Ihre Schlüssel anzeigen
 
-Die Seite **Schlüssel** listet alle Ihre aktiven Schlüssel mit folgenden Informationen auf:
-- Schlüsselname
-- Erstellungsdatum
-- Zeitstempel der letzten Verwendung
-- Maskiertes Schlüsselpräfix (z. B. `sk-fk-****abcd`)
+Die Seite **API Keys** listet alle Ihre Schlüssel mit folgenden Informationen auf:
+- Name und Status
+- Maskierter Schlüssel (z. B. `sk-fk-****abcd`)
+- Quota: **Unlimited** (unbegrenzt) oder der Rest des eigenen Limits
+- IP-Beschränkung, Erstellungsdatum, letzte Verwendung und Ablaufdatum
 
-Nach der Erstellung können Sie den vollständigen Schlüsselwert nicht mehr einsehen — nur das Präfix.
+Um den vollständigen Schlüssel erneut zu erhalten, klicken Sie auf das Kopiersymbol daneben, oder öffnen Sie das Drei-Punkte-Menü und wählen Sie **Copy Key**.
 
 ## Einen Schlüssel widerrufen
 
-Um einen Schlüssel zu widerrufen, klicken Sie auf der Schlüssel-Seite auf das Symbol **Löschen** (Papierkorb) neben dem Schlüssel. Der Widerruf erfolgt sofort — jede Anfrage, die diesen Schlüssel verwendet, erhält sofort eine `401 Unauthorized`-Antwort. Es gibt kein Soft-Delete oder eine Karenzzeit.
+Sie können einen Schlüssel auf zwei Arten stoppen:
+
+- **Disable** (deaktivieren): Klicken Sie auf das rote Ausschaltsymbol neben dem Schlüssel. Anfragen mit diesem Schlüssel erhalten `403 Forbidden`, bis Sie ihn wieder aktivieren.
+- **Delete** (löschen): Öffnen Sie das Drei-Punkte-Menü und wählen Sie **Delete**. Der Schlüssel ist endgültig gelöscht, und Anfragen mit ihm erhalten `401 Unauthorized`.
+
+Beides wirkt sofort.
 
 <Tip>
   Bevor Sie einen in der Produktion verwendeten Schlüssel widerrufen, deployen Sie zunächst den Ersatzschlüssel in Ihrer Anwendung. Wenn Sie den alten Schlüssel widerrufen, bevor Ihr neuer Schlüssel aktiv ist, kommt es zu Ausfallzeiten.
 </Tip>
 
-## Schlüsselberechtigungen
+## Limits, erlaubte Modelle und Ablaufdatum
 
-Alle Schlüssel teilen sich dasselbe Kontoguthaben und können standardmäßig auf alle Modelle zugreifen. Wenn Sie einen Schlüssel auf bestimmte Modelle beschränken oder ein Ausgabenkontingent festlegen möchten, verwenden Sie **Gruppen** in der Konsole, um Routing- und Zugriffsrichtlinien anzuwenden.
+Alle Schlüssel teilen sich dasselbe Kontoguthaben und können standardmäßig alle Modelle aufrufen. Um einen Schlüssel zu begrenzen, öffnen Sie das Drei-Punkte-Menü daneben und wählen Sie **Edit**.
+
+<Frame>
+  ![Das Drei-Punkte-Menü eines API-Schlüssels, der Eintrag Edit ist markiert](/images/guides/api-keys/key-menu.png)
+</Frame>
+
+Ändern Sie die gewünschten Einstellungen und klicken Sie auf **Save changes**.
+
+| Einstellung | Wirkung |
+|---|---|
+| **Quota (USD)** | Schalten Sie **Unlimited Quota** aus und geben Sie ein, wie viel der Schlüssel noch ausgeben darf. Der Betrag sinkt mit jeder Anfrage und füllt sich nicht von selbst wieder auf. |
+| **Expiration Time** | Ab diesem Zeitpunkt funktioniert der Schlüssel nicht mehr. **Never** bedeutet ohne Enddatum. |
+| **Allowed models** | Schalten Sie **Enable model allowlist** ein und wählen Sie die Modelle aus. Der Schlüssel kann nur diese aufrufen. Eine leere Liste erlaubt kein Modell. |
+| **Blocked models** | Schalten Sie **Enable model blacklist** ein und wählen Sie die Modelle aus, die der Schlüssel nie aufrufen darf. Diese Liste hat Vorrang vor den erlaubten Modellen. |
+| **IP Whitelist (supports CIDR)** | Eine Adresse oder ein Bereich pro Zeile. Anfragen von anderen Adressen werden abgelehnt. Ein leeres Feld bedeutet keine Einschränkung. |
+
+<Frame>
+  ![Das Fenster Edit API key mit Limit, Ablaufdatum und erlaubten Modellen](/images/guides/api-keys/edit-key.png)
+</Frame>
+
+Wenn ein Limit eine Anfrage stoppt, zeigt die Antwort, welches es war:
+
+| Antwort | Grund | Was Sie tun können |
+|---|---|---|
+| `402` mit dem Code `insufficient_user_quota` | Ihr Kontoguthaben ist aufgebraucht | [Guthaben aufladen](https://console.flatkey.ai/wallet) |
+| `403` mit dem Code `insufficient_user_quota` | Das eigene Limit des Schlüssels ist aufgebraucht | **Quota (USD)** unter **Edit** erhöhen |
+| `403` mit dem Code `pre_consume_token_quota_failed` | Der Rest des Limits reicht für diese Anfrage nicht aus | Limit erhöhen oder `max_tokens` senken |
+| `403` mit dem Modellnamen in der Meldung | Das Modell ist für diesen Schlüssel nicht erlaubt | Listen unter **Edit** ändern |
+| `403` mit dem Code `access_denied` | Der Schlüssel ist deaktiviert, oder die Anfrage kommt von einer IP-Adresse, die nicht auf seiner Liste steht | Schlüssel aktivieren oder Adresse ergänzen |
+| `401` | Der Schlüssel ist abgelaufen, gelöscht oder falsch eingegeben | Neues Ablaufdatum setzen oder einen neuen Schlüssel erstellen |

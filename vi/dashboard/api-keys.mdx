@@ -1,27 +1,27 @@
 ---
 title: "Tạo và Quản lý Khóa API Flatkey trong Console"
 sidebarTitle: "Khóa API"
-description: "Tìm hiểu cách tạo, đặt tên và thu hồi khóa API Flatkey trong console. Quản lý nhiều khóa cho từng môi trường và giữ an toàn cho các tích hợp của bạn."
+description: "Tìm hiểu cách tạo, giới hạn và xóa khóa API Flatkey trong console. Đặt hạn mức, ngày hết hạn và mô hình riêng cho từng khóa để giữ an toàn cho các tích hợp của bạn."
 ---
 
-Khóa API Flatkey của bạn xác thực mọi yêu cầu gửi đến `https://router.flatkey.ai/v1`. Bạn tạo và quản lý các khóa từ mục **Keys** trong console. Bạn có thể tạo nhiều khóa — một khóa cho mỗi môi trường, ứng dụng hoặc thành viên trong nhóm — và thu hồi bất kỳ khóa nào ngay lập tức nếu khóa đó bị lộ.
+Khóa API Flatkey của bạn xác thực mọi yêu cầu gửi đến `https://router.flatkey.ai/v1`. Bạn tạo và quản lý các khóa trên trang **Khóa API** trong console. Bạn có thể tạo nhiều khóa, một khóa cho mỗi môi trường, ứng dụng hoặc thành viên trong nhóm, và thu hồi bất kỳ khóa nào ngay lập tức nếu khóa đó bị lộ.
 
 ## Tạo khóa
 
 <Steps>
-  <Step title="Mở trang Keys">
-    Đăng nhập vào [console.flatkey.ai](https://console.flatkey.ai) và nhấp vào **Keys** ở thanh bên trái.
+  <Step title="Mở trang Khóa API">
+    Đăng nhập vào [console.flatkey.ai](https://console.flatkey.ai) và nhấp vào **Khóa API** ở thanh bên trái.
   </Step>
-  <Step title="Nhấp Create Key">
-    Nhập tên mô tả cho khóa. Chọn tên có ý nghĩa như `production-api`, `staging-test` hoặc `john-dev`. Tên này chỉ hiển thị với bạn.
+  <Step title="Nhấp Tạo Khóa API">
+    Nhập tên mô tả cho khóa. Chọn tên có ý nghĩa như `production-api`, `staging-test` hoặc `john-dev`. Tên này chỉ hiển thị với bạn. Cửa sổ này không hỏi thêm gì khác: bạn đặt hạn mức, ngày hết hạn và mô hình được phép sau đó, như mô tả ở phần cuối trang này.
   </Step>
-  <Step title="Sao chép và lưu trữ bí mật">
-    Khóa đầy đủ (bắt đầu bằng `sk-fk-`) chỉ được hiển thị **một lần duy nhất**. Hãy sao chép ngay và lưu vào trình quản lý bí mật, trình quản lý mật khẩu hoặc biến môi trường. Bạn không thể truy xuất lại sau khi đóng hộp thoại.
+  <Step title="Sao chép và lưu khóa">
+    Cửa sổ **Khóa mới của bạn** hiển thị khóa đầy đủ, bắt đầu bằng `sk-fk-`. Hãy sao chép và lưu vào trình quản lý bí mật, trình quản lý mật khẩu hoặc biến môi trường.
   </Step>
 </Steps>
 
 <Warning>
-  Nếu bạn mất một khóa API, bạn phải tạo khóa mới. Không có cách nào xem lại bí mật sau khi tạo. Khóa cũ vẫn tiếp tục hoạt động cho đến khi bạn thu hồi nó.
+  Bất kỳ ai đăng nhập được vào tài khoản của bạn đều có thể sao chép lại khóa từ danh sách. Hãy bảo vệ thông tin đăng nhập cẩn thận như chính các khóa.
 </Warning>
 
 ## Các phương pháp tốt nhất
@@ -30,25 +30,60 @@ Khóa API Flatkey của bạn xác thực mọi yêu cầu gửi đến `https:/
 - **Tên mô tả**: Bao gồm môi trường và mục đích sử dụng (ví dụ: `prod-customer-chatbot`, `dev-local`).
 - **Sử dụng biến môi trường**: Không bao giờ nhúng cứng khóa vào mã nguồn. Dùng `FLATKEY_API_KEY` làm tên biến.
 - **Thay thế định kỳ**: Thu hồi và thay thế khóa theo lịch định kỳ, đặc biệt đối với các workload production.
+- **Giới hạn từng khóa**: Đặt hạn mức riêng cho khóa dùng để thử nghiệm, cho cộng tác viên bên ngoài hoặc cho chương trình của công ty khác. Nếu khóa bị lộ, nó không thể tiêu hết số dư của bạn.
 
 ## Xem các khóa của bạn
 
-Trang **Keys** liệt kê tất cả các khóa đang hoạt động của bạn cùng với:
-- Tên khóa
-- Ngày tạo
-- Thời điểm sử dụng lần cuối
-- Tiền tố khóa bị che (ví dụ: `sk-fk-****abcd`)
+Trang **Khóa API** liệt kê tất cả các khóa của bạn cùng với:
+- Tên và trạng thái
+- Khóa đã che (ví dụ: `sk-fk-****abcd`)
+- Hạn mức: **Không giới hạn**, hoặc phần còn lại trong hạn mức riêng của khóa
+- Giới hạn IP, ngày tạo, lần sử dụng cuối và ngày hết hạn
 
-Bạn không thể xem giá trị khóa đầy đủ sau khi tạo — chỉ thấy tiền tố.
+Để lấy lại khóa đầy đủ, nhấp vào biểu tượng sao chép bên cạnh khóa, hoặc mở menu ba chấm và chọn **Sao chép khóa**.
 
 ## Thu hồi khóa
 
-Để thu hồi một khóa, nhấp vào biểu tượng **Delete** (thùng rác) bên cạnh khóa đó trên trang Keys. Việc thu hồi có hiệu lực ngay lập tức — mọi yêu cầu sử dụng khóa đó sẽ lập tức nhận được phản hồi `401 Unauthorized`. Không có tính năng xóa mềm hay thời gian gia hạn.
+Có hai cách để dừng một khóa:
+
+- **Vô hiệu hóa**: Nhấp vào biểu tượng nguồn màu đỏ bên cạnh khóa. Các yêu cầu dùng khóa này nhận `403 Forbidden` cho đến khi bạn bật lại khóa.
+- **Xóa**: Mở menu ba chấm và chọn **Xóa**. Khóa bị xóa vĩnh viễn, và các yêu cầu dùng khóa này nhận `401 Unauthorized`.
+
+Cả hai đều có hiệu lực ngay lập tức.
 
 <Tip>
   Trước khi thu hồi khóa đang được dùng trong production, hãy triển khai khóa thay thế vào ứng dụng của bạn trước. Nếu thu hồi khóa cũ trước khi khóa mới hoạt động, dịch vụ sẽ bị gián đoạn.
 </Tip>
 
-## Quyền của khóa
+## Hạn mức, mô hình được phép và ngày hết hạn
 
-Tất cả các khóa dùng chung số dư tài khoản và có thể truy cập tất cả các model theo mặc định. Nếu bạn cần giới hạn một khóa chỉ cho các model cụ thể hoặc đặt hạn mức chi tiêu, hãy sử dụng **Groups** trong console để áp dụng các chính sách định tuyến và kiểm soát truy cập.
+Tất cả các khóa dùng chung số dư tài khoản và mặc định có thể gọi mọi mô hình. Để giới hạn một khóa, mở menu ba chấm bên cạnh khóa và chọn **Chỉnh sửa**.
+
+<Frame>
+  ![Menu ba chấm của một khóa API, mục Chỉnh sửa được đánh dấu (console tiếng Anh)](/images/guides/api-keys/key-menu.png)
+</Frame>
+
+Thay đổi các cài đặt bạn cần, sau đó nhấp **Lưu thay đổi**.
+
+| Cài đặt | Tác dụng |
+|---|---|
+| **Hạn mức (USD)** | Tắt **Hạn mức không giới hạn**, sau đó nhập số tiền khóa còn được phép tiêu. Số tiền này giảm theo từng yêu cầu và không tự nạp lại. |
+| **Thời gian hết hạn** | Khóa ngừng hoạt động từ thời điểm này. **Không bao giờ** nghĩa là không có ngày kết thúc. |
+| **Mô hình được phép** | Bật **Bật danh sách mô hình được phép** và chọn các mô hình. Khóa chỉ gọi được các mô hình này. Danh sách trống nghĩa là không mô hình nào được phép. |
+| **Blocked models** (mô hình bị chặn) | Bật **Enable model blacklist** và chọn các mô hình mà khóa không bao giờ được gọi. Danh sách này được ưu tiên hơn danh sách mô hình được phép. |
+| **Danh sách trắng IP (hỗ trợ CIDR)** | Mỗi dòng một địa chỉ hoặc dải địa chỉ. Yêu cầu từ các địa chỉ khác bị từ chối. Để trống nếu không cần giới hạn. |
+
+<Frame>
+  ![Cửa sổ chỉnh sửa khóa với hạn mức, thời gian hết hạn và mô hình được phép (console tiếng Anh)](/images/guides/api-keys/edit-key.png)
+</Frame>
+
+Khi một giới hạn chặn yêu cầu, phản hồi cho biết đó là giới hạn nào:
+
+| Phản hồi | Nguyên nhân | Cách xử lý |
+|---|---|---|
+| `402` với mã `insufficient_user_quota` | Số dư tài khoản đã hết | [Nạp tiền](https://console.flatkey.ai/wallet) |
+| `403` với mã `insufficient_user_quota` | Hạn mức riêng của khóa đã hết | Tăng **Hạn mức (USD)** trong **Chỉnh sửa** |
+| `403` với mã `pre_consume_token_quota_failed` | Phần hạn mức còn lại của khóa không đủ cho yêu cầu này | Tăng hạn mức hoặc giảm `max_tokens` |
+| `403` có tên mô hình trong thông báo | Khóa này không được phép dùng mô hình đó | Thay đổi danh sách trong **Chỉnh sửa** |
+| `403` với mã `access_denied` | Khóa đã bị vô hiệu hóa, hoặc yêu cầu đến từ địa chỉ IP không có trong danh sách của khóa | Bật lại khóa hoặc thêm địa chỉ |
+| `401` | Khóa đã hết hạn, đã bị xóa hoặc nhập sai | Đặt thời gian hết hạn mới hoặc tạo khóa mới |

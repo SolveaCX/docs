@@ -1,27 +1,27 @@
 ---
 title: "Crea y gestiona tus claves API de Flatkey en la consola"
 sidebarTitle: "Claves API"
-description: "Aprende a crear, nombrar y revocar claves API de Flatkey en la consola. Gestiona varias claves por entorno y mantén tus integraciones seguras."
+description: "Aprende a crear, limitar y eliminar claves API de Flatkey en la consola. Asigna a cada clave su propia cuota, caducidad y lista de modelos, y mantén tus integraciones seguras."
 ---
 
-Tu clave API de Flatkey autentica cada solicitud a `https://router.flatkey.ai/v1`. Puedes crear y gestionar claves desde la sección **Claves** de la consola. Puedes crear varias claves — una por entorno, aplicación o miembro del equipo — y revocar cualquier clave al instante si se ve comprometida.
+Tu clave API de Flatkey autentica cada solicitud a `https://router.flatkey.ai/v1`. Creas y gestionas las claves en la página **Claves API** de la consola. Puedes crear varias claves, una por entorno, aplicación o miembro del equipo, y revocar cualquier clave al instante si se ve comprometida.
 
 ## Crear una clave
 
 <Steps>
-  <Step title="Abre la página de Claves">
-    Inicia sesión en [console.flatkey.ai](https://console.flatkey.ai) y haz clic en **Claves** en la barra lateral izquierda.
+  <Step title="Abre la página Claves API">
+    Inicia sesión en [console.flatkey.ai](https://console.flatkey.ai) y haz clic en **Claves API** en la barra lateral izquierda.
   </Step>
-  <Step title="Haz clic en Crear clave">
-    Introduce un nombre descriptivo para la clave. Elige algo significativo como `production-api`, `staging-test` o `john-dev`. El nombre solo es visible para ti.
+  <Step title="Haz clic en Crear clave API">
+    Introduce un nombre descriptivo para la clave. Elige algo significativo como `production-api`, `staging-test` o `john-dev`. El nombre solo es visible para ti. La ventana no pide nada más: la cuota, la caducidad y los modelos permitidos se definen después, como explica la última sección de esta página.
   </Step>
-  <Step title="Copia y guarda el secreto">
-    La clave completa (que comienza con `sk-fk-`) se muestra **solo una vez**. Cópiala de inmediato y guárdala en un gestor de secretos, un gestor de contraseñas o una variable de entorno. No podrás recuperarla una vez que cierres el diálogo.
+  <Step title="Copia y guarda la clave">
+    La ventana **Tu nueva clave** muestra la clave completa, que empieza por `sk-fk-`. Cópiala y guárdala en un gestor de secretos, un gestor de contraseñas o una variable de entorno.
   </Step>
 </Steps>
 
 <Warning>
-  Si pierdes una clave API, debes crear una nueva. No hay forma de ver el secreto de nuevo una vez creado. La clave antigua seguirá funcionando hasta que la revoques.
+  Quien puede iniciar sesión en tu cuenta también puede volver a copiar tus claves desde la lista. Protege el acceso a la cuenta con el mismo cuidado que las propias claves.
 </Warning>
 
 ## Buenas prácticas
@@ -30,25 +30,60 @@ Tu clave API de Flatkey autentica cada solicitud a `https://router.flatkey.ai/v1
 - **Nombres descriptivos**: incluye el entorno y el propósito (p. ej., `prod-customer-chatbot`, `dev-local`).
 - **Usa variables de entorno**: nunca escribas claves directamente en el código fuente. Usa `FLATKEY_API_KEY` como nombre de la variable.
 - **Rotación periódica**: revoca y reemplaza las claves con regularidad, especialmente en cargas de trabajo de producción.
+- **Limita cada clave**: asigna una cuota propia a la clave de una prueba, de un colaborador externo o del programa de otra empresa. Si se filtra, no podrá gastar todo tu saldo.
 
 ## Ver tus claves
 
-La página **Claves** muestra todas tus claves activas con:
-- Nombre de la clave
-- Fecha de creación
-- Marca de tiempo del último uso
-- Prefijo enmascarado de la clave (p. ej., `sk-fk-****abcd`)
+La página **Claves API** muestra todas tus claves con:
+- Nombre y estado
+- Clave enmascarada (p. ej., `sk-fk-****abcd`)
+- Cuota: **Unlimited** (ilimitada) o lo que queda de la cuota propia de la clave
+- Restricción de IP, fecha de creación, último uso y caducidad
 
-No puedes ver el valor completo de la clave tras su creación — solo el prefijo.
+Para obtener de nuevo la clave completa, haz clic en el icono de copiar que aparece junto a ella, o abre el menú de tres puntos y elige **Copy Key** (copiar clave).
 
 ## Revocar una clave
 
-Para revocar una clave, haz clic en el icono **Eliminar** (papelera) que aparece junto a ella en la página de Claves. La revocación es inmediata — cualquier solicitud que use esa clave recibirá de inmediato una respuesta `401 Unauthorized`. No existe eliminación temporal ni período de gracia.
+Puedes detener una clave de dos formas:
+
+- **Disable** (desactivar): haz clic en el icono rojo de apagado que aparece junto a la clave. Las solicitudes con ella reciben `403 Forbidden` hasta que la vuelvas a activar.
+- **Eliminar**: abre el menú de tres puntos y elige **Eliminar**. La clave deja de existir y las solicitudes con ella reciben `401 Unauthorized`.
+
+Ambas tienen efecto inmediato.
 
 <Tip>
   Antes de revocar una clave que se use en producción, despliega primero la clave de reemplazo en tu aplicación. Revocar la clave antigua antes de que la nueva esté activa causará tiempo de inactividad.
 </Tip>
 
-## Permisos de las claves
+## Límites, modelos permitidos y caducidad
 
-Todas las claves comparten el mismo saldo de cuenta y pueden acceder a todos los modelos de forma predeterminada. Si necesitas restringir una clave a modelos específicos o establecer una cuota de gasto, usa los **Grupos** en la consola para aplicar políticas de enrutamiento y acceso.
+Todas las claves comparten el mismo saldo de cuenta y, de forma predeterminada, pueden llamar a todos los modelos. Para limitar una clave, abre el menú de tres puntos que aparece junto a ella y elige **Editar**.
+
+<Frame>
+  ![El menú de tres puntos de una clave API, con la opción Editar marcada (consola en inglés)](/images/guides/api-keys/key-menu.png)
+</Frame>
+
+Cambia los ajustes que necesites y haz clic en **Save changes** (guardar cambios).
+
+| Ajuste | Qué hace |
+|---|---|
+| **Quota (USD)** (cuota) | Desactiva **Unlimited Quota** (cuota ilimitada) e introduce cuánto puede gastar todavía la clave. La cantidad baja con cada solicitud y no se renueva sola. |
+| **Expiration Time** (caducidad) | La clave deja de funcionar en ese momento. **Never** (nunca) significa sin fecha límite. |
+| **Modelos permitidos** | Activa **Activar la lista de modelos permitidos** y elige los modelos. La clave solo puede llamar a esos. Una lista vacía no permite ningún modelo. |
+| **Blocked models** (modelos bloqueados) | Activa **Enable model blacklist** y elige los modelos que la clave nunca debe llamar. Esta lista prevalece sobre la de modelos permitidos. |
+| **IP Whitelist (supports CIDR)** (lista de IP permitidas) | Una dirección o un rango por línea. Las solicitudes desde otras direcciones se rechazan. Déjala vacía para no restringir. |
+
+<Frame>
+  ![La ventana de edición de la clave con cuota, caducidad y modelos permitidos (consola en inglés)](/images/guides/api-keys/edit-key.png)
+</Frame>
+
+Cuando un límite detiene una solicitud, la respuesta indica cuál fue:
+
+| Respuesta | Motivo | Qué hacer |
+|---|---|---|
+| `402` con el código `insufficient_user_quota` | El saldo de la cuenta se agotó | [Recarga](https://console.flatkey.ai/wallet) |
+| `403` con el código `insufficient_user_quota` | La cuota propia de la clave se agotó | Aumenta **Quota (USD)** en **Editar** |
+| `403` con el código `pre_consume_token_quota_failed` | Lo que queda de la cuota de la clave no alcanza para esta solicitud | Aumenta la cuota o reduce `max_tokens` |
+| `403` con el nombre del modelo en el mensaje | El modelo no está permitido para esta clave | Cambia las listas en **Editar** |
+| `403` con el código `access_denied` | La clave está desactivada, o la solicitud viene de una dirección IP que no está en la lista de la clave | Activa la clave o añade la dirección |
+| `401` | La clave caducó, fue eliminada o está mal escrita | Define una nueva caducidad o crea otra clave |

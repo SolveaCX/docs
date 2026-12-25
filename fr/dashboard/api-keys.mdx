@@ -1,27 +1,27 @@
 ---
 title: "Créer et gérer vos clés API Flatkey dans la console"
 sidebarTitle: "Clés API"
-description: "Apprenez à créer, nommer et révoquer des clés API Flatkey dans la console. Gérez plusieurs clés par environnement et sécurisez vos intégrations."
+description: "Apprenez à créer, limiter et supprimer des clés API Flatkey dans la console. Donnez à chaque clé son quota, sa date d'expiration et ses modèles, et sécurisez vos intégrations."
 ---
 
-Votre clé API Flatkey authentifie chaque requête envoyée à `https://router.flatkey.ai/v1`. Vous créez et gérez les clés depuis la section **Clés** de la console. Vous pouvez créer plusieurs clés — une par environnement, application ou membre de l'équipe — et révoquer instantanément n'importe quelle clé en cas de compromission.
+Votre clé API Flatkey authentifie chaque requête envoyée à `https://router.flatkey.ai/v1`. Vous créez et gérez les clés sur la page **Clés API** de la console. Vous pouvez créer plusieurs clés, une par environnement, application ou membre de l'équipe, et révoquer instantanément n'importe quelle clé en cas de compromission.
 
 ## Créer une clé
 
 <Steps>
-  <Step title="Ouvrir la page Clés">
-    Connectez-vous à [console.flatkey.ai](https://console.flatkey.ai) et cliquez sur **Clés** dans la barre latérale gauche.
+  <Step title="Ouvrir la page Clés API">
+    Connectez-vous à [console.flatkey.ai](https://console.flatkey.ai) et cliquez sur **Clés API** dans la barre latérale gauche.
   </Step>
-  <Step title="Cliquer sur Créer une clé">
-    Saisissez un nom descriptif pour la clé. Choisissez quelque chose de significatif comme `production-api`, `staging-test` ou `john-dev`. Le nom n'est visible que par vous.
+  <Step title="Cliquer sur Créer une clé API">
+    Saisissez un nom descriptif pour la clé. Choisissez quelque chose de significatif comme `production-api`, `staging-test` ou `john-dev`. Le nom n'est visible que par vous. La fenêtre ne demande rien d'autre : le quota, la date d'expiration et les modèles autorisés se règlent ensuite, comme l'explique la dernière section de cette page.
   </Step>
-  <Step title="Copier et stocker le secret">
-    La clé complète (commençant par `sk-fk-`) n'est affichée **qu'une seule fois**. Copiez-la immédiatement et stockez-la dans un gestionnaire de secrets, un gestionnaire de mots de passe ou une variable d'environnement. Vous ne pourrez plus la récupérer après avoir fermé la boîte de dialogue.
+  <Step title="Copier et stocker la clé">
+    La fenêtre **Votre nouvelle clé** affiche la clé complète, qui commence par `sk-fk-`. Copiez-la et stockez-la dans un gestionnaire de secrets, un gestionnaire de mots de passe ou une variable d'environnement.
   </Step>
 </Steps>
 
 <Warning>
-  Si vous perdez une clé API, vous devez en créer une nouvelle. Il n'est pas possible de consulter le secret après sa création. L'ancienne clé continuera de fonctionner jusqu'à ce que vous la révoquez.
+  Toute personne qui peut se connecter à votre compte peut aussi recopier vos clés depuis la liste. Protégez l'accès au compte avec autant de soin que les clés elles-mêmes.
 </Warning>
 
 ## Bonnes pratiques
@@ -30,25 +30,60 @@ Votre clé API Flatkey authentifie chaque requête envoyée à `https://router.f
 - **Des noms descriptifs** : incluez l'environnement et l'usage (ex. : `prod-customer-chatbot`, `dev-local`).
 - **Utilisez des variables d'environnement** : ne codez jamais les clés en dur dans le code source. Utilisez `FLATKEY_API_KEY` comme nom de variable.
 - **Rotation régulière** : révoquez et remplacez les clés selon un calendrier régulier, en particulier pour les charges de travail en production.
+- **Limitez chaque clé** : donnez un quota propre à la clé d'un test, d'un prestataire ou du programme d'une autre entreprise. Si elle fuite, elle ne pourra pas dépenser tout votre solde.
 
 ## Consulter vos clés
 
-La page **Clés** liste toutes vos clés actives avec :
-- Le nom de la clé
-- La date de création
-- L'horodatage de dernière utilisation
-- Le préfixe masqué de la clé (ex. : `sk-fk-****abcd`)
+La page **Clés API** liste toutes vos clés avec :
+- Le nom et le statut
+- La clé masquée (ex. : `sk-fk-****abcd`)
+- Le quota : **Illimité**, ou ce qui reste du quota propre à la clé
+- La restriction d'IP, la date de création, la dernière utilisation et la date d'expiration
 
-Vous ne pouvez pas voir la valeur complète de la clé après sa création — uniquement le préfixe.
+Pour récupérer la clé complète, cliquez sur l'icône de copie à côté d'elle, ou ouvrez le menu à trois points et choisissez **Copier la clé**.
 
 ## Révoquer une clé
 
-Pour révoquer une clé, cliquez sur l'icône **Supprimer** (corbeille) à côté d'elle sur la page Clés. La révocation est immédiate — toute requête utilisant cette clé recevra immédiatement une réponse `401 Unauthorized`. Il n'y a pas de suppression douce ni de délai de grâce.
+Vous pouvez arrêter une clé de deux façons :
+
+- **Désactiver** : cliquez sur l'icône d'arrêt rouge à côté de la clé. Les requêtes avec cette clé reçoivent `403 Forbidden` jusqu'à ce que vous la réactiviez.
+- **Supprimer** : ouvrez le menu à trois points et choisissez **Supprimer**. La clé n'existe plus, et les requêtes avec cette clé reçoivent `401 Unauthorized`.
+
+Les deux prennent effet immédiatement.
 
 <Tip>
   Avant de révoquer une clé utilisée en production, déployez d'abord la clé de remplacement dans votre application. Révoquer l'ancienne clé avant que la nouvelle soit en service entraînera une interruption de service.
 </Tip>
 
-## Permissions des clés
+## Limites, modèles autorisés et expiration
 
-Toutes les clés partagent le même solde de compte et peuvent accéder à tous les modèles par défaut. Si vous avez besoin de restreindre une clé à des modèles spécifiques ou de définir un quota de dépenses, utilisez les **Groupes** dans la console pour appliquer des politiques de routage et d'accès.
+Toutes les clés partagent le même solde de compte et peuvent, par défaut, appeler tous les modèles. Pour limiter une clé, ouvrez le menu à trois points à côté d'elle et choisissez **Modifier**.
+
+<Frame>
+  ![Le menu à trois points d'une clé API, avec l'option Modifier encadrée (console en anglais)](/images/guides/api-keys/key-menu.png)
+</Frame>
+
+Changez les réglages voulus, puis cliquez sur **Enregistrer les modifications**.
+
+| Réglage | Effet |
+|---|---|
+| **Quota (USD)** | Désactivez **Quota illimité**, puis saisissez ce que la clé peut encore dépenser. Le montant baisse à chaque requête et ne se recharge pas tout seul. |
+| **Heure d'expiration** | La clé cesse de fonctionner à ce moment. **Jamais** signifie sans date de fin. |
+| **Modèles autorisés** | Activez **Activer la liste d’autorisation des modèles** et choisissez les modèles. La clé ne peut appeler que ceux-là. Une liste vide n'autorise aucun modèle. |
+| **Blocked models** (modèles bloqués) | Activez **Enable model blacklist** et choisissez les modèles que la clé ne doit jamais appeler. Cette liste l'emporte sur les modèles autorisés. |
+| **Liste blanche IP (supporte CIDR)** | Une adresse ou une plage par ligne. Les requêtes venant d'autres adresses sont refusées. Laissez vide pour ne rien restreindre. |
+
+<Frame>
+  ![La fenêtre de modification de la clé avec le quota, l'expiration et les modèles autorisés (console en anglais)](/images/guides/api-keys/edit-key.png)
+</Frame>
+
+Quand une limite bloque une requête, la réponse indique laquelle :
+
+| Réponse | Cause | Que faire |
+|---|---|---|
+| `402` avec le code `insufficient_user_quota` | Le solde du compte est épuisé | [Rechargez](https://console.flatkey.ai/wallet) |
+| `403` avec le code `insufficient_user_quota` | Le quota propre à la clé est épuisé | Augmentez **Quota (USD)** sous **Modifier** |
+| `403` avec le code `pre_consume_token_quota_failed` | Le reste du quota de la clé ne suffit pas pour cette requête | Augmentez le quota ou réduisez `max_tokens` |
+| `403` avec le nom du modèle dans le message | Le modèle n'est pas autorisé pour cette clé | Changez les listes sous **Modifier** |
+| `403` avec le code `access_denied` | La clé est désactivée, ou la requête vient d'une adresse IP absente de la liste de la clé | Réactivez la clé ou ajoutez l'adresse |
+| `401` | La clé a expiré, a été supprimée ou est mal saisie | Fixez une nouvelle date d'expiration ou créez une autre clé |

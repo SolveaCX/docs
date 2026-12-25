@@ -1,27 +1,27 @@
 ---
 title: "Crie e Gerencie Suas Chaves de API Flatkey no Console"
 sidebarTitle: "Chaves de API"
-description: "Aprenda como criar, nomear e revogar chaves de API Flatkey no console. Gerencie múltiplas chaves por ambiente e mantenha suas integrações seguras."
+description: "Aprenda a criar, limitar e excluir chaves de API Flatkey no console. Dê a cada chave a própria cota, validade e lista de modelos e mantenha suas integrações seguras."
 ---
 
-Sua chave de API Flatkey autentica cada requisição para `https://router.flatkey.ai/v1`. Você cria e gerencia chaves na seção **Keys** do console. Você pode criar múltiplas chaves — uma por ambiente, aplicação ou membro da equipe — e revogar qualquer chave instantaneamente caso ela seja comprometida.
+Sua chave de API Flatkey autentica cada requisição para `https://router.flatkey.ai/v1`. Você cria e gerencia chaves na página **Chaves de API** do console. Você pode criar várias chaves, uma por ambiente, aplicação ou membro da equipe, e revogar qualquer uma instantaneamente caso ela seja comprometida.
 
 ## Criando uma chave
 
 <Steps>
-  <Step title="Abra a página de Chaves">
-    Faça login em [console.flatkey.ai](https://console.flatkey.ai) e clique em **Keys** na barra lateral esquerda.
+  <Step title="Abra a página Chaves de API">
+    Faça login em [console.flatkey.ai](https://console.flatkey.ai) e clique em **Chaves de API** na barra lateral esquerda.
   </Step>
-  <Step title="Clique em Criar Chave">
-    Digite um nome descritivo para a chave. Escolha algo significativo como `production-api`, `staging-test` ou `john-dev`. O nome é visível apenas para você.
+  <Step title="Clique em Criar chave de API">
+    Digite um nome descritivo para a chave. Escolha algo significativo como `production-api`, `staging-test` ou `john-dev`. O nome é visível apenas para você. A janela não pede mais nada: cota, validade e modelos permitidos você define depois, como explica a última seção desta página.
   </Step>
-  <Step title="Copie e armazene o segredo">
-    A chave completa (iniciando com `sk-fk-`) é exibida **apenas uma vez**. Copie-a imediatamente e armazene em um gerenciador de segredos, gerenciador de senhas ou variável de ambiente. Você não poderá recuperá-la novamente após fechar o diálogo.
+  <Step title="Copie e guarde a chave">
+    A janela **Sua nova chave** mostra a chave completa, que começa com `sk-fk-`. Copie-a e guarde-a em um gerenciador de segredos, gerenciador de senhas ou variável de ambiente.
   </Step>
 </Steps>
 
 <Warning>
-  Se você perder uma chave de API, precisará criar uma nova. Não há como visualizar o segredo novamente após a criação. A chave antiga continuará funcionando até que você a revogue.
+  Quem consegue entrar na sua conta também consegue copiar suas chaves de novo pela lista. Proteja o acesso à conta com o mesmo cuidado que as próprias chaves.
 </Warning>
 
 ## Boas práticas
@@ -30,25 +30,60 @@ Sua chave de API Flatkey autentica cada requisição para `https://router.flatke
 - **Nomes descritivos**: Inclua o ambiente e o propósito (ex.: `prod-customer-chatbot`, `dev-local`).
 - **Use variáveis de ambiente**: Nunca escreva chaves diretamente no código-fonte. Use `FLATKEY_API_KEY` como nome da variável.
 - **Rotacione regularmente**: Revogue e substitua chaves em uma programação regular, especialmente para cargas de trabalho em produção.
+- **Limite cada chave**: Dê uma cota própria à chave de um teste, de um prestador de serviço ou do programa de outra empresa. Se ela vazar, não consegue gastar todo o seu saldo.
 
 ## Visualizando suas chaves
 
-A página **Keys** lista todas as suas chaves ativas com:
-- Nome da chave
-- Data de criação
-- Timestamp do último uso
-- Prefixo mascarado da chave (ex.: `sk-fk-****abcd`)
+A página **Chaves de API** lista todas as suas chaves com:
+- Nome e status
+- Chave mascarada (ex.: `sk-fk-****abcd`)
+- Cota: **Ilimitado** ou o que resta da cota da própria chave
+- Restrição de IP, data de criação, último uso e validade
 
-Você não pode ver o valor completo da chave após a criação — apenas o prefixo.
+Para obter a chave completa de novo, clique no ícone de copiar ao lado dela ou abra o menu de três pontos e escolha **Copiar chave**.
 
 ## Revogando uma chave
 
-Para revogar uma chave, clique no ícone **Delete** (lixeira) ao lado dela na página de Chaves. A revogação é imediata — qualquer requisição que usar essa chave receberá imediatamente uma resposta `401 Unauthorized`. Não há exclusão suave nem período de carência.
+Há duas formas de parar uma chave:
+
+- **Desativar**: Clique no ícone vermelho de desligar ao lado da chave. Requisições com ela recebem `403 Forbidden` até você habilitá-la de novo.
+- **Excluir**: Abra o menu de três pontos e escolha **Excluir**. A chave deixa de existir, e requisições com ela recebem `401 Unauthorized`.
+
+As duas têm efeito imediato.
 
 <Tip>
   Antes de revogar uma chave usada em produção, implante primeiro a chave substituta em sua aplicação. Revogar a chave antiga antes que a nova esteja ativa causará indisponibilidade.
 </Tip>
 
-## Permissões das chaves
+## Limites, modelos permitidos e validade
 
-Todas as chaves compartilham o mesmo saldo da conta e podem acessar todos os modelos por padrão. Se você precisar restringir uma chave a modelos específicos ou definir uma cota de gastos, use **Groups** no console para aplicar políticas de roteamento e acesso.
+Todas as chaves compartilham o mesmo saldo da conta e, por padrão, podem chamar todos os modelos. Para limitar uma chave, abra o menu de três pontos ao lado dela e escolha **Editar**.
+
+<Frame>
+  ![O menu de três pontos de uma chave de API, com a opção Editar marcada (console em inglês)](/images/guides/api-keys/key-menu.png)
+</Frame>
+
+Mude os ajustes de que você precisa e clique em **Salvar alterações**.
+
+| Ajuste | O que faz |
+|---|---|
+| **Cota (USD)** | Desligue **Cota Ilimitada** e digite quanto a chave ainda pode gastar. O valor diminui a cada requisição e não se renova sozinho. |
+| **Tempo de expiração** | A chave para de funcionar nesse momento. **Nunca** significa sem data de término. |
+| **Modelos permitidos** | Ligue **Ativar lista de modelos permitidos** e escolha os modelos. A chave só pode chamar esses. Uma lista vazia não permite nenhum modelo. |
+| **Blocked models** (modelos bloqueados) | Ligue **Enable model blacklist** e escolha os modelos que a chave nunca deve chamar. Esta lista prevalece sobre a de modelos permitidos. |
+| **Lista de permissões de IP (suporta CIDR)** | Um endereço ou intervalo por linha. Requisições de outros endereços são recusadas. Deixe vazio para não restringir. |
+
+<Frame>
+  ![A janela de edição da chave com cota, validade e modelos permitidos (console em inglês)](/images/guides/api-keys/edit-key.png)
+</Frame>
+
+Quando um limite barra uma requisição, a resposta mostra qual foi:
+
+| Resposta | Motivo | O que fazer |
+|---|---|---|
+| `402` com o código `insufficient_user_quota` | O saldo da conta acabou | [Recarregue](https://console.flatkey.ai/wallet) |
+| `403` com o código `insufficient_user_quota` | A cota da própria chave acabou | Aumente **Cota (USD)** em **Editar** |
+| `403` com o código `pre_consume_token_quota_failed` | O que resta da cota da chave não cobre esta requisição | Aumente a cota ou reduza `max_tokens` |
+| `403` com o nome do modelo na mensagem | O modelo não é permitido para esta chave | Mude as listas em **Editar** |
+| `403` com o código `access_denied` | A chave está desativada, ou a requisição vem de um endereço IP fora da lista da chave | Habilite a chave ou inclua o endereço |
+| `401` | A chave expirou, foi excluída ou foi digitada errado | Defina uma nova validade ou crie outra chave |
