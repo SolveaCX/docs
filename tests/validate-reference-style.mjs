@@ -40,6 +40,11 @@ const navigationPages = config.navigation.languages.flatMap((language) =>
 );
 const languageCodes = config.navigation.languages.map((language) => language.language);
 assert.deepEqual(languageCodes, ["en", "zh", "es", "fr", "pt", "ru", "ja", "vi", "de", "id"]);
+// The guides for Cline and VS Code exist in English and Portuguese only so far.
+const clineAndVsCodePages = ["guides/cline", "guides/vscode"].flatMap((page) => [
+  page,
+  `pt/${page}`,
+]);
 // These guides exist in English only so far.
 const englishOnlyPages = [
   "guides/janitor-ai-sillytavern",
@@ -54,10 +59,13 @@ for (const page of [...englishOnlyPages, ...englishAndPortuguesePages]) {
 // Every locale carries the same 33 navigation pages, its index included.
 assert.equal(
   navigationPages.length,
-  languageCodes.length * 33 + englishOnlyPages.length + englishAndPortuguesePages.length,
+  languageCodes.length * 33 +
+    englishOnlyPages.length +
+    englishAndPortuguesePages.length +
+    clineAndVsCodePages.length,
 );
 const indexPages = languageCodes.map((code) => (code === "en" ? "index" : `${code}/index`));
-for (const page of indexPages) {
+for (const page of [...indexPages, ...clineAndVsCodePages]) {
   assert.ok(navigationPages.includes(page), `${page} is missing from navigation`);
 }
 const pages = navigationPages;

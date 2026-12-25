@@ -367,6 +367,8 @@
                 "pages": [
                   "guides/codex-cli",
                   "guides/claude-code",
+                  "guides/cline",
+                  "guides/vscode",
                   "guides/opencode",
                   "guides/codex-desktop",
                   "guides/janitor-ai-sillytavern"
@@ -770,6 +772,8 @@
                 "pages": [
                   "pt/guides/codex-cli",
                   "pt/guides/claude-code",
+                  "pt/guides/cline",
+                  "pt/guides/vscode",
                   "pt/guides/opencode",
                   "pt/guides/codex-desktop"
                 ]
