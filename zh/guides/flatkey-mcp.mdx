@@ -4,7 +4,7 @@ sidebarTitle: "Flatkey MCP 服务器"
 description: "把 Flatkey MCP 服务器添加到 Claude Code、Claude Desktop、Cursor 或 Codex，用一个 Flatkey API Key，说一句话就能生成图片和视频。"
 ---
 
-Flatkey MCP 服务器为任何 MCP 客户端提供五个图片和视频生成工具。添加一次之后，用自然语言向助手要一张图或一段视频即可。它运行在你的电脑上，用你自己的 API Key 调用 Flatkey。
+Flatkey MCP 服务器为任何 MCP 客户端提供五个图片和视频生成工具。添加一次之后，用自然语言向助手要一张图或一段视频即可。你可以在自己的电脑上运行它，也可以通过 URL 连接，无需安装任何东西。两种方式都使用你自己的 API Key。源代码在 [GitHub](https://github.com/flatkey-ai/flatkey-mcp)。
 
 <CardGroup cols={2}>
   <Card title="不需要终端" icon="plug">
@@ -17,8 +17,8 @@ Flatkey MCP 服务器为任何 MCP 客户端提供五个图片和视频生成工
 
 ## 前置条件
 
-- Node.js 20 或更高版本
-- 一个 Flatkey API Key（`sk-...`）。在 [Flatkey 控制台](https://console.flatkey.ai/keys)创建
+- Node.js 20 或更高版本（通过 URL 连接时不需要）
+- 一个 Flatkey API Key（`sk-...`）。在 [Flatkey 控制台](https://console.flatkey.ai/sign-up?redirect=/keys&utm_source=docs&utm_medium=guide&utm_campaign=docs_mcp_zh&lng=zh)创建
 
 ## 把服务器添加到客户端
 
@@ -101,6 +101,31 @@ Flatkey MCP 服务器为任何 MCP 客户端提供五个图片和视频生成工
     }
     ```
   </Tab>
+  <Tab title="Codex">
+    ```toml ~/.codex/config.toml
+    [mcp_servers.flatkey]
+    url = "https://console.flatkey.ai/mcp"
+    http_headers = { "Authorization" = "Bearer sk-your-flatkey-key" }
+    ```
+  </Tab>
+  <Tab title="VS Code">
+    VS Code 只会询问一次 API Key，不会把它写进文件。
+
+    ```json .vscode/mcp.json
+    {
+      "inputs": [
+        { "type": "promptString", "id": "flatkey-key", "description": "Flatkey API key", "password": true }
+      ],
+      "servers": {
+        "flatkey": {
+          "type": "http",
+          "url": "https://console.flatkey.ai/mcp",
+          "headers": { "Authorization": "Bearer ${input:flatkey-key}" }
+        }
+      }
+    }
+    ```
+  </Tab>
 </Tabs>
 
 | | 本地服务器 | 托管端点 |
@@ -108,7 +133,7 @@ Flatkey MCP 服务器为任何 MCP 客户端提供五个图片和视频生成工
 | 配置 | Node.js 加一段配置 | 一个 URL |
 | 用本地文件作参考 | 支持 | 不支持，只接受公开 URL |
 | 把结果保存到本地 | 支持 | 不支持，返回 URL |
-| 用 Veo 模型图生视频 | 支持 | 不支持 |
+| 单次调用最长等待视频的时间 | 280 秒 | 50 秒 |
 
 ## 生成第一张图片
 
@@ -136,11 +161,12 @@ Flatkey MCP 服务器为任何 MCP 客户端提供五个图片和视频生成工
 | 参数 | 含义 |
 | --- | --- |
 | `prompt` | 图片要呈现的内容。必填 |
-| `model` | 图片模型 ID。默认 `gpt-image-2` |
-| `reference_images` | 要编辑或参考的图片，可以是 URL 或本地文件路径 |
-| `size`, `n`, `quality` | 仅 `gpt-image-2` 支持 |
-| `output_format` | `png`、`jpeg`、`webp` 或 `gif`。仅 GPT 图片模型支持 |
-| `save_to` | 保存结果的文件或文件夹 |
+| `model` | 图片模型 ID。不填时，服务器会选一个支持你其他选项的现行模型 |
+| `reference_images` | 要编辑或参考的图片，最多 5 张，可以是 URL 或本地文件路径 |
+| `size` | 例如 `1024x1024` 或 `1536x1024`。`seedream-5-0` 和 `seedream-4-5` 需要更大的尺寸，例如 `2048x2048`。Gemini 图片模型不支持 |
+| `n`, `quality` | 图片数量（1 到 4）和质量（`low`、`medium` 或 `high`）。Gemini 和 Seedream 图片模型不支持 |
+| `output_format` | `png`、`jpeg`、`webp` 或 `gif`。Gemini 图片模型不支持。`gif` 会生成动图，仅 GPT 图片模型支持 |
+| `save_to` | 保存结果的文件或文件夹。仅本地服务器支持 |
 
 模型及其 API 见[图片生成](/zh/guides/image-generation)。
 
@@ -149,15 +175,16 @@ Flatkey MCP 服务器为任何 MCP 客户端提供五个图片和视频生成工
 | 参数 | 含义 |
 | --- | --- |
 | `prompt` | 视频里发生什么。必填 |
-| `model` | 视频模型 ID。每次调用都请指定，例如 `seedance-2.0-mini`；内置默认值 `seedance-2.0-pro` 已不再提供 |
-| `duration` | 时长，单位为秒 |
-| `ratio` | `16:9`、`9:16`、`4:3`、`3:4`、`21:9`、`1:1` 或 `adaptive` |
-| `resolution` | 可用取值因模型而异 |
-| `first_frame`, `last_frame` | 作为首帧的图片和作为尾帧的图片 |
-| `reference_images` | 视频要参考的图片 |
-| `reference_videos` | 用于参考运动的视频。仅 Seedance 模型支持 |
-| `wait_seconds` | 等待视频完成的时长。默认 45 |
-| `save_to` | 保存 MP4 的文件或文件夹 |
+| `model` | 视频模型 ID。不填时，服务器会选一个支持你其他选项的现行模型 |
+| `duration` | 时长，单位为秒，取整数。默认 5 |
+| `ratio` | `16:9`、`9:16`、`4:3`、`3:4`、`21:9`、`1:1` 或 `adaptive`。Kling 模型不支持 |
+| `resolution` | 可用取值因模型而异。默认 `720p`，或该模型最接近的取值 |
+| `generate_audio` | 声音，大多数模型默认开启。Kling 模型不支持 |
+| `first_frame`, `last_frame` | 作为首帧的图片和作为尾帧的图片。Grok 模型不支持 `last_frame` |
+| `reference_images` | 视频要参考的图片。Kling 模型不支持 |
+| `reference_videos` | 用于参考运动的视频。仅 Seedance、`MiniMax-H3`、Wan 3.0、HappyWan 和 Magi 2 支持 |
+| `wait_seconds` | 等待视频完成的时长。在你的电脑上默认 45，在托管端点上默认 20 |
+| `save_to` | 保存 MP4 的文件或文件夹。仅本地服务器支持 |
 
 <Warning>
   各模型的分辨率取值并不通用。`kling-4.0` 不接受 `480p`，`MiniMax-H3` 只接受 `768P` 和 `2K`。详见[视频生成](/zh/guides/video-generation)。
@@ -195,8 +222,9 @@ Flatkey MCP 服务器为任何 MCP 客户端提供五个图片和视频生成工
 
 ## 文件保存位置
 
-- **视频**总是会保存到本地，结果里会给出保存路径。保存位置依次为 `save_to`、`FLATKEY_OUTPUT_DIR`、`~/flatkey-output`。
+- **视频**总是会由本地服务器保存到磁盘，结果里会给出保存路径。保存位置依次为 `save_to`、`FLATKEY_OUTPUT_DIR`、`~/flatkey-output`。
 - **图片**以临时 URL 返回。传入 `save_to` 可保留一份，或设置 `FLATKEY_OUTPUT_DIR` 把所有结果存到同一个文件夹。
+- **URL** 是临时的，过期之前，任何拿到它的人都能打开。请不要外传，并把想保留的内容保存下来。托管端点只返回 URL。
 - **本地参考文件**会在生成前上传到 Flatkey 临时存储。图片支持 `png`、`jpg`、`webp`、`gif`，视频支持 `mp4`、`mov`。
 
 在配置 API Key 的同一个 `env` 块里设置 `FLATKEY_OUTPUT_DIR`：
@@ -210,22 +238,25 @@ Flatkey MCP 服务器为任何 MCP 客户端提供五个图片和视频生成工
 
 ## 服务器会拦截的情况
 
-如果模型用不了某种素材，服务器会在发出请求之前直接拒绝，因此不会消耗额度。
+如果模型用不了某个选项或素材，服务器会在发出请求之前直接拒绝，因此不会消耗额度。
 
 | 模型 | 限制 |
 | --- | --- |
-| Veo 模型 | 只接受一张输入图片，用作首帧。不支持尾帧 |
-| Seedance 和 `MiniMax-H3` 以外的模型 | 不支持参考视频 |
+| Kling 模型 | 不支持参考图片、参考视频、`ratio` 和 `generate_audio` |
+| Grok 模型 | 不支持参考视频和 `last_frame` |
+| `magi-2` | 仅 `1080p` |
 | Seedance 2.5 | 最多 30 张参考图片和 10 段参考视频 |
-| 其他模型 | 最多 5 张参考图片 |
+| 所有模型 | 时长、分辨率和参考素材数量各有限制。见[完整表格](https://github.com/flatkey-ai/flatkey-mcp#what-each-video-model-takes) |
+
+参考视频会额外计费。`seedance-2.5` 对每个带参考视频的片段都按 30 秒计费。Wan 3.0、HappyWan 和 `MiniMax-H3` 还会计入参考视频的秒数。
 
 ## 故障排查
 
 | 问题 | 处理方法 |
 | --- | --- |
 | `Missing or invalid Flatkey API key` | 检查客户端配置里的 `FLATKEY_API_KEY`，然后重启客户端 |
-| `No available channel for model ...` | 该模型当前不可路由。让助手调用 `list_models` 换一个模型 |
-| `unsupported resolution` | 改用该模型接受的取值，或不传 `resolution` |
+| `The model ... does not exist or you do not have access to it` 或 `No available channel for model ...` | 模型名称有误，或该模型当前不可用。让助手调用 `list_models` 换一个模型 |
+| `Invalid resolution for ...` | 改用提示里列出的取值之一，或不传 `resolution` |
 | 额度不足 | 用 `get_credits` 查看余额，然后在 [Flatkey 控制台](https://console.flatkey.ai)充值 |
 | 视频一直没有返回 | 让助手用拿到的任务 ID 调用 `get_video` |
 | 客户端里看不到这些工具 | 用 `node --version` 确认 Node.js 为 20 或更高版本，然后重启客户端 |

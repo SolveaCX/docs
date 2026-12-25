@@ -4,7 +4,7 @@ sidebarTitle: "Flatkey-MCP-Server"
 description: "Fügen Sie den Flatkey-MCP-Server zu Claude Code, Claude Desktop, Cursor oder Codex hinzu und erzeugen Sie Bilder und Videos per Anfrage, mit einem einzigen Flatkey-API-Schlüssel."
 ---
 
-Der Flatkey-MCP-Server stellt jedem MCP-Client fünf Werkzeuge für die Bild- und Videoerzeugung bereit. Sie fügen ihn einmal hinzu und bitten Ihren Assistenten danach in normaler Sprache um ein Bild oder einen Clip. Er läuft auf Ihrem Computer und ruft Flatkey mit Ihrem eigenen API-Schlüssel auf.
+Der Flatkey-MCP-Server stellt jedem MCP-Client fünf Werkzeuge für die Bild- und Videoerzeugung bereit. Sie fügen ihn einmal hinzu und bitten Ihren Assistenten danach in normaler Sprache um ein Bild oder einen Clip. Lassen Sie ihn auf Ihrem Computer laufen, oder verbinden Sie sich per URL und installieren Sie nichts. Beide Wege nutzen Ihren eigenen API-Schlüssel. Der Quellcode steht auf [GitHub](https://github.com/flatkey-ai/flatkey-mcp).
 
 <CardGroup cols={2}>
   <Card title="Kein Terminal nötig" icon="plug">
@@ -17,8 +17,8 @@ Der Flatkey-MCP-Server stellt jedem MCP-Client fünf Werkzeuge für die Bild- un
 
 ## Voraussetzungen
 
-- Node.js 20 oder neuer
-- Ein Flatkey-API-Schlüssel (`sk-...`). Erstellen Sie ihn in der [Flatkey-Konsole](https://console.flatkey.ai/keys)
+- Node.js 20 oder neuer (nicht nötig, wenn Sie sich per URL verbinden)
+- Ein Flatkey-API-Schlüssel (`sk-...`). Erstellen Sie ihn in der [Flatkey-Konsole](https://console.flatkey.ai/sign-up?redirect=/keys&utm_source=docs&utm_medium=guide&utm_campaign=docs_mcp_de)
 
 ## Server zu Ihrem Client hinzufügen
 
@@ -101,6 +101,31 @@ Wenn Sie nichts installieren möchten, verbinden Sie sich mit dem gehosteten End
     }
     ```
   </Tab>
+  <Tab title="Codex">
+    ```toml ~/.codex/config.toml
+    [mcp_servers.flatkey]
+    url = "https://console.flatkey.ai/mcp"
+    http_headers = { "Authorization" = "Bearer sk-your-flatkey-key" }
+    ```
+  </Tab>
+  <Tab title="VS Code">
+    VS Code fragt einmal nach dem Schlüssel und schreibt ihn nicht in die Datei.
+
+    ```json .vscode/mcp.json
+    {
+      "inputs": [
+        { "type": "promptString", "id": "flatkey-key", "description": "Flatkey API key", "password": true }
+      ],
+      "servers": {
+        "flatkey": {
+          "type": "http",
+          "url": "https://console.flatkey.ai/mcp",
+          "headers": { "Authorization": "Bearer ${input:flatkey-key}" }
+        }
+      }
+    }
+    ```
+  </Tab>
 </Tabs>
 
 | | Lokaler Server | Gehosteter Endpunkt |
@@ -108,7 +133,7 @@ Wenn Sie nichts installieren möchten, verbinden Sie sich mit dem gehosteten End
 | Einrichtung | Node.js und ein Konfigurationseintrag | Eine URL |
 | Lokale Dateien als Referenz | Ja | Nein, nur öffentliche URLs |
 | Speichert Ergebnisse auf der Festplatte | Ja | Nein, liefert URLs |
-| Bild zu Video mit Veo-Modellen | Ja | Nein |
+| Längste Wartezeit auf ein Video pro Aufruf | 280 Sekunden | 50 Sekunden |
 
 ## Ihr erstes Bild erzeugen
 
@@ -136,11 +161,12 @@ Der Assistent ruft `generate_image` auf und antwortet mit dem Speicherpfad. Um d
 | Parameter | Bedeutung |
 | --- | --- |
 | `prompt` | Was das Bild zeigen soll. Pflichtfeld |
-| `model` | ID des Bildmodells. Standard ist `gpt-image-2` |
-| `reference_images` | URLs oder lokale Dateipfade von Bildern, die bearbeitet oder als Vorlage genutzt werden |
-| `size`, `n`, `quality` | Nur `gpt-image-2` |
-| `output_format` | `png`, `jpeg`, `webp` oder `gif`. Nur GPT-Bildmodelle |
-| `save_to` | Datei oder Ordner, in dem das Ergebnis gespeichert wird |
+| `model` | ID des Bildmodells. Ohne Angabe wählt der Server ein aktuelles Modell, das Ihre übrigen Optionen unterstützt |
+| `reference_images` | Bis zu 5 Bilder, die bearbeitet oder als Vorlage genutzt werden, als URLs oder lokale Dateipfade |
+| `size` | Zum Beispiel `1024x1024` oder `1536x1024`. `seedream-5-0` und `seedream-4-5` brauchen eine größere Angabe wie `2048x2048`. Nicht für Gemini-Bildmodelle |
+| `n`, `quality` | Anzahl der Bilder, 1 bis 4, und Qualität `low`, `medium` oder `high`. Nicht für Bildmodelle von Gemini und Seedream |
+| `output_format` | `png`, `jpeg`, `webp` oder `gif`. Nicht für Gemini-Bildmodelle. `gif` erzeugt eine Animation, nur mit GPT-Bildmodellen |
+| `save_to` | Datei oder Ordner, in dem das Ergebnis gespeichert wird. Nur lokaler Server |
 
 Die Modelle und ihre APIs finden Sie unter [Bildgenerierung](/de/guides/image-generation).
 
@@ -149,15 +175,16 @@ Die Modelle und ihre APIs finden Sie unter [Bildgenerierung](/de/guides/image-ge
 | Parameter | Bedeutung |
 | --- | --- |
 | `prompt` | Was im Video passiert. Pflichtfeld |
-| `model` | ID des Videomodells. Geben Sie sie bei jedem Aufruf an, zum Beispiel `seedance-2.0-mini`; der eingebaute Standard `seedance-2.0-pro` ist nicht mehr verfügbar |
-| `duration` | Länge in Sekunden |
-| `ratio` | `16:9`, `9:16`, `4:3`, `3:4`, `21:9`, `1:1` oder `adaptive` |
-| `resolution` | Die zulässigen Werte unterscheiden sich je nach Modell |
-| `first_frame`, `last_frame` | Bild für den Anfang und Bild für das Ende |
-| `reference_images` | Bilder, an denen sich das Video orientieren soll |
-| `reference_videos` | Videos als Bewegungsvorlage. Nur Seedance-Modelle |
-| `wait_seconds` | Wie lange auf das fertige Video gewartet wird. Standard ist 45 |
-| `save_to` | Datei oder Ordner, in dem die MP4 gespeichert wird |
+| `model` | ID des Videomodells. Ohne Angabe wählt der Server ein aktuelles Modell, das Ihre übrigen Optionen unterstützt |
+| `duration` | Länge in ganzen Sekunden. Standard ist 5 |
+| `ratio` | `16:9`, `9:16`, `4:3`, `3:4`, `21:9`, `1:1` oder `adaptive`. Nicht für Kling-Modelle |
+| `resolution` | Die zulässigen Werte unterscheiden sich je nach Modell. Standard ist `720p` oder der nächstliegende Wert des Modells |
+| `generate_audio` | Ton, bei den meisten Modellen standardmäßig an. Nicht für Kling-Modelle |
+| `first_frame`, `last_frame` | Bild für den Anfang und Bild für das Ende. Grok-Modelle nehmen kein `last_frame` |
+| `reference_images` | Bilder, an denen sich das Video orientieren soll. Nicht für Kling-Modelle |
+| `reference_videos` | Videos als Bewegungsvorlage. Nur Seedance, `MiniMax-H3`, Wan 3.0, HappyWan und Magi 2 |
+| `wait_seconds` | Wie lange auf das fertige Video gewartet wird. Standard ist 45 auf Ihrem Computer und 20 am gehosteten Endpunkt |
+| `save_to` | Datei oder Ordner, in dem die MP4 gespeichert wird. Nur lokaler Server |
 
 <Warning>
   Auflösungswerte gelten nicht modellübergreifend. `kling-4.0` lehnt `480p` ab, und `MiniMax-H3` akzeptiert nur `768P` und `2K`. Siehe [Videogenerierung](/de/guides/video-generation).
@@ -195,8 +222,9 @@ Falls Ihr Assistent nach dem ersten Aufruf aufhört, bitten Sie ihn, das Video e
 
 ## Wo die Dateien landen
 
-- **Videos** werden immer auf der Festplatte gespeichert, und das Ergebnis enthält den Pfad. Sie landen in `save_to`, in `FLATKEY_OUTPUT_DIR` oder in `~/flatkey-output`.
+- **Videos** speichert der lokale Server immer auf der Festplatte, und das Ergebnis enthält den Pfad. Sie landen in `save_to`, in `FLATKEY_OUTPUT_DIR` oder in `~/flatkey-output`.
 - **Bilder** kommen als temporäre URL zurück. Geben Sie `save_to` an, um eine Kopie zu behalten, oder setzen Sie `FLATKEY_OUTPUT_DIR`, um alle Ergebnisse in einem Ordner zu speichern.
+- **URLs** sind temporär, und jeder, der eine hat, kann sie bis zu ihrem Ablauf öffnen. Behandeln Sie sie vertraulich, und speichern Sie, was Sie behalten möchten. Der gehostete Endpunkt liefert nur URLs.
 - **Lokale Referenzdateien** werden vor der Erzeugung in den temporären Speicher von Flatkey hochgeladen. Bilder können `png`, `jpg`, `webp` oder `gif` sein. Videos können `mp4` oder `mov` sein.
 
 Setzen Sie `FLATKEY_OUTPUT_DIR` im selben `env`-Block wie Ihren API-Schlüssel:
@@ -210,22 +238,25 @@ Setzen Sie `FLATKEY_OUTPUT_DIR` im selben `env`-Block wie Ihren API-Schlüssel:
 
 ## Grenzen, die der Server durchsetzt
 
-Der Server lehnt Medien, die ein Modell nicht verwenden kann, ab, bevor er die Anfrage sendet. Die Anfrage verbraucht also kein Guthaben.
+Der Server lehnt Optionen und Dateien, die ein Modell nicht verwenden kann, ab, bevor er die Anfrage sendet. Die Anfrage verbraucht also kein Guthaben.
 
 | Modell | Grenze |
 | --- | --- |
-| Veo-Modelle | Ein Eingabebild, das als erstes Bild dient. Kein letztes Bild |
-| Andere Modelle als Seedance und `MiniMax-H3` | Keine Referenzvideos |
+| Kling-Modelle | Keine Referenzbilder und keine Referenzvideos, kein `ratio`, kein `generate_audio` |
+| Grok-Modelle | Keine Referenzvideos, kein `last_frame` |
+| `magi-2` | Nur `1080p` |
 | Seedance 2.5 | Bis zu 30 Referenzbilder und 10 Referenzvideos |
-| Andere Modelle | Bis zu 5 Referenzbilder |
+| Alle Modelle | Eigene Grenzen für Länge, Auflösung und Anzahl der Referenzen. Siehe die [vollständige Tabelle](https://github.com/flatkey-ai/flatkey-mcp#what-each-video-model-takes) |
+
+Referenzvideos kosten extra. `seedance-2.5` berechnet jeden Clip mit Referenzvideo als 30 Sekunden. Wan 3.0, HappyWan und `MiniMax-H3` berechnen auch die Sekunden des Referenzvideos.
 
 ## Fehlerbehebung
 
 | Fehler | Abhilfe |
 | --- | --- |
 | `Missing or invalid Flatkey API key` | Prüfen Sie `FLATKEY_API_KEY` in der Client-Konfiguration und starten Sie den Client neu |
-| `No available channel for model ...` | Das Modell ist derzeit nicht routbar. Lassen Sie den Assistenten `list_models` aufrufen und ein anderes wählen |
-| `unsupported resolution` | Verwenden Sie einen Wert, den das Modell akzeptiert, oder lassen Sie `resolution` weg |
+| `The model ... does not exist or you do not have access to it` oder `No available channel for model ...` | Der Name ist falsch geschrieben, oder das Modell ist derzeit nicht nutzbar. Lassen Sie den Assistenten `list_models` aufrufen und ein anderes wählen |
+| `Invalid resolution for ...` | Verwenden Sie einen der Werte aus der Meldung, oder lassen Sie `resolution` weg |
 | Guthaben reicht nicht aus | Fragen Sie Ihr Guthaben mit `get_credits` ab und laden Sie es in der [Flatkey-Konsole](https://console.flatkey.ai) auf |
 | Das Video kommt nie an | Bitten Sie den Assistenten, `get_video` mit der erhaltenen Aufgaben-ID aufzurufen |
 | Der Client zeigt die Werkzeuge nicht an | Prüfen Sie mit `node --version`, ob Node.js 20 oder neuer installiert ist, und starten Sie den Client neu |

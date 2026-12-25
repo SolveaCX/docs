@@ -4,7 +4,7 @@ sidebarTitle: "Server MCP Flatkey"
 description: "Tambahkan server MCP Flatkey ke Claude Code, Claude Desktop, Cursor, atau Codex, lalu buat gambar dan video cukup dengan meminta, dengan satu API key Flatkey."
 ---
 
-Server MCP Flatkey memberi setiap klien MCP lima alat untuk membuat gambar dan video. Anda menambahkannya sekali, lalu meminta gambar atau klip kepada asisten dengan bahasa sehari-hari. Server ini berjalan di komputer Anda dan memanggil Flatkey dengan API key Anda sendiri.
+Server MCP Flatkey memberi setiap klien MCP lima alat untuk membuat gambar dan video. Anda menambahkannya sekali, lalu meminta gambar atau klip kepada asisten dengan bahasa sehari-hari. Jalankan di komputer Anda, atau hubungkan lewat URL tanpa memasang apa pun. Keduanya memakai API key Anda sendiri. Kode sumbernya ada di [GitHub](https://github.com/flatkey-ai/flatkey-mcp).
 
 <CardGroup cols={2}>
   <Card title="Tanpa terminal" icon="plug">
@@ -17,8 +17,8 @@ Server MCP Flatkey memberi setiap klien MCP lima alat untuk membuat gambar dan v
 
 ## Prasyarat
 
-- Node.js 20 atau lebih baru
-- API key Flatkey (`sk-...`). Buat di [Konsol Flatkey](https://console.flatkey.ai/keys)
+- Node.js 20 atau lebih baru (tidak diperlukan jika Anda terhubung lewat URL)
+- API key Flatkey (`sk-...`). Buat di [Konsol Flatkey](https://console.flatkey.ai/sign-up?redirect=/keys&utm_source=docs&utm_medium=guide&utm_campaign=docs_mcp_id)
 
 ## Tambahkan server ke klien Anda
 
@@ -101,6 +101,31 @@ Agar tidak perlu memasang apa pun, hubungkan ke endpoint yang di-hosting. Endpoi
     }
     ```
   </Tab>
+  <Tab title="Codex">
+    ```toml ~/.codex/config.toml
+    [mcp_servers.flatkey]
+    url = "https://console.flatkey.ai/mcp"
+    http_headers = { "Authorization" = "Bearer sk-your-flatkey-key" }
+    ```
+  </Tab>
+  <Tab title="VS Code">
+    VS Code meminta key sekali saja dan tidak menuliskannya ke dalam file.
+
+    ```json .vscode/mcp.json
+    {
+      "inputs": [
+        { "type": "promptString", "id": "flatkey-key", "description": "Flatkey API key", "password": true }
+      ],
+      "servers": {
+        "flatkey": {
+          "type": "http",
+          "url": "https://console.flatkey.ai/mcp",
+          "headers": { "Authorization": "Bearer ${input:flatkey-key}" }
+        }
+      }
+    }
+    ```
+  </Tab>
 </Tabs>
 
 | | Server lokal | Endpoint yang di-hosting |
@@ -108,7 +133,7 @@ Agar tidak perlu memasang apa pun, hubungkan ke endpoint yang di-hosting. Endpoi
 | Penyiapan | Node.js dan satu entri konfigurasi | Satu URL |
 | File lokal sebagai referensi | Ya | Tidak, hanya URL publik |
 | Menyimpan hasil ke disk | Ya | Tidak, mengembalikan URL |
-| Gambar ke video dengan model Veo | Ya | Tidak |
+| Waktu tunggu terlama untuk video dalam satu panggilan | 280 detik | 50 detik |
 
 ## Buat gambar pertama Anda
 
@@ -136,11 +161,12 @@ Asisten memanggil `generate_image` dan membalas dengan lokasi file yang disimpan
 | Parameter | Arti |
 | --- | --- |
 | `prompt` | Apa yang harus ditampilkan gambar. Wajib |
-| `model` | Id model gambar. Bawaannya `gpt-image-2` |
-| `reference_images` | URL atau lokasi file lokal dari gambar yang akan diedit atau diikuti |
-| `size`, `n`, `quality` | Hanya `gpt-image-2` |
-| `output_format` | `png`, `jpeg`, `webp`, atau `gif`. Hanya model gambar GPT |
-| `save_to` | File atau folder tempat menyimpan hasil |
+| `model` | Id model gambar. Jika tidak diisi, server memilih model terkini yang mendukung opsi Anda yang lain |
+| `reference_images` | Hingga 5 gambar untuk diedit atau diikuti, berupa URL atau lokasi file lokal |
+| `size` | Misalnya `1024x1024` atau `1536x1024`. `seedream-5-0` dan `seedream-4-5` perlu ukuran lebih besar seperti `2048x2048`. Tidak untuk model gambar Gemini |
+| `n`, `quality` | Jumlah gambar, 1 sampai 4, dan kualitas `low`, `medium`, atau `high`. Tidak untuk model gambar Gemini dan Seedream |
+| `output_format` | `png`, `jpeg`, `webp`, atau `gif`. Tidak untuk model gambar Gemini. `gif` menghasilkan animasi, hanya dengan model gambar GPT |
+| `save_to` | File atau folder tempat menyimpan hasil. Hanya server lokal |
 
 Untuk model dan API-nya, lihat [Pembuatan gambar](/id/guides/image-generation).
 
@@ -149,15 +175,16 @@ Untuk model dan API-nya, lihat [Pembuatan gambar](/id/guides/image-generation).
 | Parameter | Arti |
 | --- | --- |
 | `prompt` | Apa yang terjadi di dalam video. Wajib |
-| `model` | Id model video. Isi pada setiap panggilan, misalnya `seedance-2.0-mini`; bawaannya, `seedance-2.0-pro`, sudah tidak tersedia |
-| `duration` | Durasi dalam detik |
-| `ratio` | `16:9`, `9:16`, `4:3`, `3:4`, `21:9`, `1:1`, atau `adaptive` |
-| `resolution` | Nilai yang diterima berbeda per model |
-| `first_frame`, `last_frame` | Gambar awal dan gambar akhir |
-| `reference_images` | Gambar yang harus diikuti video |
-| `reference_videos` | Video yang diikuti untuk gerakan. Hanya model Seedance |
-| `wait_seconds` | Berapa lama menunggu video selesai. Bawaannya 45 |
-| `save_to` | File atau folder tempat menyimpan MP4 |
+| `model` | Id model video. Jika tidak diisi, server memilih model terkini yang mendukung opsi Anda yang lain |
+| `duration` | Durasi dalam detik, tanpa pecahan. Bawaannya 5 |
+| `ratio` | `16:9`, `9:16`, `4:3`, `3:4`, `21:9`, `1:1`, atau `adaptive`. Tidak untuk model Kling |
+| `resolution` | Nilai yang diterima berbeda per model. Bawaannya `720p`, atau nilai terdekat yang dimiliki model |
+| `generate_audio` | Suara, aktif secara bawaan pada sebagian besar model. Tidak untuk model Kling |
+| `first_frame`, `last_frame` | Gambar awal dan gambar akhir. Model Grok tidak menerima `last_frame` |
+| `reference_images` | Gambar yang harus diikuti video. Tidak untuk model Kling |
+| `reference_videos` | Video yang diikuti untuk gerakan. Hanya Seedance, `MiniMax-H3`, Wan 3.0, HappyWan, dan Magi 2 |
+| `wait_seconds` | Berapa lama menunggu video selesai. Bawaannya 45 di komputer Anda dan 20 di endpoint yang di-hosting |
+| `save_to` | File atau folder tempat menyimpan MP4. Hanya server lokal |
 
 <Warning>
   Nilai resolusi tidak berlaku sama untuk semua model. `kling-4.0` menolak `480p`, dan `MiniMax-H3` hanya menerima `768P` dan `2K`. Lihat [Pembuatan video](/id/guides/video-generation).
@@ -195,8 +222,9 @@ Jika asisten berhenti setelah panggilan pertama, minta asisten memeriksa videony
 
 ## Ke mana file disimpan
 
-- **Video** selalu disimpan ke disk, dan hasilnya menyertakan lokasi file. Video masuk ke `save_to`, ke `FLATKEY_OUTPUT_DIR`, atau ke `~/flatkey-output`.
+- **Video** selalu disimpan ke disk oleh server lokal, dan hasilnya menyertakan lokasi file. Video masuk ke `save_to`, ke `FLATKEY_OUTPUT_DIR`, atau ke `~/flatkey-output`.
 - **Gambar** dikembalikan sebagai URL sementara. Sertakan `save_to` untuk menyimpan salinan, atau atur `FLATKEY_OUTPUT_DIR` agar semua hasil disimpan di satu folder.
+- **URL** bersifat sementara, dan siapa pun yang memilikinya dapat membukanya sampai kedaluwarsa. Jaga kerahasiaannya, dan simpan hasil yang ingin Anda pertahankan. Endpoint yang di-hosting hanya mengembalikan URL.
 - **File referensi lokal** diunggah ke penyimpanan sementara Flatkey sebelum pembuatan. Gambar dapat berupa `png`, `jpg`, `webp`, atau `gif`. Video dapat berupa `mp4` atau `mov`.
 
 Atur `FLATKEY_OUTPUT_DIR` di blok `env` yang sama dengan API key Anda:
@@ -210,22 +238,25 @@ Atur `FLATKEY_OUTPUT_DIR` di blok `env` yang sama dengan API key Anda:
 
 ## Batas yang diterapkan server
 
-Server menolak media yang tidak dapat dipakai model sebelum mengirim permintaan, sehingga permintaan itu tidak memakai kredit.
+Server menolak opsi dan file yang tidak dapat dipakai model sebelum mengirim permintaan, sehingga permintaan itu tidak memakai kredit.
 
 | Model | Batas |
 | --- | --- |
-| Model Veo | Satu gambar masukan, dipakai sebagai frame pertama. Tanpa frame terakhir |
-| Model selain Seedance dan `MiniMax-H3` | Tanpa video referensi |
+| Model Kling | Tanpa gambar atau video referensi, tanpa `ratio`, tanpa `generate_audio` |
+| Model Grok | Tanpa video referensi, tanpa `last_frame` |
+| `magi-2` | Hanya `1080p` |
 | Seedance 2.5 | Hingga 30 gambar referensi dan 10 video referensi |
-| Model lain | Hingga 5 gambar referensi |
+| Semua model | Punya batas sendiri untuk durasi, resolusi, dan jumlah referensi. Lihat [tabel lengkap](https://github.com/flatkey-ai/flatkey-mcp#what-each-video-model-takes) |
+
+Video referensi dikenai biaya tambahan. `seedance-2.5` menagih setiap klip yang memakainya sebagai 30 detik. Wan 3.0, HappyWan, dan `MiniMax-H3` juga menagih durasi video referensinya.
 
 ## Pemecahan masalah
 
 | Masalah | Penanganan |
 | --- | --- |
 | `Missing or invalid Flatkey API key` | Periksa `FLATKEY_API_KEY` di konfigurasi klien, lalu mulai ulang klien |
-| `No available channel for model ...` | Model sedang tidak dapat dirutekan. Minta asisten memanggil `list_models` dan memilih model lain |
-| `unsupported resolution` | Gunakan nilai yang diterima model, atau jangan sertakan `resolution` |
+| `The model ... does not exist or you do not have access to it` atau `No available channel for model ...` | Namanya salah ketik, atau modelnya sedang tidak dapat dipakai. Minta asisten memanggil `list_models` dan memilih model lain |
+| `Invalid resolution for ...` | Gunakan salah satu nilai yang disebutkan dalam pesan, atau jangan sertakan `resolution` |
 | Kredit tidak cukup | Lihat saldo dengan `get_credits`, lalu isi ulang di [Konsol Flatkey](https://console.flatkey.ai) |
 | Video tidak kunjung datang | Minta asisten memanggil `get_video` dengan id tugas yang diterimanya |
 | Klien tidak menampilkan alat | Pastikan Node.js 20 atau lebih baru dengan `node --version`, lalu mulai ulang klien |
