@@ -17,14 +17,14 @@ Définissez ces deux variables d'environnement :
 
 ```bash
 export ANTHROPIC_BASE_URL="https://router.flatkey.ai"
-export ANTHROPIC_API_KEY="sk-fk-your-flatkey-key"
+export ANTHROPIC_API_KEY="sk-your-flatkey-key"
 ```
 
 Pour rendre le paramètre permanent, ajoutez-les à votre profil shell :
 
 ```bash ~/.zshrc
 export ANTHROPIC_BASE_URL="https://router.flatkey.ai"
-export ANTHROPIC_API_KEY="sk-fk-your-flatkey-key"
+export ANTHROPIC_API_KEY="sk-your-flatkey-key"
 ```
 
 <Warning>
@@ -38,7 +38,7 @@ export ANTHROPIC_API_KEY="sk-fk-your-flatkey-key"
 1. Ouvrez CC Switch et sélectionnez **Claude Code**.
 2. Ajoutez un **Fournisseur personnalisé** nommé `Flatkey`.
 3. Définissez l'URL de base sur `https://router.flatkey.ai` sans barre oblique finale `/v1`.
-4. Saisissez votre clé API Flatkey (`sk-fk-...`) et activez le fournisseur.
+4. Saisissez votre clé API Flatkey (`sk-...`) et activez le fournisseur.
 5. Quittez complètement puis rouvrez Claude Code afin qu'il recharge les paramètres du fournisseur.
 6. Envoyez une petite requête, puis confirmez-la dans les **Journaux d'utilisation** de la [console Flatkey](https://console.flatkey.ai/usage-logs/common).
 
@@ -86,7 +86,7 @@ Pour une session Claude Code typique de 50 000 tokens en entrée, avec Sonnet, c
 
 | Problème | Solution |
 |---|---|
-| `Authentication failed` | Vérifiez que `ANTHROPIC_API_KEY` correspond à votre clé Flatkey (`sk-fk-...`) |
+| `Authentication failed` | Vérifiez que `ANTHROPIC_API_KEY` correspond à votre clé Flatkey (`sk-...`) |
 | `Could not connect` | Vérifiez que `ANTHROPIC_BASE_URL` est défini sur `https://router.flatkey.ai` |
 | `Insufficient balance` | Ajoutez du crédit sur [console.flatkey.ai](https://console.flatkey.ai) |
 | Requêtes absentes du tableau de bord | Vérifiez que les variables d'environnement sont exportées dans le shell actuel |

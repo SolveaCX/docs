@@ -31,7 +31,7 @@ wire_api = "responses"
 Затем задайте ключ. Чтобы сохранить его, добавьте строку в профиль оболочки (`~/.bashrc`, `~/.zshrc`):
 
 ```bash
-export FLATKEY_API_KEY="sk-fk-..."
+export FLATKEY_API_KEY="sk-..."
 ```
 
 <Note>
@@ -61,7 +61,7 @@ export FLATKEY_API_KEY="sk-fk-..."
 | Поле | Значение |
 |---|---|
 | Provider Name | `flatkey` |
-| API Key | Ваш ключ Flatkey, например `sk-fk-...` |
+| API Key | Ваш ключ Flatkey, например `sk-...` |
 | API Request URL | `https://router.flatkey.ai/v1` |
 | Default Model | `gpt-5.6-sol` на скриншоте. Перед использованием подтвердите и скопируйте актуальный точный ID из [каталога моделей](https://flatkey.ai/models) Flatkey. |
 | Upstream Format | `Responses (native)` |
@@ -132,7 +132,7 @@ codex --model gpt-6-sol "Review this change"
 
 | Проблема | Решение |
 |---|---|
-| Ошибка аутентификации или недействительного ключа | Повторно введите ключ Flatkey и убедитесь, что он начинается с `sk-fk-`. Перед повторной проверкой снимите только устаревшие значения `OPENAI_API_KEY`. |
+| Ошибка аутентификации или недействительного ключа | Повторно введите ключ Flatkey и убедитесь, что он начинается с `sk-`. Перед повторной проверкой снимите только устаревшие значения `OPENAI_API_KEY`. |
 | Ошибка конечной точки или соединения | Установите **API Request URL** точно равным `https://router.flatkey.ai/v1`. Проверьте, нет ли устаревшего `OPENAI_BASE_URL` в новой оболочке. |
 | Модель не найдена или отсутствует в `/model` | Скопируйте точный ID из [каталога моделей](https://flatkey.ai/models). В **Model Mapping** нажмите **Fetch Models** или **Add Model**, задайте **Menu Display Name** и введите точный ID в качестве **Actual Request Model**. Сохраните провайдера, полностью перезапустите Codex и снова введите `/model`. Также можно задать точный ID как **Default Model** провайдера или передать его временно через `codex --model <id>`. |
 | Запросы используют неправильного провайдера | Вернитесь на панель провайдера Codex и активируйте **Flatkey**. Убедитесь, что ручные значения `OPENAI_*` не указывают на что-то другое. |
@@ -168,7 +168,7 @@ codex
 | Проблема | Решение |
 |---|---|
 | `Missing environment variable: FLATKEY_API_KEY` | Задайте `FLATKEY_API_KEY` в оболочке, где работает Codex, или добавьте его в профиль оболочки и откройте новый терминал. |
-| `Invalid token` | Проверьте, что в `FLATKEY_API_KEY` записан ваш ключ Flatkey целиком. Он начинается с `sk-fk-`. |
+| `Invalid token` | Проверьте, что в `FLATKEY_API_KEY` записан ваш ключ Flatkey целиком. Он начинается с `sk-`. |
 | `model_not_found` | Скопируйте точный идентификатор модели из [каталога моделей](https://flatkey.ai/models). |
 | `not implemented` | Модель не поддерживает Responses API. Выберите другую. |
 | `insufficient_user_quota` | Пополните баланс в разделе [Счета](https://console.flatkey.ai/wallet). |

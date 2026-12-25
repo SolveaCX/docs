@@ -45,7 +45,7 @@ Flatkey 会返回标准 HTTP 状态码，并在 JSON 错误响应体中说明问
 
 | `message` | 解决方法 |
 |---|---|
-| `Token not provided` | 发送请求头 `Authorization: Bearer sk-fk-...`。 |
+| `Token not provided` | 发送请求头 `Authorization: Bearer sk-...`。 |
 | `Invalid token` | 检查密钥是否有误，或在 [API 密钥](https://console.flatkey.ai/keys?lng=zh) 中创建新密钥。 |
 | `This token has expired` | 在 [API 密钥](https://console.flatkey.ai/keys?lng=zh) 中创建新密钥。 |
 
@@ -110,7 +110,7 @@ import random
 from openai import OpenAI, RateLimitError, APIStatusError
 
 client = OpenAI(
-    api_key="sk-fk-your-key",
+    api_key="sk-your-key",
     base_url="https://router.flatkey.ai/v1",
 )
 

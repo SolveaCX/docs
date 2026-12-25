@@ -31,7 +31,7 @@ wire_api = "responses"
 然后设置密钥。将此行添加到 shell 配置文件（`~/.bashrc`、`~/.zshrc`），即可永久生效：
 
 ```bash
-export FLATKEY_API_KEY="sk-fk-..."
+export FLATKEY_API_KEY="sk-..."
 ```
 
 <Note>
@@ -61,7 +61,7 @@ export FLATKEY_API_KEY="sk-fk-..."
 | 字段 | 值 |
 |---|---|
 | 供应商名称 | `flatkey` |
-| API 密钥 | 你的 Flatkey 密钥，例如 `sk-fk-...` |
+| API 密钥 | 你的 Flatkey 密钥，例如 `sk-...` |
 | API 请求地址 | `https://router.flatkey.ai/v1` |
 | 默认模型 | 截图中使用 `gpt-5.6-sol`。使用前请在 Flatkey [模型目录](https://flatkey.ai/models)中确认并复制当前准确 ID。 |
 | 上游格式 | `Responses（原生）` |
@@ -132,7 +132,7 @@ codex --model gpt-6-sol "Review this change"
 
 | 问题 | 解决方法 |
 |---|---|
-| 身份验证失败或密钥无效 | 重新输入 Flatkey 密钥，并确认它以 `sk-fk-` 开头。再次测试前，只清除过期的 `OPENAI_API_KEY` 值。 |
+| 身份验证失败或密钥无效 | 重新输入 Flatkey 密钥，并确认它以 `sk-` 开头。再次测试前，只清除过期的 `OPENAI_API_KEY` 值。 |
 | API 请求地址或连接错误 | 将**API 请求地址**准确设置为 `https://router.flatkey.ai/v1`。检查新 shell 中是否存在过期的 `OPENAI_BASE_URL`。 |
 | 找不到模型或 `/model` 中没有模型 | 从[模型目录](https://flatkey.ai/models)复制准确 ID。在**模型映射**中点击**获取模型列表**或**添加模型**，设置**菜单显示名**，并将**实际请求模型**填写为准确 ID。保存供应商并完全重启 Codex 后，再次输入 `/model`。也可以将准确 ID 设为供应商的**默认模型**，或通过 `codex --model <id>` 临时传入。 |
 | 请求使用了错误的供应商 | 返回 Codex 供应商面板并启用 **Flatkey**。检查手动设置的 `OPENAI_*` 值是否指向其他供应商。 |
@@ -168,7 +168,7 @@ codex
 | 问题 | 解决方法 |
 |---|---|
 | `Missing environment variable: FLATKEY_API_KEY` | 在运行 Codex 的 shell 中设置 `FLATKEY_API_KEY`，或将其添加到 shell 配置文件后打开新终端。 |
-| `Invalid token` | 确认 `FLATKEY_API_KEY` 为完整的 Flatkey 密钥，以 `sk-fk-` 开头。 |
+| `Invalid token` | 确认 `FLATKEY_API_KEY` 为完整的 Flatkey 密钥，以 `sk-` 开头。 |
 | `model_not_found` | 从[模型目录](https://flatkey.ai/models)复制准确的模型 ID。 |
 | `not implemented` | 该模型不支持 Responses API。请选择其他模型。 |
 | `insufficient_user_quota` | 在 [账单](https://console.flatkey.ai/wallet?lng=zh) 中充值余额。 |

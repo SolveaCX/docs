@@ -18,14 +18,14 @@ The Flatkey MCP server gives any MCP client five tools for image and video gener
 ## Prerequisites
 
 - Node.js 20 or newer
-- A Flatkey API key (`sk-fk-...`). Create one in the [Flatkey Console](https://console.flatkey.ai/keys)
+- A Flatkey API key (`sk-...`). Create one in the [Flatkey Console](https://console.flatkey.ai/keys)
 
 ## Add the server to your client
 
 <Tabs>
   <Tab title="Claude Code">
     ```bash
-    claude mcp add flatkey -e FLATKEY_API_KEY=sk-fk-your-flatkey-key -- npx -y @flatkey-ai/mcp
+    claude mcp add flatkey -e FLATKEY_API_KEY=sk-your-flatkey-key -- npx -y @flatkey-ai/mcp
     ```
   </Tab>
   <Tab title="Claude Desktop">
@@ -40,7 +40,7 @@ The Flatkey MCP server gives any MCP client five tools for image and video gener
         "flatkey": {
           "command": "npx",
           "args": ["-y", "@flatkey-ai/mcp"],
-          "env": { "FLATKEY_API_KEY": "sk-fk-your-flatkey-key" }
+          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
         }
       }
     }
@@ -53,7 +53,7 @@ The Flatkey MCP server gives any MCP client five tools for image and video gener
         "flatkey": {
           "command": "npx",
           "args": ["-y", "@flatkey-ai/mcp"],
-          "env": { "FLATKEY_API_KEY": "sk-fk-your-flatkey-key" }
+          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
         }
       }
     }
@@ -64,7 +64,7 @@ The Flatkey MCP server gives any MCP client five tools for image and video gener
     [mcp_servers.flatkey]
     command = "npx"
     args = ["-y", "@flatkey-ai/mcp"]
-    env = { FLATKEY_API_KEY = "sk-fk-your-flatkey-key" }
+    env = { FLATKEY_API_KEY = "sk-your-flatkey-key" }
     ```
   </Tab>
 </Tabs>
@@ -80,13 +80,13 @@ To install nothing, connect to the hosted endpoint. It offers the same five tool
     1. Open **Customize**, then **Connectors**. Click **+ Add**, then **Add custom connector**.
     2. Enter the name `Flatkey` and the URL `https://console.flatkey.ai/mcp`.
     3. Under **Authentication**, choose **No sign in**.
-    4. Under **Request headers**, add `Authorization` with the value `Bearer sk-fk-your-flatkey-key`.
+    4. Under **Request headers**, add `Authorization` with the value `Bearer sk-your-flatkey-key`.
     5. Click **Add**. In a chat, open the **+** menu, choose **Connectors**, and turn Flatkey on.
   </Tab>
   <Tab title="Claude Code">
     ```bash
     claude mcp add --transport http flatkey https://console.flatkey.ai/mcp \
-      --header "Authorization: Bearer sk-fk-your-flatkey-key"
+      --header "Authorization: Bearer sk-your-flatkey-key"
     ```
   </Tab>
   <Tab title="Cursor">
@@ -95,7 +95,7 @@ To install nothing, connect to the hosted endpoint. It offers the same five tool
       "mcpServers": {
         "flatkey": {
           "url": "https://console.flatkey.ai/mcp",
-          "headers": { "Authorization": "Bearer sk-fk-your-flatkey-key" }
+          "headers": { "Authorization": "Bearer sk-your-flatkey-key" }
         }
       }
     }
@@ -203,7 +203,7 @@ Set `FLATKEY_OUTPUT_DIR` in the same `env` block as your API key:
 
 ```json
 "env": {
-  "FLATKEY_API_KEY": "sk-fk-your-flatkey-key",
+  "FLATKEY_API_KEY": "sk-your-flatkey-key",
   "FLATKEY_OUTPUT_DIR": "~/Pictures/flatkey"
 }
 ```

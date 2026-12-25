@@ -14,11 +14,11 @@ O [OpenCode](https://opencode.ai) é um agente de programação de código abert
 
 - OpenCode, versão 1 ou 2.
 - Uma conta Flatkey com saldo. Você pode pagar com Pix ou cartão.
-- Uma chave de API do Flatkey. As chaves começam com `sk-fk-`.
+- Uma chave de API do Flatkey. As chaves começam com `sk-`.
 
 ## Passo 1: Crie o arquivo de configuração
 
-Salve este arquivo como `~/.config/opencode/opencode.json` e troque `sk-fk-...` pela sua chave:
+Salve este arquivo como `~/.config/opencode/opencode.json` e troque `sk-...` pela sua chave:
 
 ```json ~/.config/opencode/opencode.json
 {
@@ -30,7 +30,7 @@ Salve este arquivo como `~/.config/opencode/opencode.json` e troque `sk-fk-...` 
       "name": "Flatkey",
       "options": {
         "baseURL": "https://router.flatkey.ai/v1",
-        "apiKey": "sk-fk-..."
+        "apiKey": "sk-..."
       },
       "models": {
         "deepseek-v4-1-flash-1214": { "name": "DeepSeek V4.1 Flash", "limit": { "context": 200000, "output": 32000 } },

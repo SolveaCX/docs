@@ -24,15 +24,15 @@ Codex Desktop использует ту же конфигурацию Codex на
 ```powershell Windows PowerShell
 [Environment]::SetEnvironmentVariable(
   "FLATKEY_API_KEY",
-  "sk-fk-...",
+  "sk-...",
   "User"
 )
 ```
 ```bash macOS
-launchctl setenv FLATKEY_API_KEY "sk-fk-..."
+launchctl setenv FLATKEY_API_KEY "sk-..."
 ```
 ```bash Linux
-export FLATKEY_API_KEY="sk-fk-..."
+export FLATKEY_API_KEY="sk-..."
 ```
 </CodeGroup>
 
@@ -101,7 +101,7 @@ wire_api = "responses"
 | Поле провайдера | Значение |
 |---|---|
 | Provider Name | `flatkey` |
-| API Key | `sk-fk-...` |
+| API Key | `sk-...` |
 | API Request URL | `https://router.flatkey.ai/v1` |
 | Default Model | `gpt-5.6-sol` на скриншоте — проверьте текущий точный ID в [Каталоге моделей Flatkey](https://flatkey.ai/models) |
 | Upstream Format | **Responses (native)** |

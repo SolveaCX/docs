@@ -9,10 +9,10 @@ Every request to the Flatkey API must include a valid API key in the `Authorizat
 ## Header format
 
 ```http
-Authorization: Bearer sk-fk-your-api-key
+Authorization: Bearer sk-your-api-key
 ```
 
-Flatkey API keys begin with `sk-fk-`. Keys are case-sensitive and must be passed exactly as generated.
+Flatkey API keys begin with `sk-`. Keys are case-sensitive and must be passed exactly as generated.
 
 ## Example request
 
@@ -39,7 +39,7 @@ If you lose a key, copy it again from the list on the same page. A key stays act
 
 | HTTP status | Condition | Resolution |
 |---|---|---|
-| `401 Unauthorized` | Key is missing from the request | Add `Authorization: Bearer sk-fk-...` header |
+| `401 Unauthorized` | Key is missing from the request | Add `Authorization: Bearer sk-...` header |
 | `401 Unauthorized` | Key is invalid or revoked | Generate a new key in the console |
 | `402` or `403`, `code` `insufficient_user_quota` | Balance or key limit is used up | Top up in [Billing](https://console.flatkey.ai/wallet), or raise the limit in [API Keys](https://console.flatkey.ai/keys) |
 | `403 Forbidden` | Key lacks model access | Check key permissions in the console |

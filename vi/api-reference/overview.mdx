@@ -17,7 +17,7 @@ https://router.flatkey.ai/v1
 Các yêu cầu API phải bao gồm API key Flatkey của bạn dưới dạng Bearer token:
 
 ```
-Authorization: Bearer sk-fk-your-api-key
+Authorization: Bearer sk-your-api-key
 ```
 
 Tạo API key của bạn trong [bảng điều khiển](https://console.flatkey.ai/keys). Xem [Xác thực](/vi/api-reference/authentication) để biết thêm chi tiết.
@@ -52,7 +52,7 @@ Vì API tương thích với OpenAI, bạn có thể sử dụng SDK Python ho�
 from openai import OpenAI
 
 client = OpenAI(
-    api_key="sk-fk-your-api-key",
+    api_key="sk-your-api-key",
     base_url="https://router.flatkey.ai/v1",
 )
 ```
@@ -60,7 +60,7 @@ client = OpenAI(
 import OpenAI from "openai";
 
 const client = new OpenAI({
-  apiKey: "sk-fk-your-api-key",
+  apiKey: "sk-your-api-key",
   baseURL: "https://router.flatkey.ai/v1",
 });
 ```

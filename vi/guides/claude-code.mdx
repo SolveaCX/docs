@@ -17,14 +17,14 @@ Claude Code của Anthropic là trợ lý viết code AI tác nhân chạy trong
 
 ```bash
 export ANTHROPIC_BASE_URL="https://router.flatkey.ai"
-export ANTHROPIC_API_KEY="sk-fk-your-flatkey-key"
+export ANTHROPIC_API_KEY="sk-your-flatkey-key"
 ```
 
 Để lưu cài đặt vĩnh viễn, thêm chúng vào profile shell của bạn:
 
 ```bash ~/.zshrc
 export ANTHROPIC_BASE_URL="https://router.flatkey.ai"
-export ANTHROPIC_API_KEY="sk-fk-your-flatkey-key"
+export ANTHROPIC_API_KEY="sk-your-flatkey-key"
 ```
 
 <Warning>
@@ -38,7 +38,7 @@ export ANTHROPIC_API_KEY="sk-fk-your-flatkey-key"
 1. Mở CC Switch và chọn **Claude Code**.
 2. Thêm **Custom Provider** với tên `Flatkey`.
 3. Đặt URL cơ sở thành `https://router.flatkey.ai` không có dấu `/v1` ở cuối.
-4. Nhập API key Flatkey của bạn (`sk-fk-...`) và kích hoạt provider.
+4. Nhập API key Flatkey của bạn (`sk-...`) và kích hoạt provider.
 5. Thoát hoàn toàn và mở lại Claude Code để tải lại cài đặt provider.
 6. Gửi một yêu cầu nhỏ, sau đó xác nhận trong **Usage Logs** tại [Flatkey Console](https://console.flatkey.ai/usage-logs/common).
 
@@ -86,7 +86,7 @@ Với một phiên Claude Code thông thường gồm 50K token đầu vào, s�
 
 | Sự cố | Cách khắc phục |
 |---|---|
-| `Authentication failed` | Xác nhận `ANTHROPIC_API_KEY` là key Flatkey của bạn (`sk-fk-...`) |
+| `Authentication failed` | Xác nhận `ANTHROPIC_API_KEY` là key Flatkey của bạn (`sk-...`) |
 | `Could not connect` | Kiểm tra `ANTHROPIC_BASE_URL` đã được đặt thành `https://router.flatkey.ai` |
 | `Insufficient balance` | Nạp thêm tín dụng tại [console.flatkey.ai](https://console.flatkey.ai) |
 | Yêu cầu không hiển thị trong dashboard | Kiểm tra các biến môi trường đã được export trong shell hiện tại |

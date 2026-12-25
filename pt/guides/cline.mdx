@@ -18,7 +18,7 @@ O [Cline](https://github.com/cline/cline) é um agente de programação de códi
 
 - Cline no VS Code, em uma IDE da JetBrains ou no terminal. Os nomes de botões e campos deste guia são da versão 4.1.30 (dezembro de 2026), em inglês. Atualize o Cline antes de começar.
 - Uma conta Flatkey com saldo. Você pode pagar com Pix ou cartão.
-- Uma chave de API do Flatkey. As chaves começam com `sk-fk-`.
+- Uma chave de API do Flatkey. As chaves começam com `sk-`.
 
 <Tip>
   Crie uma chave separada para o Cline e dê a ela um limite de crédito próprio em **Chaves de API**. Quando o limite acaba, a chave para, e o resto do seu saldo fica guardado.
@@ -59,10 +59,10 @@ Depois abra um projeto e dê uma tarefa pequena ao Cline, como `Explique o que e
 
 ## Use o Cline no terminal
 
-Troque `sk-fk-...` pela sua chave e execute este comando:
+Troque `sk-...` pela sua chave e execute este comando:
 
 ```bash
-cline auth -p openai-compatible -b https://router.flatkey.ai/v1 -m deepseek-v4-1-flash-1214 -k sk-fk-...
+cline auth -p openai-compatible -b https://router.flatkey.ai/v1 -m deepseek-v4-1-flash-1214 -k sk-...
 ```
 
 O Cline salva o provedor, o modelo e a chave. Depois faça o teste:

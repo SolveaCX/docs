@@ -24,15 +24,15 @@ Lưu key trong một biến môi trường cấp người dùng thay vì viết 
 ```powershell Windows PowerShell
 [Environment]::SetEnvironmentVariable(
   "FLATKEY_API_KEY",
-  "sk-fk-...",
+  "sk-...",
   "User"
 )
 ```
 ```bash macOS
-launchctl setenv FLATKEY_API_KEY "sk-fk-..."
+launchctl setenv FLATKEY_API_KEY "sk-..."
 ```
 ```bash Linux
-export FLATKEY_API_KEY="sk-fk-..."
+export FLATKEY_API_KEY="sk-..."
 ```
 </CodeGroup>
 
@@ -101,7 +101,7 @@ Mở bảng **Codex** trong CC Switch và thêm một **Custom Provider**. Sử 
 | Trường nhà cung cấp | Giá trị |
 |---|---|
 | Provider Name | `flatkey` |
-| API Key | `sk-fk-...` |
+| API Key | `sk-...` |
 | API Request URL | `https://router.flatkey.ai/v1` |
 | Default Model | `gpt-5.6-sol` trong ảnh chụp màn hình — hãy xác minh một ID chính xác hiện tại trong [Flatkey Model Directory](https://flatkey.ai/models) |
 | Upstream Format | **Responses (native)** |

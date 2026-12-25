@@ -9,10 +9,10 @@ Mỗi yêu cầu đến Flatkey API đều phải bao gồm một API key hợp 
 ## Định dạng header
 
 ```http
-Authorization: Bearer sk-fk-your-api-key
+Authorization: Bearer sk-your-api-key
 ```
 
-Các API key của Flatkey bắt đầu bằng `sk-fk-`. Key phân biệt chữ hoa/thường và phải được truyền chính xác như khi được tạo.
+Các API key của Flatkey bắt đầu bằng `sk-`. Key phân biệt chữ hoa/thường và phải được truyền chính xác như khi được tạo.
 
 ## Ví dụ yêu cầu
 
@@ -39,7 +39,7 @@ Nếu bạn mất key, hãy sao chép lại từ danh sách trên cùng trang đ
 
 | Mã trạng thái HTTP | Điều kiện | Cách xử lý |
 |---|---|---|
-| `401 Unauthorized` | Key bị thiếu trong yêu cầu | Thêm header `Authorization: Bearer sk-fk-...` |
+| `401 Unauthorized` | Key bị thiếu trong yêu cầu | Thêm header `Authorization: Bearer sk-...` |
 | `401 Unauthorized` | Key không hợp lệ hoặc đã bị thu hồi | Tạo key mới trong console |
 | `402` hoặc `403`, `code` `insufficient_user_quota` | Đã hết số dư hoặc hạn mức của khóa | Nạp tiền trong [Hóa đơn](https://console.flatkey.ai/wallet) hoặc tăng hạn mức trong [Khóa API](https://console.flatkey.ai/keys) |
 | `403 Forbidden` | Key không có quyền truy cập model | Kiểm tra quyền của key trong console |

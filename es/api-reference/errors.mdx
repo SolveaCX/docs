@@ -45,7 +45,7 @@ La solicitud no lleva una clave de API válida. Un saldo vacío no es un `401`: 
 
 | `message` | Solución |
 |---|---|
-| `Token not provided` | Envía la cabecera `Authorization: Bearer sk-fk-...`. |
+| `Token not provided` | Envía la cabecera `Authorization: Bearer sk-...`. |
 | `Invalid token` | Comprueba que la clave esté bien copiada o crea una nueva en [Claves API](https://console.flatkey.ai/keys). |
 | `This token has expired` | Crea una clave nueva en [Claves API](https://console.flatkey.ai/keys). |
 
@@ -110,7 +110,7 @@ import random
 from openai import OpenAI, RateLimitError, APIStatusError
 
 client = OpenAI(
-    api_key="sk-fk-your-key",
+    api_key="sk-your-key",
     base_url="https://router.flatkey.ai/v1",
 )
 

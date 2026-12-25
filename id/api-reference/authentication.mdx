@@ -9,10 +9,10 @@ Setiap permintaan ke API Flatkey harus menyertakan API key yang valid di header 
 ## Format header
 
 ```http
-Authorization: Bearer sk-fk-your-api-key
+Authorization: Bearer sk-your-api-key
 ```
 
-API key Flatkey diawali dengan `sk-fk-`. Key bersifat case-sensitive dan harus diteruskan persis seperti saat dibuat.
+API key Flatkey diawali dengan `sk-`. Key bersifat case-sensitive dan harus diteruskan persis seperti saat dibuat.
 
 ## Contoh permintaan
 
@@ -39,7 +39,7 @@ Jika Anda kehilangan key, salin lagi dari daftar di halaman yang sama. Key tetap
 
 | Status HTTP | Kondisi | Penyelesaian |
 |---|---|---|
-| `401 Unauthorized` | Key tidak ada dalam permintaan | Tambahkan header `Authorization: Bearer sk-fk-...` |
+| `401 Unauthorized` | Key tidak ada dalam permintaan | Tambahkan header `Authorization: Bearer sk-...` |
 | `401 Unauthorized` | Key tidak valid atau sudah dicabut | Buat key baru di konsol |
 | `402` atau `403`, `code` `insufficient_user_quota` | Saldo atau batas kunci habis | Isi ulang di [Billing](https://console.flatkey.ai/wallet) atau naikkan batas di [API Keys](https://console.flatkey.ai/keys) |
 | `403 Forbidden` | Key tidak memiliki akses model | Periksa izin key di konsol |

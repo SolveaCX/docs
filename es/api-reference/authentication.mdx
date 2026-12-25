@@ -9,10 +9,10 @@ Cada solicitud a la API de Flatkey debe incluir una clave API válida en la cabe
 ## Formato de la cabecera
 
 ```http
-Authorization: Bearer sk-fk-your-api-key
+Authorization: Bearer sk-your-api-key
 ```
 
-Las claves API de Flatkey comienzan por `sk-fk-`. Las claves distinguen entre mayúsculas y minúsculas y deben enviarse exactamente tal como se generaron.
+Las claves API de Flatkey comienzan por `sk-`. Las claves distinguen entre mayúsculas y minúsculas y deben enviarse exactamente tal como se generaron.
 
 ## Ejemplo de solicitud
 
@@ -39,7 +39,7 @@ Si pierdes una clave, vuelve a copiarla desde la lista de la misma página. Una 
 
 | Estado HTTP | Condición | Solución |
 |---|---|---|
-| `401 Unauthorized` | Falta la clave en la solicitud | Añade la cabecera `Authorization: Bearer sk-fk-...` |
+| `401 Unauthorized` | Falta la clave en la solicitud | Añade la cabecera `Authorization: Bearer sk-...` |
 | `401 Unauthorized` | La clave no es válida o ha sido revocada | Genera una nueva clave en la consola |
 | `402` o `403`, `code` `insufficient_user_quota` | Se agotó el saldo o el límite de la clave | Recarga en [Facturas](https://console.flatkey.ai/wallet) o aumenta el límite en [Claves API](https://console.flatkey.ai/keys) |
 | `403 Forbidden` | La clave no tiene acceso al modelo | Revisa los permisos de la clave en la consola |

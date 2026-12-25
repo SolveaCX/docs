@@ -31,7 +31,7 @@ Put the first two lines at the top of the file, above any `[section]`. `model` t
 Then set your key. Add the line to your shell profile (`~/.bashrc`, `~/.zshrc`) to keep it:
 
 ```bash
-export FLATKEY_API_KEY="sk-fk-..."
+export FLATKEY_API_KEY="sk-..."
 ```
 
 <Note>
@@ -61,7 +61,7 @@ Choose **Custom Provider** and add a provider with these values:
 | Field | Value |
 |---|---|
 | Provider Name | `flatkey` |
-| API Key | Your Flatkey key, such as `sk-fk-...` |
+| API Key | Your Flatkey key, such as `sk-...` |
 | API Request URL | `https://router.flatkey.ai/v1` |
 | Default Model | `gpt-5.6-sol` in the screenshot. Confirm and copy a current exact ID from the Flatkey [Model Directory](https://flatkey.ai/models) before use. |
 | Upstream Format | `Responses (native)` |
@@ -132,7 +132,7 @@ Open the Codex provider panel in CC Switch, select the provider you want, and ac
 
 | Issue | Fix |
 |---|---|
-| Authentication or invalid key error | Re-enter your Flatkey key and confirm that it starts with `sk-fk-`. Unset only stale `OPENAI_API_KEY` values before testing again. |
+| Authentication or invalid key error | Re-enter your Flatkey key and confirm that it starts with `sk-`. Unset only stale `OPENAI_API_KEY` values before testing again. |
 | Endpoint or connection error | Set **API Request URL** exactly to `https://router.flatkey.ai/v1`. Check for a stale `OPENAI_BASE_URL` in the new shell. |
 | Model not found or missing from `/model` | Copy the exact ID from the [Model Directory](https://flatkey.ai/models). In **Model Mapping**, click **Fetch Models** or **Add Model**, set the **Menu Display Name**, and enter the exact ID as the **Actual Request Model**. Save the provider, fully restart Codex, and enter `/model` again. You can also set the exact ID as the provider **Default Model** or pass it temporarily with `codex --model <id>`. |
 | Requests use the wrong provider | Return to the Codex provider panel and activate **Flatkey**. Check that manual `OPENAI_*` values do not point elsewhere. |
@@ -168,7 +168,7 @@ This table is for the manual setup. If you use CC Switch, see [Troubleshooting C
 | Issue | Fix |
 |---|---|
 | `Missing environment variable: FLATKEY_API_KEY` | Set `FLATKEY_API_KEY` in the shell that runs Codex, or add it to your shell profile and open a new terminal. |
-| `Invalid token` | Check that `FLATKEY_API_KEY` holds your whole Flatkey key. It starts with `sk-fk-`. |
+| `Invalid token` | Check that `FLATKEY_API_KEY` holds your whole Flatkey key. It starts with `sk-`. |
 | `model_not_found` | Copy the exact model ID from the [Model Directory](https://flatkey.ai/models). |
 | `not implemented` | The model doesn't support the Responses API. Choose another one. |
 | `insufficient_user_quota` | Top up your balance in [Billing](https://console.flatkey.ai/wallet). |

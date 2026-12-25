@@ -17,14 +17,14 @@ Atur dua variabel lingkungan berikut:
 
 ```bash
 export ANTHROPIC_BASE_URL="https://router.flatkey.ai"
-export ANTHROPIC_API_KEY="sk-fk-your-flatkey-key"
+export ANTHROPIC_API_KEY="sk-your-flatkey-key"
 ```
 
 Untuk membuat pengaturan permanen, tambahkan ke profil shell Anda:
 
 ```bash ~/.zshrc
 export ANTHROPIC_BASE_URL="https://router.flatkey.ai"
-export ANTHROPIC_API_KEY="sk-fk-your-flatkey-key"
+export ANTHROPIC_API_KEY="sk-your-flatkey-key"
 ```
 
 <Warning>
@@ -38,7 +38,7 @@ export ANTHROPIC_API_KEY="sk-fk-your-flatkey-key"
 1. Buka CC Switch dan pilih **Claude Code**.
 2. Tambahkan **Custom Provider** bernama `Flatkey`.
 3. Atur URL dasar ke `https://router.flatkey.ai` tanpa garis miring `/v1` di akhir.
-4. Masukkan API key Flatkey Anda (`sk-fk-...`) dan aktifkan provider.
+4. Masukkan API key Flatkey Anda (`sk-...`) dan aktifkan provider.
 5. Tutup sepenuhnya lalu buka kembali Claude Code agar pengaturan provider dimuat ulang.
 6. Kirim permintaan kecil, lalu konfirmasi di **Usage Logs** di [Flatkey Console](https://console.flatkey.ai/usage-logs/common).
 
@@ -86,7 +86,7 @@ Dalam sesi Claude Code tipikal sebesar 50 ribu token input menggunakan Sonnet, p
 
 | Masalah | Solusi |
 |---|---|
-| `Authentication failed` | Konfirmasi bahwa `ANTHROPIC_API_KEY` adalah kunci Flatkey Anda (`sk-fk-...`) |
+| `Authentication failed` | Konfirmasi bahwa `ANTHROPIC_API_KEY` adalah kunci Flatkey Anda (`sk-...`) |
 | `Could not connect` | Verifikasi bahwa `ANTHROPIC_BASE_URL` diatur ke `https://router.flatkey.ai` |
 | `Insufficient balance` | Tambahkan kredit di [console.flatkey.ai](https://console.flatkey.ai) |
 | Permintaan tidak muncul di dasbor | Periksa apakah variabel lingkungan sudah diekspor di shell saat ini |

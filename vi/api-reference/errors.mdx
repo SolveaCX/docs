@@ -45,7 +45,7 @@ Yêu cầu không có khóa API hợp lệ. Hết số dư không phải là `40
 
 | `message` | Cách khắc phục |
 |---|---|
-| `Token not provided` | Gửi header `Authorization: Bearer sk-fk-...`. |
+| `Token not provided` | Gửi header `Authorization: Bearer sk-...`. |
 | `Invalid token` | Kiểm tra xem khóa có bị gõ sai không, hoặc tạo khóa mới trong [Khóa API](https://console.flatkey.ai/keys). |
 | `This token has expired` | Tạo khóa mới trong [Khóa API](https://console.flatkey.ai/keys). |
 
@@ -110,7 +110,7 @@ import random
 from openai import OpenAI, RateLimitError, APIStatusError
 
 client = OpenAI(
-    api_key="sk-fk-your-key",
+    api_key="sk-your-key",
     base_url="https://router.flatkey.ai/v1",
 )
 

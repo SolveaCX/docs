@@ -17,14 +17,14 @@ Claude Code от Anthropic — это агентный AI-ассистент д�
 
 ```bash
 export ANTHROPIC_BASE_URL="https://router.flatkey.ai"
-export ANTHROPIC_API_KEY="sk-fk-your-flatkey-key"
+export ANTHROPIC_API_KEY="sk-your-flatkey-key"
 ```
 
 Чтобы сделать настройку постоянной, добавьте их в профиль вашей оболочки:
 
 ```bash ~/.zshrc
 export ANTHROPIC_BASE_URL="https://router.flatkey.ai"
-export ANTHROPIC_API_KEY="sk-fk-your-flatkey-key"
+export ANTHROPIC_API_KEY="sk-your-flatkey-key"
 ```
 
 <Warning>
@@ -38,7 +38,7 @@ export ANTHROPIC_API_KEY="sk-fk-your-flatkey-key"
 1. Откройте CC Switch и выберите **Claude Code**.
 2. Добавьте **пользовательского провайдера** с именем `Flatkey`.
 3. Укажите базовый URL `https://router.flatkey.ai` без завершающего `/v1`.
-4. Введите ваш API-ключ Flatkey (`sk-fk-...`) и активируйте провайдера.
+4. Введите ваш API-ключ Flatkey (`sk-...`) и активируйте провайдера.
 5. Полностью закройте и снова откройте Claude Code, чтобы перезагрузить настройки провайдера.
 6. Отправьте небольшой запрос, а затем проверьте его в разделе **Журнал использования** в [консоли Flatkey](https://console.flatkey.ai/usage-logs/common).
 
@@ -86,7 +86,7 @@ claude
 
 | Проблема | Решение |
 |---|---|
-| `Authentication failed` | Убедитесь, что `ANTHROPIC_API_KEY` — это ваш ключ Flatkey (`sk-fk-...`) |
+| `Authentication failed` | Убедитесь, что `ANTHROPIC_API_KEY` — это ваш ключ Flatkey (`sk-...`) |
 | `Could not connect` | Проверьте, что `ANTHROPIC_BASE_URL` установлен в `https://router.flatkey.ai` |
 | `Insufficient balance` | Пополните баланс на [console.flatkey.ai](https://console.flatkey.ai) |
 | Запросы отсутствуют в панели управления | Проверьте, что переменные среды экспортированы в текущей оболочке |

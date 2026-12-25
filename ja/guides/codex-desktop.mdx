@@ -24,15 +24,15 @@ Codex DesktopはCodex CLIと同じユーザーレベルのCodex設定を読み�
 ```powershell Windows PowerShell
 [Environment]::SetEnvironmentVariable(
   "FLATKEY_API_KEY",
-  "sk-fk-...",
+  "sk-...",
   "User"
 )
 ```
 ```bash macOS
-launchctl setenv FLATKEY_API_KEY "sk-fk-..."
+launchctl setenv FLATKEY_API_KEY "sk-..."
 ```
 ```bash Linux
-export FLATKEY_API_KEY="sk-fk-..."
+export FLATKEY_API_KEY="sk-..."
 ```
 </CodeGroup>
 
@@ -101,7 +101,7 @@ CC Switchで**Codex**パネルを開き、**カスタムプロバイダー（Cus
 | プロバイダーフィールド | 値 |
 |---|---|
 | Provider Name | `flatkey` |
-| API Key | `sk-fk-...` |
+| API Key | `sk-...` |
 | API Request URL | `https://router.flatkey.ai/v1` |
 | Default Model | スクリーンショットでは`gpt-5.6-sol` — [Flatkeyモデルディレクトリ](https://flatkey.ai/models)で現在の正確なIDを確認してください |
 | Upstream Format | **Responses (native)** |

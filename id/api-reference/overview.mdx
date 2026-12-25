@@ -17,7 +17,7 @@ https://router.flatkey.ai/v1
 Permintaan API harus menyertakan kunci API Flatkey Anda sebagai token Bearer:
 
 ```
-Authorization: Bearer sk-fk-your-api-key
+Authorization: Bearer sk-your-api-key
 ```
 
 Buat kunci API Anda di [konsol](https://console.flatkey.ai/keys). Lihat [Autentikasi](/id/api-reference/authentication) untuk detail lengkap.
@@ -52,7 +52,7 @@ Karena API ini kompatibel dengan OpenAI, Anda dapat menggunakan SDK Python atau 
 from openai import OpenAI
 
 client = OpenAI(
-    api_key="sk-fk-your-api-key",
+    api_key="sk-your-api-key",
     base_url="https://router.flatkey.ai/v1",
 )
 ```
@@ -60,7 +60,7 @@ client = OpenAI(
 import OpenAI from "openai";
 
 const client = new OpenAI({
-  apiKey: "sk-fk-your-api-key",
+  apiKey: "sk-your-api-key",
   baseURL: "https://router.flatkey.ai/v1",
 });
 ```

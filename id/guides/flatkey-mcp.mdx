@@ -18,14 +18,14 @@ Server MCP Flatkey memberi setiap klien MCP lima alat untuk membuat gambar dan v
 ## Prasyarat
 
 - Node.js 20 atau lebih baru
-- API key Flatkey (`sk-fk-...`). Buat di [Konsol Flatkey](https://console.flatkey.ai/keys)
+- API key Flatkey (`sk-...`). Buat di [Konsol Flatkey](https://console.flatkey.ai/keys)
 
 ## Tambahkan server ke klien Anda
 
 <Tabs>
   <Tab title="Claude Code">
     ```bash
-    claude mcp add flatkey -e FLATKEY_API_KEY=sk-fk-your-flatkey-key -- npx -y @flatkey-ai/mcp
+    claude mcp add flatkey -e FLATKEY_API_KEY=sk-your-flatkey-key -- npx -y @flatkey-ai/mcp
     ```
   </Tab>
   <Tab title="Claude Desktop">
@@ -40,7 +40,7 @@ Server MCP Flatkey memberi setiap klien MCP lima alat untuk membuat gambar dan v
         "flatkey": {
           "command": "npx",
           "args": ["-y", "@flatkey-ai/mcp"],
-          "env": { "FLATKEY_API_KEY": "sk-fk-your-flatkey-key" }
+          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
         }
       }
     }
@@ -53,7 +53,7 @@ Server MCP Flatkey memberi setiap klien MCP lima alat untuk membuat gambar dan v
         "flatkey": {
           "command": "npx",
           "args": ["-y", "@flatkey-ai/mcp"],
-          "env": { "FLATKEY_API_KEY": "sk-fk-your-flatkey-key" }
+          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
         }
       }
     }
@@ -64,7 +64,7 @@ Server MCP Flatkey memberi setiap klien MCP lima alat untuk membuat gambar dan v
     [mcp_servers.flatkey]
     command = "npx"
     args = ["-y", "@flatkey-ai/mcp"]
-    env = { FLATKEY_API_KEY = "sk-fk-your-flatkey-key" }
+    env = { FLATKEY_API_KEY = "sk-your-flatkey-key" }
     ```
   </Tab>
 </Tabs>
@@ -80,13 +80,13 @@ Agar tidak perlu memasang apa pun, hubungkan ke endpoint yang di-hosting. Endpoi
     1. Buka **Customize**, lalu **Connectors**. Klik **+ Add**, lalu **Add custom connector**.
     2. Isi nama `Flatkey` dan URL `https://console.flatkey.ai/mcp`.
     3. Pada **Authentication**, pilih **No sign in**.
-    4. Pada **Request headers**, tambahkan `Authorization` dengan nilai `Bearer sk-fk-your-flatkey-key`.
+    4. Pada **Request headers**, tambahkan `Authorization` dengan nilai `Bearer sk-your-flatkey-key`.
     5. Klik **Add**. Di sebuah chat, buka menu **+**, pilih **Connectors**, dan aktifkan Flatkey.
   </Tab>
   <Tab title="Claude Code">
     ```bash
     claude mcp add --transport http flatkey https://console.flatkey.ai/mcp \
-      --header "Authorization: Bearer sk-fk-your-flatkey-key"
+      --header "Authorization: Bearer sk-your-flatkey-key"
     ```
   </Tab>
   <Tab title="Cursor">
@@ -95,7 +95,7 @@ Agar tidak perlu memasang apa pun, hubungkan ke endpoint yang di-hosting. Endpoi
       "mcpServers": {
         "flatkey": {
           "url": "https://console.flatkey.ai/mcp",
-          "headers": { "Authorization": "Bearer sk-fk-your-flatkey-key" }
+          "headers": { "Authorization": "Bearer sk-your-flatkey-key" }
         }
       }
     }
@@ -203,7 +203,7 @@ Atur `FLATKEY_OUTPUT_DIR` di blok `env` yang sama dengan API key Anda:
 
 ```json
 "env": {
-  "FLATKEY_API_KEY": "sk-fk-your-flatkey-key",
+  "FLATKEY_API_KEY": "sk-your-flatkey-key",
   "FLATKEY_OUTPUT_DIR": "~/Pictures/flatkey"
 }
 ```

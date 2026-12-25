@@ -18,7 +18,7 @@ description: "Connect Cline to DeepSeek V4.1 Flash, GLM 5.4, Kimi K3.1 Pro and o
 
 - Cline in VS Code, in a JetBrains IDE or in the terminal. The names of buttons and fields in this guide are from version 4.1.30 (December 2026). Update Cline before you start.
 - A Flatkey account with some balance.
-- A Flatkey API key. Keys start with `sk-fk-`.
+- A Flatkey API key. Keys start with `sk-`.
 
 <Tip>
   Create a separate key for Cline and give it its own credit limit in **API Keys**. When the limit is used up, the key stops, and the rest of your balance stays.
@@ -59,10 +59,10 @@ Then open a project and give Cline a small task, such as `Explain what this proj
 
 ## Use Cline in the terminal
 
-Replace `sk-fk-...` with your key and run this command:
+Replace `sk-...` with your key and run this command:
 
 ```bash
-cline auth -p openai-compatible -b https://router.flatkey.ai/v1 -m deepseek-v4-1-flash-1214 -k sk-fk-...
+cline auth -p openai-compatible -b https://router.flatkey.ai/v1 -m deepseek-v4-1-flash-1214 -k sk-...
 ```
 
 Cline saves the provider, the model and the key. Then test it:
