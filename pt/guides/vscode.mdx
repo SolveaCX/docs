@@ -1,0 +1,141 @@
+---
+title: "Use o DeepSeek no VS Code com uma chave do Flatkey"
+sidebarTitle: "VS Code"
+description: "Adicione o Flatkey ao chat do VS Code e use o agente de programação com o DeepSeek V4.1 Flash, o GLM 5.4, o Qwen4 Max ou o Kimi K3.1 Pro. Você paga pelos tokens que usa, sem plano mensal."
+---
+
+O [VS Code](https://code.visualstudio.com) tem um agente de programação no chat, e você pode usar esse agente com modelos de um provedor seu. Com uma chave do Flatkey, você usa DeepSeek, GLM, Qwen e Kimi nesse chat e paga só pelos tokens que usar. Você não precisa de um plano do GitHub Copilot para isso.
+
+<Card title="Criar uma chave do Flatkey" icon="key" href="https://console.flatkey.ai/sign-up?redirect=%2Fkeys&lng=pt&utm_source=docs&utm_medium=guide&utm_campaign=docs_vscode_pt">
+  Contas novas ganham créditos extras no primeiro pagamento, até 31 de dezembro de 2026. O console mostra quanto você paga e quanto recebe.
+</Card>
+
+## O que você precisa
+
+- VS Code no seu computador. Os nomes de botões e comandos deste guia são da versão 1.151 (dezembro de 2026), em inglês.
+- Uma conta Flatkey com saldo. Você pode pagar com Pix ou cartão.
+- Uma chave de API do Flatkey. As chaves começam com `sk-fk-`.
+
+<Tip>
+  Crie uma chave separada para o VS Code e dê a ela um limite de crédito próprio em **Chaves de API**. Quando o limite acaba, a chave para, e o resto do seu saldo fica guardado.
+</Tip>
+
+## Passo 1: Adicione o Flatkey como provedor
+
+O chat do VS Code oferece vários agentes. Este guia usa o **Local**, que funciona com a sua própria chave e não precisa de conta do GitHub.
+
+1. Abra o chat. Embaixo da caixa de mensagem, troque **Copilot** por **Local**.
+2. Abra a paleta de comandos com `Ctrl+Shift+P`, ou com `Cmd+Shift+P` no Mac.
+3. Execute **Chat: Manage Language Models**.
+4. Clique em **Add Models** e depois em **Custom Endpoint**.
+5. Digite `Flatkey` como nome do grupo.
+6. Cole a sua chave do Flatkey.
+7. Escolha **Chat Completions** como tipo de API.
+
+O VS Code abre então o arquivo `chatLanguageModels.json`, com uma entrada nova para o Flatkey.
+
+## Passo 2: Adicione os modelos
+
+Na entrada do Flatkey, troque a lista `models` inteira por esta e salve o arquivo:
+
+```json chatLanguageModels.json
+"models": [
+  {
+    "id": "deepseek-v4-1-flash-1214",
+    "name": "DeepSeek V4.1 Flash",
+    "url": "https://router.flatkey.ai/v1/chat/completions",
+    "toolCalling": true,
+    "vision": false,
+    "thinking": true,
+    "supportsReasoningEffort": ["high", "low", "max"],
+    "maxInputTokens": 168000,
+    "maxOutputTokens": 32000
+  },
+  {
+    "id": "glm-5.4",
+    "name": "GLM 5.4",
+    "url": "https://router.flatkey.ai/v1/chat/completions",
+    "toolCalling": true,
+    "vision": false,
+    "thinking": true,
+    "supportsReasoningEffort": ["high", "low", "max"],
+    "maxInputTokens": 168000,
+    "maxOutputTokens": 32000
+  },
+  {
+    "id": "qwen4-max",
+    "name": "Qwen4 Max",
+    "url": "https://router.flatkey.ai/v1/chat/completions",
+    "toolCalling": true,
+    "vision": false,
+    "thinking": true,
+    "maxInputTokens": 168000,
+    "maxOutputTokens": 32000
+  },
+  {
+    "id": "kimi-k3.1-pro",
+    "name": "Kimi K3.1 Pro",
+    "url": "https://router.flatkey.ai/v1/chat/completions",
+    "toolCalling": true,
+    "vision": false,
+    "thinking": true,
+    "modelOptions": { "temperature": null, "top_p": null },
+    "maxInputTokens": 168000,
+    "maxOutputTokens": 32000
+  }
+]
+```
+
+Deixe a linha `apiKey` como o VS Code escreveu. Ela aponta para a sua chave, que fica no armazenamento seguro do VS Code. A chave em si não está nesse arquivo.
+
+## Passo 3: Teste a conexão
+
+1. Abra o chat e confira se aparece **Local** embaixo da caixa de mensagem.
+2. Escolha **DeepSeek V4.1 Flash** no seletor de modelos.
+3. Envie `Diga oi`.
+
+Se vier uma resposta, a chave e o arquivo estão certos. Se os modelos do Flatkey não aparecerem no seletor, reinicie o VS Code.
+
+Depois abra um projeto e dê uma tarefa pequena ao agente, como `Explique o que este projeto faz`.
+
+## Ajuste a configuração
+
+- **Sempre começar com o Local**: toda vez que você abre o VS Code, o chat volta para o **Copilot**. Para ficar no **Local**, desligue `chat.defaultToCopilotHarness` e `chat.editor.preferCopilotHarness` nas configurações.
+- **Esforço de raciocínio**: o DeepSeek V4.1 Flash e o GLM 5.4 têm a opção **Effort Level** no seletor de modelos. **Low** responde mais rápido e usa menos tokens.
+- **Conversas mais longas**: o arquivo define 200.000 tokens para cada modelo, somando entrada e saída. A cada passo, o VS Code envia a conversa de novo, então uma janela menor deixa os chats longos mais baratos. O DeepSeek V4.1 Flash lê até 1 milhão de tokens. Aumente o `maxInputTokens` dele se o seu projeto precisar.
+- **Mais modelos**: copie um bloco e troque `id` e `name`. Os ids estão em [flatkey.ai/pt/models](https://flatkey.ai/pt/models). O agente precisa de um modelo que saiba chamar ferramentas. Para abrir o arquivo de novo, execute **Chat: Open Language Models (JSON)**.
+- **Títulos de chat e mensagens de commit**: o VS Code usa os modelos do próprio GitHub Copilot para isso. Para usar o seu modelo do Flatkey, mude `chat.byokUtilityModelDefault` para **Main Agent Model** nas configurações.
+
+As sugestões que aparecem enquanto você digita não fazem parte do chat. Elas continuam vindo do GitHub Copilot e precisam de uma conta do GitHub.
+
+## Quanto custa
+
+Preços em 24 de dezembro de 2026, em dólares, por 1 milhão de tokens:
+
+| Modelo | Entrada | Entrada em cache | Saída |
+| - | - | - | - |
+| DeepSeek V4.1 Flash | US$ 0,12 | US$ 0,0024 | US$ 0,48 |
+| GLM 5.4 | US$ 1,12 | US$ 0,208 | US$ 3,52 |
+| Qwen4 Max | US$ 1,20 | US$ 0,06 | US$ 3,60 |
+| Kimi K3.1 Pro | US$ 2,00 | US$ 0,20 | US$ 10,00 |
+
+O DeepSeek V4.1 Flash custa o dobro no horário de pico: das 01:00 às 04:00 e das 06:00 às 10:00 UTC, de segunda a sexta, menos nos feriados da China. No horário de Brasília, isso é das 22h à 1h (de domingo a quinta) e das 3h às 7h (de segunda a sexta). Todos os preços atuais estão em [flatkey.ai/pt/models](https://flatkey.ai/pt/models).
+
+Cada requisição aparece com tokens e custo em **Registros de uso** no [Console do Flatkey](https://console.flatkey.ai/usage-logs/common).
+
+## Erros comuns e soluções
+
+| O que aparece | Causa provável | O que fazer |
+| - | - | - |
+| "Quota Exceeded" | O seu saldo acabou, ou é pequeno demais para uma resposta longa | [Recarregue](https://console.flatkey.ai/wallet) |
+| "Invalid token" ou "Token inválido" | A chave tem um erro, está incompleta ou foi excluída | Copie a chave de novo ou crie outra em [Chaves de API](https://console.flatkey.ai/keys). Execute **Chat: Manage Language Models**, clique com o botão direito em um modelo do Flatkey e escolha **Update API Key** |
+| O VS Code pede para entrar no GitHub | O chat está em **Copilot** | Troque para **Local** embaixo da caixa de mensagem |
+| "The resource was not found" | Há um erro de digitação em um `id` ou em uma `url` | Compare os dois com a lista do passo 2 |
+| Nenhum modelo do Flatkey no seletor de modelos | O chat está em **Copilot**, o VS Code ainda não leu o arquivo, ou falta uma vírgula ou uma chave `}` | Troque o chat para **Local**. Se os modelos ainda não aparecerem, confira o arquivo, salve e reinicie o VS Code |
+| **Add Models** não pode ser clicado | O chat está em **Copilot** em uma janela remota (SSH, WSL ou contêiner), ou a sua empresa administra o seu plano do Copilot | Troque o chat para **Local**. No plano da empresa, peça ao administrador para permitir **Bring Your Own Language Model Key in VS Code** |
+
+Para ver mais opções, leia o [guia do VS Code sobre provedores de modelos](https://code.visualstudio.com/docs/agent-customization/model-providers) (em inglês).
+
+<Note>
+  O VS Code é um produto da Microsoft, e o GitHub Copilot é um produto do GitHub. O Flatkey é um serviço independente e não faz parte de nenhum dos dois.
+</Note>
