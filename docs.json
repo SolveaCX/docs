@@ -400,7 +400,8 @@
                       "guides/wan-3",
                       "guides/minimax-h3"
                     ]
-                  }
+                  },
+                  "guides/jev"
                 ]
               },
               {
@@ -807,7 +808,8 @@
                       "pt/guides/seedance",
                       "pt/guides/minimax-h3"
                     ]
-                  }
+                  },
+                  "pt/guides/jev"
                 ]
               },
               {
