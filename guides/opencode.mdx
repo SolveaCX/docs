@@ -14,11 +14,11 @@ description: "Add Flatkey to OpenCode with one settings file and keep coding on 
 
 - OpenCode, version 1 or 2.
 - A Flatkey account with some balance.
-- A Flatkey API key. Keys start with `sk-fk-`.
+- A Flatkey API key. Keys start with `sk-`.
 
 ## Step 1: Create the settings file
 
-Save this file as `~/.config/opencode/opencode.json` and replace `sk-fk-...` with your key:
+Save this file as `~/.config/opencode/opencode.json` and replace `sk-...` with your key:
 
 ```json ~/.config/opencode/opencode.json
 {
@@ -30,7 +30,7 @@ Save this file as `~/.config/opencode/opencode.json` and replace `sk-fk-...` wit
       "name": "Flatkey",
       "options": {
         "baseURL": "https://router.flatkey.ai/v1",
-        "apiKey": "sk-fk-..."
+        "apiKey": "sk-..."
       },
       "models": {
         "deepseek-v4-1-flash-1214": { "name": "DeepSeek V4.1 Flash", "limit": { "context": 200000, "output": 32000 } },

@@ -9,10 +9,10 @@ Flatkey API へのすべてのリクエストには、`Authorization` ヘッダ�
 ## ヘッダー形式
 
 ```http
-Authorization: Bearer sk-fk-your-api-key
+Authorization: Bearer sk-your-api-key
 ```
 
-Flatkey の API キーは `sk-fk-` から始まります。キーは大文字・小文字を区別するため、生成されたとおりに正確に渡す必要があります。
+Flatkey の API キーは `sk-` から始まります。キーは大文字・小文字を区別するため、生成されたとおりに正確に渡す必要があります。
 
 ## リクエスト例
 
@@ -39,7 +39,7 @@ curl https://router.flatkey.ai/v1/chat/completions \
 
 | HTTP ステータス | 条件 | 対処法 |
 |---|---|---|
-| `401 Unauthorized` | リクエストにキーがない | `Authorization: Bearer sk-fk-...` ヘッダーを追加する |
+| `401 Unauthorized` | リクエストにキーがない | `Authorization: Bearer sk-...` ヘッダーを追加する |
 | `401 Unauthorized` | キーが無効または失効している | コンソールで新しいキーを生成する |
 | `402` または `403`、`code` は `insufficient_user_quota` | 残高またはキーの上限を使い切っている | [請求書](https://console.flatkey.ai/wallet) でチャージするか、[APIキー](https://console.flatkey.ai/keys) で上限を上げてください |
 | `403 Forbidden` | キーにモデルへのアクセス権がない | コンソールでキーのアクセス権限を確認する |

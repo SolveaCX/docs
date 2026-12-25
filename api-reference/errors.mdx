@@ -45,7 +45,7 @@ The request has no valid API key. An empty balance is not a `401`: see `insuffic
 
 | `message` | Fix |
 |---|---|
-| `Token not provided` | Send the header `Authorization: Bearer sk-fk-...`. |
+| `Token not provided` | Send the header `Authorization: Bearer sk-...`. |
 | `Invalid token` | Check the key for typos, or create a new one in [API Keys](https://console.flatkey.ai/keys). |
 | `This token has expired` | Create a new key in [API Keys](https://console.flatkey.ai/keys). |
 
@@ -110,7 +110,7 @@ import random
 from openai import OpenAI, RateLimitError, APIStatusError
 
 client = OpenAI(
-    api_key="sk-fk-your-key",
+    api_key="sk-your-key",
     base_url="https://router.flatkey.ai/v1",
 )
 

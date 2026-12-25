@@ -24,15 +24,15 @@ Codex 桌面端与 Codex CLI 读取同一份用户级 Codex 配置。你可以�
 ```powershell Windows PowerShell
 [Environment]::SetEnvironmentVariable(
   "FLATKEY_API_KEY",
-  "sk-fk-...",
+  "sk-...",
   "User"
 )
 ```
 ```bash macOS
-launchctl setenv FLATKEY_API_KEY "sk-fk-..."
+launchctl setenv FLATKEY_API_KEY "sk-..."
 ```
 ```bash Linux
-export FLATKEY_API_KEY="sk-fk-..."
+export FLATKEY_API_KEY="sk-..."
 ```
 </CodeGroup>
 
@@ -101,7 +101,7 @@ wire_api = "responses"
 | 供应商字段 | 值 |
 |---|---|
 | 供应商名称 | `flatkey` |
-| API 密钥 | `sk-fk-...` |
+| API 密钥 | `sk-...` |
 | API 请求地址 | `https://router.flatkey.ai/v1` |
 | 默认模型 | 截图中使用 `gpt-5.6-sol`——请在 [Flatkey 模型目录](https://flatkey.ai/models)中确认当前准确的模型 ID |
 | 上游格式 | **Responses（原生）** |

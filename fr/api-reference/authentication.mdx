@@ -9,10 +9,10 @@ Chaque requête adressée à l'API Flatkey doit inclure une clé API valide dans
 ## Format de l'en-tête
 
 ```http
-Authorization: Bearer sk-fk-your-api-key
+Authorization: Bearer sk-your-api-key
 ```
 
-Les clés API Flatkey commencent par `sk-fk-`. Les clés sont sensibles à la casse et doivent être transmises exactement telles qu'elles ont été générées.
+Les clés API Flatkey commencent par `sk-`. Les clés sont sensibles à la casse et doivent être transmises exactement telles qu'elles ont été générées.
 
 ## Exemple de requête
 
@@ -39,7 +39,7 @@ Si vous perdez une clé, recopiez-la depuis la liste sur la même page. Une clé
 
 | Statut HTTP | Condition | Résolution |
 |---|---|---|
-| `401 Unauthorized` | La clé est absente de la requête | Ajoutez l'en-tête `Authorization: Bearer sk-fk-...` |
+| `401 Unauthorized` | La clé est absente de la requête | Ajoutez l'en-tête `Authorization: Bearer sk-...` |
 | `401 Unauthorized` | La clé est invalide ou révoquée | Générez une nouvelle clé depuis la console |
 | `402` ou `403`, `code` `insufficient_user_quota` | Le solde ou la limite de la clé est épuisé | Rechargez dans [Factures](https://console.flatkey.ai/wallet) ou augmentez la limite dans [Clés API](https://console.flatkey.ai/keys) |
 | `403 Forbidden` | La clé n'a pas accès au modèle | Vérifiez les permissions de la clé dans la console |

@@ -45,7 +45,7 @@ Flatkey возвращает стандартные HTTP-коды состоян
 
 | `message` | Решение |
 |---|---|
-| `Token not provided` | Отправьте заголовок `Authorization: Bearer sk-fk-...`. |
+| `Token not provided` | Отправьте заголовок `Authorization: Bearer sk-...`. |
 | `Invalid token` | Проверьте, нет ли в ключе опечаток, или создайте новый в разделе [Ключи API](https://console.flatkey.ai/keys). |
 | `This token has expired` | Создайте новый ключ в разделе [Ключи API](https://console.flatkey.ai/keys). |
 
@@ -110,7 +110,7 @@ import random
 from openai import OpenAI, RateLimitError, APIStatusError
 
 client = OpenAI(
-    api_key="sk-fk-your-key",
+    api_key="sk-your-key",
     base_url="https://router.flatkey.ai/v1",
 )
 

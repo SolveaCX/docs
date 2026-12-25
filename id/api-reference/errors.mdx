@@ -45,7 +45,7 @@ Permintaan tidak memiliki kunci API yang valid. Saldo kosong bukan `401`: lihat 
 
 | `message` | Perbaikan |
 |---|---|
-| `Token not provided` | Kirim header `Authorization: Bearer sk-fk-...`. |
+| `Token not provided` | Kirim header `Authorization: Bearer sk-...`. |
 | `Invalid token` | Periksa apakah kunci disalin dengan benar, atau buat kunci baru di [API Keys](https://console.flatkey.ai/keys). |
 | `This token has expired` | Buat kunci baru di [API Keys](https://console.flatkey.ai/keys). |
 
@@ -110,7 +110,7 @@ import random
 from openai import OpenAI, RateLimitError, APIStatusError
 
 client = OpenAI(
-    api_key="sk-fk-your-key",
+    api_key="sk-your-key",
     base_url="https://router.flatkey.ai/v1",
 )
 

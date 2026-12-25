@@ -31,7 +31,7 @@ wire_api = "responses"
 Sau đó đặt khóa của bạn. Thêm dòng này vào shell profile (`~/.bashrc`, `~/.zshrc`) để giữ lại thiết lập:
 
 ```bash
-export FLATKEY_API_KEY="sk-fk-..."
+export FLATKEY_API_KEY="sk-..."
 ```
 
 <Note>
@@ -61,7 +61,7 @@ Chọn **Custom Provider** và thêm một nhà cung cấp với các giá trị
 | Trường | Giá trị |
 |---|---|
 | Provider Name | `flatkey` |
-| API Key | Key Flatkey của bạn, chẳng hạn `sk-fk-...` |
+| API Key | Key Flatkey của bạn, chẳng hạn `sk-...` |
 | API Request URL | `https://router.flatkey.ai/v1` |
 | Default Model | `gpt-5.6-sol` trong ảnh chụp màn hình. Xác nhận và sao chép một ID chính xác hiện tại từ [Model Directory](https://flatkey.ai/models) của Flatkey trước khi sử dụng. |
 | Upstream Format | `Responses (native)` |
@@ -132,7 +132,7 @@ Mở bảng nhà cung cấp Codex trong CC Switch, chọn nhà cung cấp bạn 
 
 | Vấn đề | Cách khắc phục |
 |---|---|
-| Lỗi xác thực hoặc key không hợp lệ | Nhập lại key Flatkey của bạn và xác nhận rằng nó bắt đầu bằng `sk-fk-`. Chỉ hủy thiết lập các giá trị `OPENAI_API_KEY` cũ trước khi kiểm tra lại. |
+| Lỗi xác thực hoặc key không hợp lệ | Nhập lại key Flatkey của bạn và xác nhận rằng nó bắt đầu bằng `sk-`. Chỉ hủy thiết lập các giá trị `OPENAI_API_KEY` cũ trước khi kiểm tra lại. |
 | Lỗi endpoint hoặc kết nối | Đặt **API Request URL** chính xác thành `https://router.flatkey.ai/v1`. Kiểm tra một `OPENAI_BASE_URL` cũ trong shell mới. |
 | Không tìm thấy mô hình hoặc thiếu trong `/model` | Sao chép ID chính xác từ [Model Directory](https://flatkey.ai/models). Trong **Model Mapping**, nhấp **Fetch Models** hoặc **Add Model**, đặt **Menu Display Name**, và nhập ID chính xác làm **Actual Request Model**. Lưu nhà cung cấp, khởi động lại hoàn toàn Codex, và nhập `/model` lại. Bạn cũng có thể đặt ID chính xác làm **Default Model** của nhà cung cấp hoặc truyền nó tạm thời với `codex --model <id>`. |
 | Các yêu cầu sử dụng nhà cung cấp sai | Trở lại bảng nhà cung cấp Codex và kích hoạt **Flatkey**. Kiểm tra xem các giá trị `OPENAI_*` thủ công có trỏ đến nơi khác không. |
@@ -168,7 +168,7 @@ Bảng này dành cho thiết lập thủ công. Nếu bạn dùng CC Switch, h�
 | Vấn đề | Cách khắc phục |
 |---|---|
 | `Missing environment variable: FLATKEY_API_KEY` | Đặt `FLATKEY_API_KEY` trong shell chạy Codex, hoặc thêm vào shell profile và mở terminal mới. |
-| `Invalid token` | Kiểm tra `FLATKEY_API_KEY` chứa toàn bộ khóa Flatkey của bạn. Khóa bắt đầu bằng `sk-fk-`. |
+| `Invalid token` | Kiểm tra `FLATKEY_API_KEY` chứa toàn bộ khóa Flatkey của bạn. Khóa bắt đầu bằng `sk-`. |
 | `model_not_found` | Sao chép đúng ID mô hình từ [Model Directory](https://flatkey.ai/models). |
 | `not implemented` | Mô hình không hỗ trợ Responses API. Hãy chọn mô hình khác. |
 | `insufficient_user_quota` | Nạp thêm số dư trong [Hóa đơn](https://console.flatkey.ai/wallet). |

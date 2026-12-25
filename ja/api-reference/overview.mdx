@@ -17,7 +17,7 @@ https://router.flatkey.ai/v1
 API リクエストには、Bearer トークンとして Flatkey API キーを含める必要があります。
 
 ```
-Authorization: Bearer sk-fk-your-api-key
+Authorization: Bearer sk-your-api-key
 ```
 
 API キーは[コンソール](https://console.flatkey.ai/keys)で生成してください。詳細は[認証](/ja/api-reference/authentication)を参照してください。
@@ -52,7 +52,7 @@ API は OpenAI 互換であるため、公式の OpenAI Python または Node.js
 from openai import OpenAI
 
 client = OpenAI(
-    api_key="sk-fk-your-api-key",
+    api_key="sk-your-api-key",
     base_url="https://router.flatkey.ai/v1",
 )
 ```
@@ -60,7 +60,7 @@ client = OpenAI(
 import OpenAI from "openai";
 
 const client = new OpenAI({
-  apiKey: "sk-fk-your-api-key",
+  apiKey: "sk-your-api-key",
   baseURL: "https://router.flatkey.ai/v1",
 });
 ```

@@ -24,15 +24,15 @@ Simpan kunci tersebut dalam variabel environment pengguna, bukan dengan menulisk
 ```powershell Windows PowerShell
 [Environment]::SetEnvironmentVariable(
   "FLATKEY_API_KEY",
-  "sk-fk-...",
+  "sk-...",
   "User"
 )
 ```
 ```bash macOS
-launchctl setenv FLATKEY_API_KEY "sk-fk-..."
+launchctl setenv FLATKEY_API_KEY "sk-..."
 ```
 ```bash Linux
-export FLATKEY_API_KEY="sk-fk-..."
+export FLATKEY_API_KEY="sk-..."
 ```
 </CodeGroup>
 
@@ -101,7 +101,7 @@ Buka panel **Codex** di CC Switch dan tambahkan **Custom Provider**. Gunakan nil
 | Bidang penyedia | Nilai |
 |---|---|
 | Provider Name | `flatkey` |
-| API Key | `sk-fk-...` |
+| API Key | `sk-...` |
 | API Request URL | `https://router.flatkey.ai/v1` |
 | Default Model | `gpt-5.6-sol` pada tangkapan layar — verifikasi ID pasti yang berlaku saat ini di [Direktori Model Flatkey](https://flatkey.ai/models) |
 | Upstream Format | **Responses (native)** |

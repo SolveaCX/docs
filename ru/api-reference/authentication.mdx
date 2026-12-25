@@ -9,10 +9,10 @@ description: "Аутентифицируйте запросы к Flatkey API, п
 ## Формат заголовка
 
 ```http
-Authorization: Bearer sk-fk-your-api-key
+Authorization: Bearer sk-your-api-key
 ```
 
-Ключи Flatkey API начинаются с `sk-fk-`. Ключи чувствительны к регистру и должны передаваться точно в том виде, в котором были созданы.
+Ключи Flatkey API начинаются с `sk-`. Ключи чувствительны к регистру и должны передаваться точно в том виде, в котором были созданы.
 
 ## Пример запроса
 
@@ -39,7 +39,7 @@ curl https://router.flatkey.ai/v1/chat/completions \
 
 | HTTP-статус | Условие | Решение |
 |---|---|---|
-| `401 Unauthorized` | Ключ отсутствует в запросе | Добавьте заголовок `Authorization: Bearer sk-fk-...` |
+| `401 Unauthorized` | Ключ отсутствует в запросе | Добавьте заголовок `Authorization: Bearer sk-...` |
 | `401 Unauthorized` | Ключ недействителен или отозван | Создайте новый ключ в консоли |
 | `402` или `403`, `code` `insufficient_user_quota` | Закончился баланс или лимит ключа | Пополните баланс в разделе [Счета](https://console.flatkey.ai/wallet) или увеличьте лимит в разделе [Ключи API](https://console.flatkey.ai/keys) |
 | `403 Forbidden` | Ключ не имеет доступа к модели | Проверьте разрешения ключа в консоли |

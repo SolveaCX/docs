@@ -24,15 +24,15 @@ Store the key in a user environment variable instead of writing it into a config
 ```powershell Windows PowerShell
 [Environment]::SetEnvironmentVariable(
   "FLATKEY_API_KEY",
-  "sk-fk-...",
+  "sk-...",
   "User"
 )
 ```
 ```bash macOS
-launchctl setenv FLATKEY_API_KEY "sk-fk-..."
+launchctl setenv FLATKEY_API_KEY "sk-..."
 ```
 ```bash Linux
-export FLATKEY_API_KEY="sk-fk-..."
+export FLATKEY_API_KEY="sk-..."
 ```
 </CodeGroup>
 
@@ -101,7 +101,7 @@ Open the **Codex** panel in CC Switch and add a **Custom Provider**. Use the fol
 | Provider field | Value |
 |---|---|
 | Provider Name | `flatkey` |
-| API Key | `sk-fk-...` |
+| API Key | `sk-...` |
 | API Request URL | `https://router.flatkey.ai/v1` |
 | Default Model | `gpt-5.6-sol` in the screenshot — verify a current exact ID in the [Flatkey Model Directory](https://flatkey.ai/models) |
 | Upstream Format | **Responses (native)** |

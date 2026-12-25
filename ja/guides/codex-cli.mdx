@@ -31,7 +31,7 @@ wire_api = "responses"
 次に、キーを設定します。設定を残すには、この行をシェルプロファイル（`~/.bashrc`、`~/.zshrc`）に追加します。
 
 ```bash
-export FLATKEY_API_KEY="sk-fk-..."
+export FLATKEY_API_KEY="sk-..."
 ```
 
 <Note>
@@ -61,7 +61,7 @@ CC Switchで**Codex**を選択します。これにより、新しいCodexセッ
 | フィールド | 値 |
 |---|---|
 | Provider Name | `flatkey` |
-| API Key | あなたのFlatkeyキー（例：`sk-fk-...`） |
+| API Key | あなたのFlatkeyキー（例：`sk-...`） |
 | API Request URL | `https://router.flatkey.ai/v1` |
 | Default Model | スクリーンショットでは`gpt-5.6-sol`。使用前にFlatkeyの[モデルディレクトリ](https://flatkey.ai/models)で現行の正確なIDを確認しコピーしてください。 |
 | Upstream Format | `Responses (native)` |
@@ -132,7 +132,7 @@ CC SwitchでCodexプロバイダーパネルを開き、使用したいプロバ
 
 | 問題 | 対処法 |
 |---|---|
-| 認証エラーまたは無効なキーエラー | Flatkeyキーを再入力し、`sk-fk-`で始まっていることを確認してください。再テストする前に、古い`OPENAI_API_KEY`の値のみを解除してください。 |
+| 認証エラーまたは無効なキーエラー | Flatkeyキーを再入力し、`sk-`で始まっていることを確認してください。再テストする前に、古い`OPENAI_API_KEY`の値のみを解除してください。 |
 | エンドポイントまたは接続エラー | **API Request URL**を`https://router.flatkey.ai/v1`と正確に設定してください。新しいシェルに古い`OPENAI_BASE_URL`が残っていないか確認してください。 |
 | モデルが見つからない、または`/model`に表示されない | [モデルディレクトリ](https://flatkey.ai/models)から正確なIDをコピーしてください。**Model Mapping**で**Fetch Models**または**Add Model**をクリックし、**Menu Display Name**を設定して、**Actual Request Model**に正確なIDを入力します。プロバイダーを保存し、Codexを完全に再起動してから、再度`/model`と入力してください。または、正確なIDをプロバイダーの**Default Model**に設定するか、`codex --model <id>`で一時的に渡すこともできます。 |
 | リクエストが間違ったプロバイダーを使用している | Codexプロバイダーパネルに戻り、**Flatkey**をアクティブ化してください。手動で設定した`OPENAI_*`の値が他を指していないか確認してください。 |
@@ -168,7 +168,7 @@ Codexコマンドを実行してから、[使用ログ](https://console.flatkey.
 | 問題 | 対処法 |
 |---|---|
 | `Missing environment variable: FLATKEY_API_KEY` | Codexを実行するシェルで`FLATKEY_API_KEY`を設定するか、シェルプロファイルに追加して新しいターミナルを開いてください。 |
-| `Invalid token` | `FLATKEY_API_KEY`にFlatkeyキー全体が入っていることを確認してください。キーは`sk-fk-`で始まります。 |
+| `Invalid token` | `FLATKEY_API_KEY`にFlatkeyキー全体が入っていることを確認してください。キーは`sk-`で始まります。 |
 | `model_not_found` | [モデルディレクトリ](https://flatkey.ai/models)から正確なモデルIDをコピーしてください。 |
 | `not implemented` | このモデルはResponses APIに対応していません。別のモデルを選んでください。 |
 | `insufficient_user_quota` | [請求書](https://console.flatkey.ai/wallet)で残高をチャージしてください。 |

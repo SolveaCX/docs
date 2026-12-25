@@ -17,7 +17,7 @@ https://router.flatkey.ai/v1
 Les requêtes API doivent inclure votre clé API Flatkey en tant que token Bearer :
 
 ```
-Authorization: Bearer sk-fk-your-api-key
+Authorization: Bearer sk-your-api-key
 ```
 
 Générez votre clé API dans la [console](https://console.flatkey.ai/keys). Consultez [Authentification](/fr/api-reference/authentication) pour tous les détails.
@@ -52,7 +52,7 @@ L'API étant compatible OpenAI, vous pouvez utiliser le SDK officiel OpenAI pour
 from openai import OpenAI
 
 client = OpenAI(
-    api_key="sk-fk-your-api-key",
+    api_key="sk-your-api-key",
     base_url="https://router.flatkey.ai/v1",
 )
 ```
@@ -60,7 +60,7 @@ client = OpenAI(
 import OpenAI from "openai";
 
 const client = new OpenAI({
-  apiKey: "sk-fk-your-api-key",
+  apiKey: "sk-your-api-key",
   baseURL: "https://router.flatkey.ai/v1",
 });
 ```

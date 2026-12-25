@@ -17,14 +17,14 @@ Anthropicの Claude Code は、ターミナルで動作するエージェント�
 
 ```bash
 export ANTHROPIC_BASE_URL="https://router.flatkey.ai"
-export ANTHROPIC_API_KEY="sk-fk-your-flatkey-key"
+export ANTHROPIC_API_KEY="sk-your-flatkey-key"
 ```
 
 設定を永続化するには、シェルプロファイルに追加してください:
 
 ```bash ~/.zshrc
 export ANTHROPIC_BASE_URL="https://router.flatkey.ai"
-export ANTHROPIC_API_KEY="sk-fk-your-flatkey-key"
+export ANTHROPIC_API_KEY="sk-your-flatkey-key"
 ```
 
 <Warning>
@@ -38,7 +38,7 @@ export ANTHROPIC_API_KEY="sk-fk-your-flatkey-key"
 1. CC Switch を開き、**Claude Code** を選択します。
 2. `Flatkey` という名前の**カスタムプロバイダー**を追加します。
 3. ベースURLに `https://router.flatkey.ai` を設定します（末尾の `/v1` は不要です）。
-4. FlatKeyのAPIキー（`sk-fk-...`）を入力し、プロバイダーを有効化します。
+4. FlatKeyのAPIキー（`sk-...`）を入力し、プロバイダーを有効化します。
 5. Claude Code を完全に終了して再起動し、プロバイダー設定を再読み込みします。
 6. 小さなリクエストを送信したあと、[Flatkey Console](https://console.flatkey.ai/usage-logs/common) の**使用ログ**で確認します。
 
@@ -86,7 +86,7 @@ Sonnetを使用した典型的なClaude Codeセッション（入力トークン
 
 | 問題 | 対処法 |
 |---|---|
-| `Authentication failed` | `ANTHROPIC_API_KEY` がFlatKeyのキー（`sk-fk-...`）であることを確認してください |
+| `Authentication failed` | `ANTHROPIC_API_KEY` がFlatKeyのキー（`sk-...`）であることを確認してください |
 | `Could not connect` | `ANTHROPIC_BASE_URL` が `https://router.flatkey.ai` に設定されていることを確認してください |
 | `Insufficient balance` | [console.flatkey.ai](https://console.flatkey.ai) でクレジットを追加してください |
 | リクエストがダッシュボードに表示されない | 環境変数が現在のシェルでエクスポートされているか確認してください |

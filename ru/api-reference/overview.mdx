@@ -17,7 +17,7 @@ https://router.flatkey.ai/v1
 Запросы к API должны включать ваш API-ключ Flatkey в виде Bearer-токена:
 
 ```
-Authorization: Bearer sk-fk-your-api-key
+Authorization: Bearer sk-your-api-key
 ```
 
 Создайте API-ключ в [консоли](https://console.flatkey.ai/keys). Подробности см. в разделе [Аутентификация](/ru/api-reference/authentication).
@@ -52,7 +52,7 @@ Authorization: Bearer sk-fk-your-api-key
 from openai import OpenAI
 
 client = OpenAI(
-    api_key="sk-fk-your-api-key",
+    api_key="sk-your-api-key",
     base_url="https://router.flatkey.ai/v1",
 )
 ```
@@ -60,7 +60,7 @@ client = OpenAI(
 import OpenAI from "openai";
 
 const client = new OpenAI({
-  apiKey: "sk-fk-your-api-key",
+  apiKey: "sk-your-api-key",
   baseURL: "https://router.flatkey.ai/v1",
 });
 ```

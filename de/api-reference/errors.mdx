@@ -45,7 +45,7 @@ Die Anfrage enthält keinen gültigen API-Schlüssel. Ein leeres Guthaben ist ke
 
 | `message` | Lösung |
 |---|---|
-| `Token not provided` | Senden Sie den Header `Authorization: Bearer sk-fk-...`. |
+| `Token not provided` | Senden Sie den Header `Authorization: Bearer sk-...`. |
 | `Invalid token` | Prüfen Sie den Schlüssel auf Tippfehler oder erstellen Sie unter [API Keys](https://console.flatkey.ai/keys) einen neuen. |
 | `This token has expired` | Erstellen Sie unter [API Keys](https://console.flatkey.ai/keys) einen neuen Schlüssel. |
 
@@ -110,7 +110,7 @@ import random
 from openai import OpenAI, RateLimitError, APIStatusError
 
 client = OpenAI(
-    api_key="sk-fk-your-key",
+    api_key="sk-your-key",
     base_url="https://router.flatkey.ai/v1",
 )
 

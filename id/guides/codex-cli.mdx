@@ -31,7 +31,7 @@ Letakkan dua baris pertama di awal file, sebelum `[bagian]` apa pun. `model` mem
 Lalu atur kunci Anda. Tambahkan baris ini ke profil shell Anda (`~/.bashrc`, `~/.zshrc`) agar tetap tersimpan:
 
 ```bash
-export FLATKEY_API_KEY="sk-fk-..."
+export FLATKEY_API_KEY="sk-..."
 ```
 
 <Note>
@@ -61,7 +61,7 @@ Pilih **Custom Provider** dan tambahkan penyedia dengan nilai-nilai ini:
 | Kolom | Nilai |
 |---|---|
 | Provider Name | `flatkey` |
-| API Key | Kunci Flatkey Anda, seperti `sk-fk-...` |
+| API Key | Kunci Flatkey Anda, seperti `sk-...` |
 | API Request URL | `https://router.flatkey.ai/v1` |
 | Default Model | `gpt-5.6-sol` pada tangkapan layar. Konfirmasi dan salin ID persis terkini dari [Direktori Model](https://flatkey.ai/models) Flatkey sebelum digunakan. |
 | Upstream Format | `Responses (native)` |
@@ -132,7 +132,7 @@ Buka panel penyedia Codex di CC Switch, pilih penyedia yang Anda inginkan, dan a
 
 | Masalah | Perbaikan |
 |---|---|
-| Kesalahan autentikasi atau kunci tidak valid | Masukkan ulang kunci Flatkey Anda dan konfirmasi bahwa kunci tersebut dimulai dengan `sk-fk-`. Batalkan hanya nilai `OPENAI_API_KEY` yang usang sebelum menguji lagi. |
+| Kesalahan autentikasi atau kunci tidak valid | Masukkan ulang kunci Flatkey Anda dan konfirmasi bahwa kunci tersebut dimulai dengan `sk-`. Batalkan hanya nilai `OPENAI_API_KEY` yang usang sebelum menguji lagi. |
 | Kesalahan endpoint atau koneksi | Atur **API Request URL** persis ke `https://router.flatkey.ai/v1`. Periksa adanya `OPENAI_BASE_URL` yang usang di shell baru. |
 | Model tidak ditemukan atau tidak ada di `/model` | Salin ID persis dari [Direktori Model](https://flatkey.ai/models). Di **Model Mapping**, klik **Fetch Models** atau **Add Model**, atur **Menu Display Name**, dan masukkan ID persis sebagai **Actual Request Model**. Simpan penyedia, mulai ulang Codex secara penuh, dan masukkan `/model` lagi. Anda juga dapat mengatur ID persis sebagai **Default Model** penyedia atau meneruskannya secara sementara dengan `codex --model <id>`. |
 | Permintaan menggunakan penyedia yang salah | Kembali ke panel penyedia Codex dan aktifkan **Flatkey**. Periksa bahwa nilai `OPENAI_*` manual tidak mengarah ke tempat lain. |
@@ -168,7 +168,7 @@ Tabel ini untuk pengaturan manual. Jika Anda memakai CC Switch, lihat [Pemecahan
 | Masalah | Perbaikan |
 |---|---|
 | `Missing environment variable: FLATKEY_API_KEY` | Atur `FLATKEY_API_KEY` di shell yang menjalankan Codex, atau tambahkan ke profil shell Anda dan buka terminal baru. |
-| `Invalid token` | Pastikan `FLATKEY_API_KEY` berisi kunci Flatkey Anda secara lengkap. Kunci dimulai dengan `sk-fk-`. |
+| `Invalid token` | Pastikan `FLATKEY_API_KEY` berisi kunci Flatkey Anda secara lengkap. Kunci dimulai dengan `sk-`. |
 | `model_not_found` | Salin ID model yang persis dari [Direktori Model](https://flatkey.ai/models). |
 | `not implemented` | Model tidak mendukung Responses API. Pilih model lain. |
 | `insufficient_user_quota` | Isi ulang saldo Anda di [Billing](https://console.flatkey.ai/wallet). |

@@ -17,7 +17,7 @@ https://router.flatkey.ai/v1
 API 请求必须将 Flatkey API 密钥作为 Bearer token 传入：
 
 ```
-Authorization: Bearer sk-fk-your-api-key
+Authorization: Bearer sk-your-api-key
 ```
 
 请在[控制台](https://console.flatkey.ai/keys?lng=zh)中生成 API 密钥。完整说明请参阅[认证](/zh/api-reference/authentication)。
@@ -52,7 +52,7 @@ Authorization: Bearer sk-fk-your-api-key
 from openai import OpenAI
 
 client = OpenAI(
-    api_key="sk-fk-your-api-key",
+    api_key="sk-your-api-key",
     base_url="https://router.flatkey.ai/v1",
 )
 ```
@@ -60,7 +60,7 @@ client = OpenAI(
 import OpenAI from "openai";
 
 const client = new OpenAI({
-  apiKey: "sk-fk-your-api-key",
+  apiKey: "sk-your-api-key",
   baseURL: "https://router.flatkey.ai/v1",
 });
 ```

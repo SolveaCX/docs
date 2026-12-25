@@ -18,14 +18,14 @@ Flatkey MCP 服务器为任何 MCP 客户端提供五个图片和视频生成工
 ## 前置条件
 
 - Node.js 20 或更高版本
-- 一个 Flatkey API Key（`sk-fk-...`）。在 [Flatkey 控制台](https://console.flatkey.ai/keys)创建
+- 一个 Flatkey API Key（`sk-...`）。在 [Flatkey 控制台](https://console.flatkey.ai/keys)创建
 
 ## 把服务器添加到客户端
 
 <Tabs>
   <Tab title="Claude Code">
     ```bash
-    claude mcp add flatkey -e FLATKEY_API_KEY=sk-fk-your-flatkey-key -- npx -y @flatkey-ai/mcp
+    claude mcp add flatkey -e FLATKEY_API_KEY=sk-your-flatkey-key -- npx -y @flatkey-ai/mcp
     ```
   </Tab>
   <Tab title="Claude Desktop">
@@ -40,7 +40,7 @@ Flatkey MCP 服务器为任何 MCP 客户端提供五个图片和视频生成工
         "flatkey": {
           "command": "npx",
           "args": ["-y", "@flatkey-ai/mcp"],
-          "env": { "FLATKEY_API_KEY": "sk-fk-your-flatkey-key" }
+          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
         }
       }
     }
@@ -53,7 +53,7 @@ Flatkey MCP 服务器为任何 MCP 客户端提供五个图片和视频生成工
         "flatkey": {
           "command": "npx",
           "args": ["-y", "@flatkey-ai/mcp"],
-          "env": { "FLATKEY_API_KEY": "sk-fk-your-flatkey-key" }
+          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
         }
       }
     }
@@ -64,7 +64,7 @@ Flatkey MCP 服务器为任何 MCP 客户端提供五个图片和视频生成工
     [mcp_servers.flatkey]
     command = "npx"
     args = ["-y", "@flatkey-ai/mcp"]
-    env = { FLATKEY_API_KEY = "sk-fk-your-flatkey-key" }
+    env = { FLATKEY_API_KEY = "sk-your-flatkey-key" }
     ```
   </Tab>
 </Tabs>
@@ -80,13 +80,13 @@ Flatkey MCP 服务器为任何 MCP 客户端提供五个图片和视频生成工
     1. 打开 **Customize**，进入 **Connectors**。点击 **+ Add**，再点 **Add custom connector**。
     2. 名称填 `Flatkey`，URL 填 `https://console.flatkey.ai/mcp`。
     3. 在 **Authentication** 下选择 **No sign in**。
-    4. 在 **Request headers** 下添加 `Authorization`，值填 `Bearer sk-fk-your-flatkey-key`。
+    4. 在 **Request headers** 下添加 `Authorization`，值填 `Bearer sk-your-flatkey-key`。
     5. 点击 **Add**。在对话里打开 **+** 菜单，选择 **Connectors**，把 Flatkey 打开。
   </Tab>
   <Tab title="Claude Code">
     ```bash
     claude mcp add --transport http flatkey https://console.flatkey.ai/mcp \
-      --header "Authorization: Bearer sk-fk-your-flatkey-key"
+      --header "Authorization: Bearer sk-your-flatkey-key"
     ```
   </Tab>
   <Tab title="Cursor">
@@ -95,7 +95,7 @@ Flatkey MCP 服务器为任何 MCP 客户端提供五个图片和视频生成工
       "mcpServers": {
         "flatkey": {
           "url": "https://console.flatkey.ai/mcp",
-          "headers": { "Authorization": "Bearer sk-fk-your-flatkey-key" }
+          "headers": { "Authorization": "Bearer sk-your-flatkey-key" }
         }
       }
     }
@@ -203,7 +203,7 @@ Flatkey MCP 服务器为任何 MCP 客户端提供五个图片和视频生成工
 
 ```json
 "env": {
-  "FLATKEY_API_KEY": "sk-fk-your-flatkey-key",
+  "FLATKEY_API_KEY": "sk-your-flatkey-key",
   "FLATKEY_OUTPUT_DIR": "~/Pictures/flatkey"
 }
 ```

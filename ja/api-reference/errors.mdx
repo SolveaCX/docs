@@ -45,7 +45,7 @@ Flatkey は標準的な HTTP ステータスコードと、何が問題だった
 
 | `message` | 対処法 |
 |---|---|
-| `Token not provided` | `Authorization: Bearer sk-fk-...` ヘッダーを送信してください。 |
+| `Token not provided` | `Authorization: Bearer sk-...` ヘッダーを送信してください。 |
 | `Invalid token` | キーに入力ミスがないか確認するか、[APIキー](https://console.flatkey.ai/keys) で新しいキーを作成してください。 |
 | `This token has expired` | [APIキー](https://console.flatkey.ai/keys) で新しいキーを作成してください。 |
 
@@ -110,7 +110,7 @@ import random
 from openai import OpenAI, RateLimitError, APIStatusError
 
 client = OpenAI(
-    api_key="sk-fk-your-key",
+    api_key="sk-your-key",
     base_url="https://router.flatkey.ai/v1",
 )
 

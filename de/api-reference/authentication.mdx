@@ -9,10 +9,10 @@ Jede Anfrage an die Flatkey API muss einen gültigen API-Schlüssel im `Authoriz
 ## Header-Format
 
 ```http
-Authorization: Bearer sk-fk-your-api-key
+Authorization: Bearer sk-your-api-key
 ```
 
-Flatkey API-Schlüssel beginnen mit `sk-fk-`. Schlüssel unterscheiden Groß- und Kleinschreibung und müssen exakt so übergeben werden, wie sie generiert wurden.
+Flatkey API-Schlüssel beginnen mit `sk-`. Schlüssel unterscheiden Groß- und Kleinschreibung und müssen exakt so übergeben werden, wie sie generiert wurden.
 
 ## Beispielanfrage
 
@@ -39,7 +39,7 @@ Wenn Sie einen Schlüssel verlieren, kopieren Sie ihn erneut aus der Liste auf d
 
 | HTTP-Status | Bedingung | Lösung |
 |---|---|---|
-| `401 Unauthorized` | Schlüssel fehlt in der Anfrage | `Authorization: Bearer sk-fk-...`-Header hinzufügen |
+| `401 Unauthorized` | Schlüssel fehlt in der Anfrage | `Authorization: Bearer sk-...`-Header hinzufügen |
 | `401 Unauthorized` | Schlüssel ist ungültig oder widerrufen | Neuen Schlüssel in der Konsole generieren |
 | `402` oder `403`, `code` `insufficient_user_quota` | Guthaben oder Limit des Schlüssels ist aufgebraucht | In [Billing](https://console.flatkey.ai/wallet) aufladen oder das Limit in [API Keys](https://console.flatkey.ai/keys) erhöhen |
 | `403 Forbidden` | Schlüssel hat keinen Modellzugriff | Schlüsselberechtigungen in der Konsole prüfen |

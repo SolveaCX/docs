@@ -9,10 +9,10 @@ description: "在 Authorization 请求头中将 API 密钥作为 Bearer token �
 ## 请求头格式
 
 ```http
-Authorization: Bearer sk-fk-your-api-key
+Authorization: Bearer sk-your-api-key
 ```
 
-Flatkey API 密钥以 `sk-fk-` 开头。密钥区分大小写，必须与生成时完全一致。
+Flatkey API 密钥以 `sk-` 开头。密钥区分大小写，必须与生成时完全一致。
 
 ## 请求示例
 
@@ -39,7 +39,7 @@ curl https://router.flatkey.ai/v1/chat/completions \
 
 | HTTP 状态 | 情况 | 解决方法 |
 |---|---|---|
-| `401 Unauthorized` | 请求中缺少密钥 | 添加 `Authorization: Bearer sk-fk-...` 请求头 |
+| `401 Unauthorized` | 请求中缺少密钥 | 添加 `Authorization: Bearer sk-...` 请求头 |
 | `401 Unauthorized` | 密钥无效或已撤销 | 在控制台中生成新密钥 |
 | `402` 或 `403`，`code` 为 `insufficient_user_quota` | 余额或密钥额度已用完 | 在[账单](https://console.flatkey.ai/wallet?lng=zh)中充值，或在[API 密钥](https://console.flatkey.ai/keys?lng=zh)中提高额度 |
 | `403 Forbidden` | 密钥无权访问模型 | 在控制台中检查密钥权限 |
