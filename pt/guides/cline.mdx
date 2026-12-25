@@ -1,0 +1,140 @@
+---
+title: "Use o DeepSeek no Cline com uma chave do Flatkey"
+sidebarTitle: "Cline"
+description: "Conecte o Cline ao DeepSeek V4.1 Flash, ao GLM 5.4, ao Kimi K3.1 Pro e a outros modelos com a sua própria chave, e saia do ClinePass antes de 15 de janeiro de 2027. Você paga pelos tokens que usa, sem plano mensal."
+---
+
+O [Cline](https://github.com/cline/cline) é um agente de programação de código aberto para o VS Code, as IDEs da JetBrains e o terminal. Ele funciona com qualquer provedor que você conectar. Com uma chave do Flatkey, você usa o Cline com modelos DeepSeek, GLM, Qwen, Kimi e MiniMax e paga só pelos tokens que usar.
+
+<Warning>
+  O ClinePass e os créditos do Cline acabam em 15 de janeiro de 2027. Depois desse dia, uma tarefa que ainda usa um deles para e pede que você escolha outro provedor. O Cline em si continua gratuito, e as suas tarefas e configurações ficam. Se você usa o ClinePass hoje, [ache primeiro o ID do seu modelo](#ache-o-seu-modelo-do-clinepass).
+</Warning>
+
+<Card title="Criar uma chave do Flatkey" icon="key" href="https://console.flatkey.ai/sign-up?redirect=%2Fkeys&lng=pt&utm_source=docs&utm_medium=guide&utm_campaign=docs_cline_pt">
+  Contas novas ganham créditos extras no primeiro pagamento, até 31 de dezembro de 2026. O console mostra quanto você paga e quanto recebe.
+</Card>
+
+## O que você precisa
+
+- Cline no VS Code, em uma IDE da JetBrains ou no terminal. Os nomes de botões e campos deste guia são da versão 4.1.30 (dezembro de 2026), em inglês. Atualize o Cline antes de começar.
+- Uma conta Flatkey com saldo. Você pode pagar com Pix ou cartão.
+- Uma chave de API do Flatkey. As chaves começam com `sk-fk-`.
+
+<Tip>
+  Crie uma chave separada para o Cline e dê a ela um limite de crédito próprio em **Chaves de API**. Quando o limite acaba, a chave para, e o resto do seu saldo fica guardado.
+</Tip>
+
+## Passo 1: Conecte o Flatkey
+
+Os passos são os mesmos no VS Code e nas IDEs da JetBrains. Para o terminal, vá para [Use o Cline no terminal](#use-o-cline-no-terminal).
+
+1. No painel do Cline, clique no ícone de engrenagem.
+2. Em **API Provider**, escolha **OpenAI Compatible**.
+3. Em **Base URL**, digite `https://router.flatkey.ai/v1`.
+4. Em **OpenAI Compatible API Key**, cole a sua chave do Flatkey.
+5. Em **Model ID**, escolha `deepseek-v4-1-flash-1214`.
+
+O Cline carrega a lista de modelos com a sua chave. A lista também tem modelos de imagem e de vídeo. Para programar, use um modelo de texto que saiba chamar ferramentas, como os deste guia.
+
+## Passo 2: Defina a janela de contexto
+
+O Cline não sabe quanto esses modelos leem, então supõe 128.000 tokens. Com isso, ele começa a encurtar a sua conversa perto de 100.000 tokens. Os modelos da tabela de preços abaixo leem cerca de 1 milhão.
+
+1. Nas mesmas configurações, abra **Model Configuration**.
+2. Em **Context Window Size**, digite `200000`.
+3. Se o seu modelo lê só texto, como o DeepSeek V4 Pro, desmarque **Supports Images**.
+
+Uma janela de 200.000 tokens é um bom começo. A cada passo, o Cline envia a conversa de novo, então uma janela menor deixa as tarefas longas mais baratas. Aumente o valor se o seu projeto precisar.
+
+Deixe **Reasoning Effort** em **Default**. O GLM 5.4 não aceita todos os níveis dessa lista.
+
+## Passo 3: Teste a conexão
+
+1. Feche as configurações e comece uma tarefa nova.
+2. Envie `Diga oi`.
+
+Se vier uma resposta, a chave e as configurações estão certas.
+
+Depois abra um projeto e dê uma tarefa pequena ao Cline, como `Explique o que este projeto faz`.
+
+## Use o Cline no terminal
+
+Troque `sk-fk-...` pela sua chave e execute este comando:
+
+```bash
+cline auth -p openai-compatible -b https://router.flatkey.ai/v1 -m deepseek-v4-1-flash-1214 -k sk-fk-...
+```
+
+O Cline salva o provedor, o modelo e a chave. Depois faça o teste:
+
+```bash
+cline "Diga oi"
+```
+
+Uma chave digitada em um comando pode ficar no histórico do seu terminal. Para evitar isso, execute `cline auth` sem opções, escolha **Bring your own provider** e cole a chave ali.
+
+## Ache o seu modelo do ClinePass
+
+Dez dos quinze modelos do ClinePass estão no Flatkey. Os IDs não têm `cline-pass/` na frente, e alguns são escritos de outro jeito:
+
+| ID do modelo no ClinePass | ID do modelo no Flatkey |
+| - | - |
+| `cline-pass/deepseek-v4.1-flash` | `deepseek-v4-1-flash` |
+| `cline-pass/deepseek-v4.1-flash-1017` | `deepseek-v4-1-flash-1017` |
+| `cline-pass/deepseek-v4-pro` | `deepseek-v4-pro` |
+| `cline-pass/glm-5.3` | `glm-5.3` |
+| `cline-pass/kimi-k3` | `kimi-k3` |
+| `cline-pass/kimi-k3.1-pro` | `kimi-k3.1-pro` |
+| `cline-pass/minimax-m3.1-flash` | `MiniMax-M3.1-Flash` |
+| `cline-pass/qwen3.7-max` | `qwen3.7-max` |
+| `cline-pass/qwen3.7-plus` | `qwen3.7-plus` |
+| `cline-pass/qwen3.8-max` | `qwen3.8-max` |
+
+O Flatkey não tem o MiniMax M3, o MiMo V2.6 Pro, o MiMo V2.6 Flash nem o Muse Spark 1.3. No lugar do GLM 5.3 Flash, ele tem o GLM 5.3 FlashX (`glm-5.3-flashx`).
+
+Se você usa a chave do ClinePass em outro programa, ela para de funcionar lá no mesmo dia. Troque também nesse programa a base URL, a chave e o ID do modelo.
+
+## Use um modelo para planejar e outro para executar
+
+O Cline pode usar um modelo mais forte para o plano e um modelo de baixo custo para os muitos passos pequenos que vêm depois.
+
+1. Nas configurações, ligue **Use different models for Plan and Act modes**.
+2. Em **Plan**, escolha `glm-5.4`.
+3. Em **Act**, escolha `deepseek-v4-1-flash-1214`.
+4. Defina **Context Window Size** nos dois modos. Cada modo guarda o seu próprio valor.
+
+## Quanto custa
+
+Preços em 24 de dezembro de 2026, em dólares, por 1 milhão de tokens:
+
+| Modelo | Entrada | Entrada em cache | Saída |
+| - | - | - | - |
+| `deepseek-v4-1-flash-1214` | US$ 0,12 | US$ 0,0024 | US$ 0,48 |
+| `MiniMax-M3.1-Flash` | US$ 0,12 | US$ 0,012 | US$ 0,48 |
+| `deepseek-v4-pro` | US$ 0,528 | US$ 0,0176 | US$ 1,584 |
+| `glm-5.3`, `glm-5.4` | US$ 1,12 | US$ 0,208 | US$ 3,52 |
+| `qwen4-max` | US$ 1,20 | US$ 0,06 | US$ 3,60 |
+| `qwen3.8-max` | US$ 1,60 | US$ 0,20 | US$ 4,80 |
+| `kimi-k3.1-pro` | US$ 2,00 | US$ 0,20 | US$ 10,00 |
+
+Os modelos DeepSeek custam o dobro no horário de pico: das 01:00 às 04:00 e das 06:00 às 10:00 UTC, de segunda a sexta, menos nos feriados da China. No horário de Brasília, isso é das 22h à 1h (de domingo a quinta) e das 3h às 7h (de segunda a sexta). Todos os preços atuais estão em [flatkey.ai/pt/models](https://flatkey.ai/pt/models).
+
+Cada requisição aparece com tokens e custo em **Registros de uso** no [Console do Flatkey](https://console.flatkey.ai/usage-logs/common). O Cline só mostra um custo depois que você preenche os dois preços em **Model Configuration**, e esse valor não conta os tokens lidos do cache.
+
+Para gastar menos tokens, comece uma tarefa nova para cada trabalho. Em uma tarefa longa, o Cline envia de novo, a cada passo, tudo o que veio antes.
+
+## Erros comuns e soluções
+
+| O que aparece | Causa provável | O que fazer |
+| - | - | - |
+| "Cline credits and ClinePass ended on January 15, 2027" | A tarefa ainda usa o ClinePass ou os créditos do Cline | Clique em **Open settings** e siga o passo 1 |
+| "rejected the configured credentials", seguido de "Invalid token" ou "Token inválido" | A chave tem um erro, está incompleta ou foi excluída | Copie a chave de novo ou crie outra em [Chaves de API](https://console.flatkey.ai/keys) |
+| "rejected the configured credentials", seguido de "This token has insufficient quota" ou "API token quota is insufficient" | A chave está certa, mas o limite de crédito dela acabou ou é baixo demais | Aumente o limite da chave em [Chaves de API](https://console.flatkey.ai/keys) |
+| "Insufficient user quota" | O seu saldo acabou | [Recarregue](https://console.flatkey.ai/wallet) |
+| "The model ... does not exist or you do not have access to it" | O ID do modelo tem um erro de digitação ou ainda começa com `cline-pass/` | Escolha o modelo na lista em **Model ID** |
+| Nenhuma lista em **Model ID**, só um campo de texto | A base URL ou a chave está errada ou falta | Compare as duas com o passo 1. Você também pode digitar o ID do modelo no campo |
+| O Cline encurta a conversa cedo demais | **Context Window Size** ainda está em 128.000 | Siga o passo 2 |
+
+<Note>
+  O Cline é um projeto de código aberto que passou a fazer parte da Replit em dezembro de 2026. O Flatkey é um serviço independente e não faz parte de nenhum dos dois.
+</Note>

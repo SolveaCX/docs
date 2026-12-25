@@ -1,0 +1,140 @@
+---
+title: "Use DeepSeek in Cline with a Flatkey key"
+sidebarTitle: "Cline"
+description: "Connect Cline to DeepSeek V4.1 Flash, GLM 5.4, Kimi K3.1 Pro and other models with your own key, and move over from ClinePass before January 15, 2027. You pay for the tokens you use, with no monthly plan."
+---
+
+[Cline](https://github.com/cline/cline) is an open-source coding agent for VS Code, JetBrains IDEs and the terminal. It works with any provider you connect. With a Flatkey key, you run Cline on DeepSeek, GLM, Qwen, Kimi and MiniMax models and pay only for the tokens you use.
+
+<Warning>
+  ClinePass and Cline credits end on January 15, 2027. After that day, a task that still uses them stops and asks you to choose another provider. Cline itself stays free, and your tasks and settings stay. If you use ClinePass today, [find your model ID](#find-your-clinepass-model) first.
+</Warning>
+
+<Card title="Create a Flatkey key" icon="key" href="https://console.flatkey.ai/sign-up?redirect=%2Fkeys&utm_source=docs&utm_medium=guide&utm_campaign=docs_cline_en">
+  New accounts get bonus credits on their first payment, until December 31, 2026. The console shows what you pay and what you get.
+</Card>
+
+## What you need
+
+- Cline in VS Code, in a JetBrains IDE or in the terminal. The names of buttons and fields in this guide are from version 4.1.30 (December 2026). Update Cline before you start.
+- A Flatkey account with some balance.
+- A Flatkey API key. Keys start with `sk-fk-`.
+
+<Tip>
+  Create a separate key for Cline and give it its own credit limit in **API Keys**. When the limit is used up, the key stops, and the rest of your balance stays.
+</Tip>
+
+## Step 1: Connect Flatkey
+
+These steps are the same in VS Code and in JetBrains IDEs. For the terminal, go to [Use Cline in the terminal](#use-cline-in-the-terminal).
+
+1. In the Cline panel, select the gear icon.
+2. Under **API Provider**, select **OpenAI Compatible**.
+3. In **Base URL**, enter `https://router.flatkey.ai/v1`.
+4. In **OpenAI Compatible API Key**, paste your Flatkey key.
+5. Under **Model ID**, select `deepseek-v4-1-flash-1214`.
+
+Cline loads the list of models with your key. The list also has image and video models. For coding, use a text model that can call tools, such as the ones in this guide.
+
+## Step 2: Set the context window
+
+Cline doesn't know how much these models can read, so it assumes 128,000 tokens. It then starts to shorten your conversation at about 100,000 tokens. The models in the price table below read about 1 million.
+
+1. In the same settings, open **Model Configuration**.
+2. In **Context Window Size**, enter `200000`.
+3. If your model reads only text, such as DeepSeek V4 Pro, clear **Supports Images**.
+
+A window of 200,000 tokens is a good start. Cline sends the conversation again at every step, so a shorter window keeps long tasks cheap. Raise the value if your project needs more.
+
+Leave **Reasoning Effort** on **Default**. GLM 5.4 doesn't accept every level in that list.
+
+## Step 3: Test the connection
+
+1. Close the settings and start a new task.
+2. Send `Say hi`.
+
+If you get a reply, the key and the settings are correct.
+
+Then open a project and give Cline a small task, such as `Explain what this project does`.
+
+## Use Cline in the terminal
+
+Replace `sk-fk-...` with your key and run this command:
+
+```bash
+cline auth -p openai-compatible -b https://router.flatkey.ai/v1 -m deepseek-v4-1-flash-1214 -k sk-fk-...
+```
+
+Cline saves the provider, the model and the key. Then test it:
+
+```bash
+cline "Say hi"
+```
+
+A key that you type into a command can stay in the history of your terminal. To avoid that, run `cline auth` without options, select **Bring your own provider** and paste the key there.
+
+## Find your ClinePass model
+
+Ten of the fifteen ClinePass models are on Flatkey. The model IDs have no `cline-pass/` in front, and some are written in a different way:
+
+| ClinePass model ID | Flatkey model ID |
+| - | - |
+| `cline-pass/deepseek-v4.1-flash` | `deepseek-v4-1-flash` |
+| `cline-pass/deepseek-v4.1-flash-1017` | `deepseek-v4-1-flash-1017` |
+| `cline-pass/deepseek-v4-pro` | `deepseek-v4-pro` |
+| `cline-pass/glm-5.3` | `glm-5.3` |
+| `cline-pass/kimi-k3` | `kimi-k3` |
+| `cline-pass/kimi-k3.1-pro` | `kimi-k3.1-pro` |
+| `cline-pass/minimax-m3.1-flash` | `MiniMax-M3.1-Flash` |
+| `cline-pass/qwen3.7-max` | `qwen3.7-max` |
+| `cline-pass/qwen3.7-plus` | `qwen3.7-plus` |
+| `cline-pass/qwen3.8-max` | `qwen3.8-max` |
+
+Flatkey doesn't have MiniMax M3, MiMo V2.6 Pro, MiMo V2.6 Flash and Muse Spark 1.3. Instead of GLM 5.3 Flash, it has GLM 5.3 FlashX (`glm-5.3-flashx`).
+
+If you use your ClinePass key in another program, it stops there on the same day. Change the base URL, the key and the model ID in that program too.
+
+## Use one model to plan and another to act
+
+Cline can use a stronger model for the plan and a low-cost model for the many small steps after it.
+
+1. In the settings, turn on **Use different models for Plan and Act modes**.
+2. For **Plan**, select `glm-5.4`.
+3. For **Act**, select `deepseek-v4-1-flash-1214`.
+4. Set **Context Window Size** in both modes. Each mode keeps its own value.
+
+## What it costs
+
+Prices on December 24, 2026, per 1M tokens:
+
+| Model | Input | Cached input | Output |
+| - | - | - | - |
+| `deepseek-v4-1-flash-1214` | $0.12 | $0.0024 | $0.48 |
+| `MiniMax-M3.1-Flash` | $0.12 | $0.012 | $0.48 |
+| `deepseek-v4-pro` | $0.528 | $0.0176 | $1.584 |
+| `glm-5.3`, `glm-5.4` | $1.12 | $0.208 | $3.52 |
+| `qwen4-max` | $1.20 | $0.06 | $3.60 |
+| `qwen3.8-max` | $1.60 | $0.20 | $4.80 |
+| `kimi-k3.1-pro` | $2.00 | $0.20 | $10.00 |
+
+The DeepSeek models cost double in peak hours. These are 01:00 to 04:00 UTC and 06:00 to 10:00 UTC, Monday to Friday, except Chinese public holidays. All current prices are on [flatkey.ai/models](https://flatkey.ai/models).
+
+Every request shows up with its tokens and cost in **Usage Logs** in the [Flatkey Console](https://console.flatkey.ai/usage-logs/common). Cline shows a cost only after you enter both prices in **Model Configuration**, and that figure leaves out the tokens read from cache.
+
+To use fewer tokens, start a new task for each job. In a long task, Cline sends everything that came before again at every step.
+
+## Common errors and fixes
+
+| What you see | Likely cause | Fix |
+| - | - | - |
+| "Cline credits and ClinePass ended on January 15, 2027" | The task still uses ClinePass or Cline credits | Select **Open settings** and follow step 1 |
+| "rejected the configured credentials", followed by "Invalid token" | The key is mistyped, incomplete or was deleted | Copy the key again, or create a new one in [API Keys](https://console.flatkey.ai/keys) |
+| "rejected the configured credentials", followed by "This token has insufficient quota" or "API token quota is insufficient" | The key is correct, but its own credit limit is used up or too low | Raise the limit of the key in [API Keys](https://console.flatkey.ai/keys) |
+| "Insufficient user quota" | Your balance is empty | [Top up](https://console.flatkey.ai/wallet) |
+| "The model ... does not exist or you do not have access to it" | The model ID has a typo or still starts with `cline-pass/` | Select the model from the list under **Model ID** |
+| No list under **Model ID**, only a text field | The base URL or the key is missing or wrong | Compare both with step 1. You can also type the model ID into the field |
+| Cline shortens the conversation early | **Context Window Size** is still 128,000 | Follow step 2 |
+
+<Note>
+  Cline is an open-source project that joined Replit in December 2026. Flatkey is an independent service and is not part of either.
+</Note>
