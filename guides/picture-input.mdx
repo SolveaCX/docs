@@ -1,0 +1,275 @@
+---
+title: "Send pictures and screenshots to a chat model"
+sidebarTitle: "Picture Input"
+description: "Let a model read a screenshot, a photo or a scan through Flatkey. Covers the request, the models that can see, screenshots from tools, clicking on a screen, and token counts."
+---
+
+Base URL: `https://router.flatkey.ai`
+
+Many chat models can read a picture: a screenshot, a photo, a scan or a chart. You send the picture in the same request as your question, through `POST /v1/chat/completions`.
+
+To create pictures instead, see [Image generation and editing](/guides/image-generation).
+
+## Send your first picture
+
+Write `content` as a list. Put your question in a `text` part and the picture in an `image_url` part:
+
+<CodeGroup>
+```python Python
+import base64
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.environ["FLATKEY_API_KEY"],
+    base_url="https://router.flatkey.ai/v1",
+)
+
+with open("screenshot.png", "rb") as file:
+    picture = base64.b64encode(file.read()).decode()
+
+response = client.chat.completions.create(
+    model="deepseek-v4-1-flash-1214",
+    messages=[{
+        "role": "user",
+        "content": [
+            {"type": "text", "text": "What does the error on this screenshot say?"},
+            {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{picture}"}},
+        ],
+    }],
+)
+
+print(response.choices[0].message.content)
+```
+
+```typescript TypeScript
+import { readFileSync } from "node:fs";
+import OpenAI from "openai";
+
+const client = new OpenAI({
+  apiKey: process.env.FLATKEY_API_KEY,
+  baseURL: "https://router.flatkey.ai/v1",
+});
+
+const picture = readFileSync("screenshot.png").toString("base64");
+
+const response = await client.chat.completions.create({
+  model: "deepseek-v4-1-flash-1214",
+  messages: [{
+    role: "user",
+    content: [
+      { type: "text", text: "What does the error on this screenshot say?" },
+      { type: "image_url", image_url: { url: `data:image/png;base64,${picture}` } },
+    ],
+  }],
+});
+
+console.log(response.choices[0].message.content);
+```
+
+```bash cURL
+curl --fail-with-body -sS https://router.flatkey.ai/v1/chat/completions \
+  -H "Authorization: Bearer YOUR_FLATKEY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "deepseek-v4-1-flash-1214",
+    "messages": [{
+      "role": "user",
+      "content": [
+        { "type": "text", "text": "What does the error on this screenshot say?" },
+        { "type": "image_url", "image_url": { "url": "https://example.com/screenshot.png" } }
+      ]
+    }]
+  }'
+```
+</CodeGroup>
+
+PNG, JPEG and WebP files work. One message can hold several pictures.
+
+The `url` field takes the picture in one of two ways:
+
+| What you send | Use it for |
+| --- | --- |
+| The file itself as Base64, starting with `data:image/png;base64,` | Files on your computer and private pictures |
+| A web address, starting with `https://` | Pictures that anyone can open |
+
+Qwen models take a web address only if its server states the size of the file in the `Content-Length` header. If it doesn't, send the file as Base64.
+
+## Choose a model that can see
+
+On December 25, 2026, we sent each of these models a screenshot with a random number on it. All of them read the number right:
+
+| Family | Models |
+| --- | --- |
+| DeepSeek | `deepseek-v4-1-flash-1214` |
+| GLM | `glm-5.4`, `glm-5.3-flashx` |
+| Kimi | `kimi-k3.1-pro`, `kimi-k3`, `kimi-k2.6` |
+| Qwen | `qwen4-max`, `qwen3.8-max`, `qwen3.8-flash`, `qwen3.7-plus`, `qwen3.7-flash` |
+| MiniMax | `MiniMax-M4`, `MiniMax-M3.1-Flash` |
+| Gemini 4 | `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-neon`, `gemini-4-hydrogen` |
+| Gemini 3 | `gemini-3.8-flash`, `gemini-3.7-flash`, `gemini-3.6-flash`, `gemini-3.5-flash`, `gemini-3.5-flash-lite`, `gemini-3.1-pro-preview`, `gemini-3.1-flash-lite`, `gemini-3-flash-preview` |
+| Grok | `grok-4.7`, `grok-4.6`, `grok-4.5`, `grok-4.3`, `grok-4.20` |
+
+These models read text only:
+
+| Models | What happens when you send a picture |
+| --- | --- |
+| `deepseek-v4-flash`, `deepseek-v4-pro`, `glm-5.2` | You get no error. The model says that it sees no picture, or it makes up an answer |
+| `glm-5.3`, `qwen3.7-max` | You get error 400 |
+
+<Warning>
+  A model that can't see may still answer, and the answer can sound right. Before you use a model that isn't on this page, send it one picture whose content you know.
+</Warning>
+
+## Hand a screenshot back from a tool
+
+An agent that takes a screenshot with a tool has to show it to the model. Answer the tool call with a short text. Then add a `user` message with the picture:
+
+```python
+messages.append({
+    "role": "tool",
+    "tool_call_id": tool_call.id,
+    "content": "Screenshot taken. It follows in the next message.",
+})
+messages.append({
+    "role": "user",
+    "content": [
+        {"type": "text", "text": "Here is the screenshot from your tool call."},
+        {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{picture}"}},
+    ],
+})
+```
+
+We tested this with every model in the first table above. If the model calls several tools at once, answer all of them first and add the pictures after the last answer.
+
+Some models also read a picture that stands inside the `tool` message itself. Don't rely on it with Gemini models.
+
+## Let a model click on a screenshot
+
+An agent that uses a browser or a computer asks the model where to click. Models think in one of two units:
+
+- **Pixels** count from the top left corner of the picture you sent.
+- **A grid from 0 to 1000** gives the position as a share of the width and the height, whatever the size of the picture.
+
+Name the unit in the description of your click tool. This one asks for pixels:
+
+```python
+import json
+
+click_tool = {
+    "type": "function",
+    "function": {
+        "name": "click_at",
+        "description": (
+            "Click a point on the screenshot. x and y are pixels, counted from the top left corner. "
+            "The screenshot is 1568 pixels wide and 929 pixels high."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "x": {"type": "integer"},
+                "y": {"type": "integer"},
+            },
+            "required": ["x", "y"],
+        },
+    },
+}
+
+response = client.chat.completions.create(
+    model="kimi-k3",
+    messages=[{
+        "role": "user",
+        "content": [
+            {"type": "text", "text": "Click the Save button."},
+            {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{picture}"}},
+        ],
+    }],
+    tools=[click_tool],
+)
+
+tool_calls = response.choices[0].message.tool_calls
+if tool_calls:
+    point = json.loads(tool_calls[0].function.arguments)
+    print(point["x"], point["y"])
+```
+
+To ask for the grid, use this description instead: `Click a point on the screenshot. x and y are positions on a grid from 0 to 1000. 0 is the left or top edge, 1000 is the right or bottom edge.`
+
+On December 25, 2026, we asked each model to click ten targets on a screenshot of 1568 × 929 pixels, such as a menu, a checkbox and a small × that closes a window. The targets were 16 to 106 pixels wide. Each model got every target twice, one per request:
+
+| Model | Ask for | Targets hit |
+| --- | --- | --- |
+| `kimi-k3`, `qwen4-max`, `glm-5.3-flashx` | Pixels | 20 of 20 |
+| `gemini-4-hydrogen`, `gemini-3.8-flash` | Grid | 20 of 20 |
+| `glm-5.4`, `kimi-k3.1-pro`, `MiniMax-M3.1-Flash` | Pixels | 19 of 20 |
+| `MiniMax-M4` | Pixels | 18 of 20 |
+| `deepseek-v4-1-flash-1214` with `"reasoning_effort": "low"` | Pixels | 18 of 20 |
+| `grok-4.7` | Grid | 14 of 20 |
+
+The unit makes the difference. When we asked `gemini-3.8-flash` for pixels, it missed all ten targets, because most of its answers were positions on the grid.
+
+`qwen3.8-max`, `qwen3.8-flash`, `qwen3.7-plus` and `kimi-k2.6` read pictures, but they hit at most six of ten targets in either unit. Choose another model for clicks.
+
+This turns a grid answer into pixels:
+
+```python
+def grid_to_pixels(x, y, width, height):
+    return round(x * width / 1000), round(y * height / 1000)
+```
+
+<Tip>
+  Ten targets on one screenshot are a small sample. Try your own screens before you let an agent click by itself.
+</Tip>
+
+## Know what a picture costs
+
+A picture counts as input tokens. How many depends on the model and on the size of the picture. The same screenshot in two sizes adds about this many tokens to a request:
+
+| Model | 1568 × 929 pixels | 3136 × 1858 pixels |
+| --- | --- | --- |
+| `deepseek-v4-1-flash-1214` | 900 | 1,010 |
+| `gemini-4-hydrogen`, `gemini-3.8-flash` | 1,080 | 1,080 |
+| `qwen3.8-max`, `qwen3.8-flash` | 1,430 | 2,480 |
+| `qwen4-max` | 1,420 | 5,690 |
+| `grok-4.7` | 1,510 | 2,430 |
+| `MiniMax-M4`, `MiniMax-M3.1-Flash` | 1,900 | 3,110 |
+| `glm-5.4`, `glm-5.3-flashx`, `kimi-k3.1-pro`, `kimi-k3` | 1,910 | 7,510 |
+
+The larger size is a full window on a high-resolution display. If your model counts it four times as high, scale the screenshot down or cut out the part that matters. Every answer carries the exact number in `usage.prompt_tokens`.
+
+An agent sends the whole conversation again with each step, and every screenshot in it counts again. Remove old screenshots from the conversation when the model no longer needs them.
+
+## Keep small letters readable
+
+Nine models found a code in 16-pixel letters on a full page of 3136 × 1858 pixels: `deepseek-v4-1-flash-1214`, `glm-5.4`, `glm-5.3-flashx`, `kimi-k3.1-pro`, `qwen4-max`, `MiniMax-M4`, `gemini-4-hydrogen`, `gemini-3.8-flash` and `grok-4.7`.
+
+Very small letters are another matter. `deepseek-v4-1-flash-1214` read letters with a font size of 8 pixels and made mistakes from 7 pixels down. Enlarging the finished picture didn't help. Zoom in before you take the screenshot.
+
+## Troubleshooting
+
+**The answer describes things that aren't in the picture**
+
+The model can't see pictures, or the picture stands inside a `tool` message. Choose a model from [the list above](#choose-a-model-that-can-see), and send the picture in a `user` message.
+
+**`Missing Content-Length of multimodal url`**
+
+A Qwen model couldn't take the picture from your web address, because the server doesn't state the size of the file. Send the file as Base64.
+
+**`model features vision not support` or `Unexpected item type in content`**
+
+This model reads text only. Choose a model from [the list above](#choose-a-model-that-can-see).
+
+**The click lands in the wrong place**
+
+The model probably answered in the other unit. Name the unit in your prompt, and turn a grid answer into pixels before you click. If you scaled the screenshot down before you sent it, scale the answer back up.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Text generation" icon="message" href="/guides/text-generation">
+    Streaming, tool calls and structured outputs.
+  </Card>
+  <Card title="API reference" icon="code" href="/api-reference/chat-completions">
+    Every parameter and response field.
+  </Card>
+</CardGroup>

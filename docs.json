@@ -390,6 +390,7 @@
                 "group": "Popular models",
                 "pages": [
                   "guides/text-generation",
+                  "guides/picture-input",
                   "guides/image-generation",
                   {
                     "group": "Video Generation",
@@ -799,6 +800,7 @@
                 "group": "Modelos populares",
                 "pages": [
                   "pt/guides/text-generation",
+                  "pt/guides/picture-input",
                   "pt/guides/image-generation",
                   {
                     "group": "Geração de vídeo",

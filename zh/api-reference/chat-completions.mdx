@@ -28,7 +28,7 @@ POST https://router.flatkey.ai/v1/chat/completions
 </ParamField>
 
 <ParamField body="messages" type="array" required>
-  表示对话的消息对象数组。每个对象都必须包含 `role`（`"system"`、`"user"` 或 `"assistant"`）和 `content`（字符串）。
+  表示对话的消息对象数组。每个对象都必须包含 `role`（`"system"`、`"user"`、`"assistant"` 或 `"tool"`）和 `content`。`content` 是字符串；发送图片时，则是由 `text` 和 `image_url` 部分组成的数组。
 </ParamField>
 
 <ParamField body="max_tokens" type="integer">

@@ -28,7 +28,7 @@ POST https://router.flatkey.ai/v1/chat/completions
 </ParamField>
 
 <ParamField body="messages" type="array" required>
-  Một mảng các đối tượng tin nhắn đại diện cho cuộc hội thoại. Mỗi đối tượng phải có `role` (`"system"`, `"user"` hoặc `"assistant"`) và `content` (chuỗi ký tự).
+  Một mảng các đối tượng tin nhắn đại diện cho cuộc hội thoại. Mỗi đối tượng phải có `role` (`"system"`, `"user"`, `"assistant"` hoặc `"tool"`) và `content`. Nội dung là một chuỗi ký tự, hoặc một danh sách các phần `text` và `image_url` khi bạn gửi hình ảnh.
 </ParamField>
 
 <ParamField body="max_tokens" type="integer">

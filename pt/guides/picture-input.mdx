@@ -1,0 +1,275 @@
+---
+title: "Mandar imagens e capturas de tela para um modelo de chat"
+sidebarTitle: "Entrada de Imagens"
+description: "Faça um modelo ler uma captura de tela, uma foto ou um documento escaneado pelo Flatkey. Mostra a requisição, os modelos que enxergam, capturas feitas por ferramentas, cliques na tela e a contagem de tokens."
+---
+
+URL base: `https://router.flatkey.ai`
+
+Muitos modelos de chat leem imagens: uma captura de tela, uma foto, um documento escaneado ou um gráfico. Você manda a imagem na mesma requisição da pergunta, por `POST /v1/chat/completions`.
+
+Se você quer criar imagens, veja [Geração e edição de imagens](/pt/guides/image-generation).
+
+## Mande a sua primeira imagem
+
+Escreva `content` como uma lista. Coloque a pergunta em uma parte `text` e a imagem em uma parte `image_url`:
+
+<CodeGroup>
+```python Python
+import base64
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.environ["FLATKEY_API_KEY"],
+    base_url="https://router.flatkey.ai/v1",
+)
+
+with open("captura.png", "rb") as file:
+    picture = base64.b64encode(file.read()).decode()
+
+response = client.chat.completions.create(
+    model="deepseek-v4-1-flash-1214",
+    messages=[{
+        "role": "user",
+        "content": [
+            {"type": "text", "text": "O que diz o erro nesta captura de tela?"},
+            {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{picture}"}},
+        ],
+    }],
+)
+
+print(response.choices[0].message.content)
+```
+
+```typescript TypeScript
+import { readFileSync } from "node:fs";
+import OpenAI from "openai";
+
+const client = new OpenAI({
+  apiKey: process.env.FLATKEY_API_KEY,
+  baseURL: "https://router.flatkey.ai/v1",
+});
+
+const picture = readFileSync("captura.png").toString("base64");
+
+const response = await client.chat.completions.create({
+  model: "deepseek-v4-1-flash-1214",
+  messages: [{
+    role: "user",
+    content: [
+      { type: "text", text: "O que diz o erro nesta captura de tela?" },
+      { type: "image_url", image_url: { url: `data:image/png;base64,${picture}` } },
+    ],
+  }],
+});
+
+console.log(response.choices[0].message.content);
+```
+
+```bash cURL
+curl --fail-with-body -sS https://router.flatkey.ai/v1/chat/completions \
+  -H "Authorization: Bearer YOUR_FLATKEY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "deepseek-v4-1-flash-1214",
+    "messages": [{
+      "role": "user",
+      "content": [
+        { "type": "text", "text": "O que diz o erro nesta captura de tela?" },
+        { "type": "image_url", "image_url": { "url": "https://example.com/captura.png" } }
+      ]
+    }]
+  }'
+```
+</CodeGroup>
+
+Arquivos PNG, JPEG e WebP funcionam. Uma mensagem pode levar várias imagens.
+
+O campo `url` recebe a imagem de um destes dois jeitos:
+
+| O que você manda | Para que serve |
+| --- | --- |
+| O próprio arquivo em Base64, começando com `data:image/png;base64,` | Arquivos do seu computador e imagens privadas |
+| Um endereço da web, começando com `https://` | Imagens que qualquer pessoa pode abrir |
+
+Os modelos Qwen só aceitam um endereço da web quando o servidor informa o tamanho do arquivo no cabeçalho `Content-Length`. Se ele não informa, mande o arquivo em Base64.
+
+## Escolha um modelo que enxerga
+
+Em 25 de dezembro de 2026, mandamos para cada um destes modelos uma captura de tela com um número aleatório. Todos leram o número certo:
+
+| Família | Modelos |
+| --- | --- |
+| DeepSeek | `deepseek-v4-1-flash-1214` |
+| GLM | `glm-5.4`, `glm-5.3-flashx` |
+| Kimi | `kimi-k3.1-pro`, `kimi-k3`, `kimi-k2.6` |
+| Qwen | `qwen4-max`, `qwen3.8-max`, `qwen3.8-flash`, `qwen3.7-plus`, `qwen3.7-flash` |
+| MiniMax | `MiniMax-M4`, `MiniMax-M3.1-Flash` |
+| Gemini 4 | `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-neon`, `gemini-4-hydrogen` |
+| Gemini 3 | `gemini-3.8-flash`, `gemini-3.7-flash`, `gemini-3.6-flash`, `gemini-3.5-flash`, `gemini-3.5-flash-lite`, `gemini-3.1-pro-preview`, `gemini-3.1-flash-lite`, `gemini-3-flash-preview` |
+| Grok | `grok-4.7`, `grok-4.6`, `grok-4.5`, `grok-4.3`, `grok-4.20` |
+
+Estes modelos só leem texto:
+
+| Modelos | O que acontece quando você manda uma imagem |
+| --- | --- |
+| `deepseek-v4-flash`, `deepseek-v4-pro`, `glm-5.2` | Não aparece erro. O modelo diz que não vê imagem nenhuma ou inventa uma resposta |
+| `glm-5.3`, `qwen3.7-max` | Aparece o erro 400 |
+
+<Warning>
+  Um modelo que não enxerga pode responder mesmo assim, e a resposta pode parecer certa. Antes de usar um modelo que não está nesta página, mande para ele uma imagem cujo conteúdo você conhece.
+</Warning>
+
+## Devolva a captura feita por uma ferramenta
+
+Um agente que faz uma captura de tela com uma ferramenta precisa mostrar a captura ao modelo. Responda à chamada da ferramenta com um texto curto. Depois, acrescente uma mensagem `user` com a imagem:
+
+```python
+messages.append({
+    "role": "tool",
+    "tool_call_id": tool_call.id,
+    "content": "Captura feita. Ela vem na próxima mensagem.",
+})
+messages.append({
+    "role": "user",
+    "content": [
+        {"type": "text", "text": "Aqui está a captura da sua ferramenta."},
+        {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{picture}"}},
+    ],
+})
+```
+
+Testamos isso com todos os modelos da primeira tabela acima. Se o modelo chama várias ferramentas de uma vez, responda primeiro a todas e coloque as imagens depois da última resposta.
+
+Alguns modelos também leem uma imagem que está dentro da própria mensagem `tool`. Não conte com isso nos modelos Gemini.
+
+## Deixe um modelo clicar em uma captura de tela
+
+Um agente que usa um navegador ou um computador pergunta ao modelo onde clicar. Os modelos usam uma de duas unidades:
+
+- **Pixels**, contados a partir do canto superior esquerdo da imagem que você mandou.
+- **Uma grade de 0 a 1000**, que dá a posição como parte da largura e da altura, seja qual for o tamanho da imagem.
+
+Diga a unidade na descrição da sua ferramenta de clique. Esta pede pixels:
+
+```python
+import json
+
+click_tool = {
+    "type": "function",
+    "function": {
+        "name": "click_at",
+        "description": (
+            "Click a point on the screenshot. x and y are pixels, counted from the top left corner. "
+            "The screenshot is 1568 pixels wide and 929 pixels high."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "x": {"type": "integer"},
+                "y": {"type": "integer"},
+            },
+            "required": ["x", "y"],
+        },
+    },
+}
+
+response = client.chat.completions.create(
+    model="kimi-k3",
+    messages=[{
+        "role": "user",
+        "content": [
+            {"type": "text", "text": "Click the Save button."},
+            {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{picture}"}},
+        ],
+    }],
+    tools=[click_tool],
+)
+
+tool_calls = response.choices[0].message.tool_calls
+if tool_calls:
+    point = json.loads(tool_calls[0].function.arguments)
+    print(point["x"], point["y"])
+```
+
+Para pedir a grade, use esta descrição no lugar: `Click a point on the screenshot. x and y are positions on a grid from 0 to 1000. 0 is the left or top edge, 1000 is the right or bottom edge.` Testamos com as descrições em inglês.
+
+Em 25 de dezembro de 2026, pedimos a cada modelo que clicasse em dez alvos de uma captura de 1568 × 929 pixels, como um menu, uma caixa de seleção e o × pequeno que fecha uma janela. Os alvos tinham de 16 a 106 pixels de largura. Cada modelo recebeu todos os alvos duas vezes, um por requisição:
+
+| Modelo | Peça em | Acertos |
+| --- | --- | --- |
+| `kimi-k3`, `qwen4-max`, `glm-5.3-flashx` | Pixels | 20 de 20 |
+| `gemini-4-hydrogen`, `gemini-3.8-flash` | Grade | 20 de 20 |
+| `glm-5.4`, `kimi-k3.1-pro`, `MiniMax-M3.1-Flash` | Pixels | 19 de 20 |
+| `MiniMax-M4` | Pixels | 18 de 20 |
+| `deepseek-v4-1-flash-1214` com `"reasoning_effort": "low"` | Pixels | 18 de 20 |
+| `grok-4.7` | Grade | 14 de 20 |
+
+A unidade faz a diferença. Quando pedimos pixels ao `gemini-3.8-flash`, ele errou os dez alvos, porque a maioria das respostas eram posições na grade.
+
+`qwen3.8-max`, `qwen3.8-flash`, `qwen3.7-plus` e `kimi-k2.6` leem imagens, mas acertaram no máximo seis de dez alvos, nas duas unidades. Escolha outro modelo para cliques.
+
+Assim você transforma uma resposta da grade em pixels:
+
+```python
+def grid_to_pixels(x, y, width, height):
+    return round(x * width / 1000), round(y * height / 1000)
+```
+
+<Tip>
+  Dez alvos em uma única captura são uma amostra pequena. Teste com as suas próprias telas antes de deixar um agente clicar sozinho.
+</Tip>
+
+## Saiba quanto custa uma imagem
+
+Uma imagem conta como tokens de entrada. A quantidade depende do modelo e do tamanho da imagem. A mesma captura em dois tamanhos acrescenta mais ou menos estes tokens a uma requisição:
+
+| Modelo | 1568 × 929 pixels | 3136 × 1858 pixels |
+| --- | --- | --- |
+| `deepseek-v4-1-flash-1214` | 900 | 1.010 |
+| `gemini-4-hydrogen`, `gemini-3.8-flash` | 1.080 | 1.080 |
+| `qwen3.8-max`, `qwen3.8-flash` | 1.430 | 2.480 |
+| `qwen4-max` | 1.420 | 5.690 |
+| `grok-4.7` | 1.510 | 2.430 |
+| `MiniMax-M4`, `MiniMax-M3.1-Flash` | 1.900 | 3.110 |
+| `glm-5.4`, `glm-5.3-flashx`, `kimi-k3.1-pro`, `kimi-k3` | 1.910 | 7.510 |
+
+O tamanho maior é uma janela inteira em um monitor de alta resolução. Se o seu modelo conta quatro vezes mais nesse tamanho, reduza a captura ou recorte a parte que importa. Cada resposta traz o número exato em `usage.prompt_tokens`.
+
+Um agente manda a conversa inteira de novo a cada etapa, e cada captura que está nela conta outra vez. Tire da conversa as capturas antigas de que o modelo não precisa mais.
+
+## Mantenha as letras pequenas legíveis
+
+Nove modelos acharam um código em letras de 16 pixels em uma página inteira de 3136 × 1858 pixels: `deepseek-v4-1-flash-1214`, `glm-5.4`, `glm-5.3-flashx`, `kimi-k3.1-pro`, `qwen4-max`, `MiniMax-M4`, `gemini-4-hydrogen`, `gemini-3.8-flash` e `grok-4.7`.
+
+Com letras muito pequenas é diferente. O `deepseek-v4-1-flash-1214` leu letras com fonte de 8 pixels e errou a partir de 7 pixels para baixo. Ampliar a imagem pronta não ajudou. Aumente o zoom antes de fazer a captura.
+
+## Solução de problemas
+
+**A resposta descreve coisas que não estão na imagem**
+
+O modelo não enxerga imagens, ou a imagem está dentro de uma mensagem `tool`. Escolha um modelo da [lista acima](#escolha-um-modelo-que-enxerga) e mande a imagem em uma mensagem `user`.
+
+**`Missing Content-Length of multimodal url`**
+
+Um modelo Qwen não conseguiu pegar a imagem no seu endereço da web, porque o servidor não informa o tamanho do arquivo. Mande o arquivo em Base64.
+
+**`model features vision not support` ou `Unexpected item type in content`**
+
+Este modelo só lê texto. Escolha um modelo da [lista acima](#escolha-um-modelo-que-enxerga).
+
+**O clique cai no lugar errado**
+
+O modelo provavelmente respondeu na outra unidade. Diga a unidade no prompt e transforme a resposta da grade em pixels antes de clicar. Se você reduziu a captura antes de mandar, aumente a resposta na mesma proporção.
+
+## Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Geração de texto" icon="message" href="/pt/guides/text-generation">
+    Streaming, chamadas de ferramentas e saídas estruturadas.
+  </Card>
+  <Card title="Referência da API" icon="code" href="/pt/api-reference/chat-completions">
+    Todos os parâmetros e campos de resposta.
+  </Card>
+</CardGroup>

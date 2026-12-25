@@ -28,7 +28,7 @@ POST https://router.flatkey.ai/v1/chat/completions
 </ParamField>
 
 <ParamField body="messages" type="array" required>
-  Массив объектов сообщений, представляющих беседу. Каждый объект должен иметь `role` (`"system"`, `"user"` или `"assistant"`) и `content` (строка).
+  Массив объектов сообщений, представляющих беседу. Каждый объект должен иметь `role` (`"system"`, `"user"`, `"assistant"` или `"tool"`) и `content`. Содержимое — это строка, а при отправке изображения — список частей `text` и `image_url`.
 </ParamField>
 
 <ParamField body="max_tokens" type="integer">
