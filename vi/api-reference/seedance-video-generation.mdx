@@ -133,7 +133,7 @@ Chọn một chế độ đầu vào cho mỗi tác vụ. Không thể kết h�
 }
 ```
 
-Giống như mọi yêu cầu `seedance-2.5` có video tham chiếu, một tác vụ chỉnh sửa được tính phí theo đơn giá có video của độ phân giải tương ứng cho cố định 30 giây, bất kể thời lượng đầu vào hay đầu ra.
+Một tác vụ chỉnh sửa được tính phí như mọi yêu cầu Seedance có `reference_video`: theo đơn giá có video của độ phân giải tương ứng, cho số giây của video tham chiếu cộng với số giây của video mới. Nhà phát triển mô hình đặt ra một mức tối thiểu. Flatkey không thể đo trước video tham chiếu, nên ban đầu sẽ giữ số dư cho video dài nhất mà mô hình chấp nhận (15 giây với Seedance 2.0, 30 giây với Seedance 2.5), ngoài video mới. Một tác vụ chỉnh sửa giữ tổng cộng 60 giây. Khi video hoàn tất, Flatkey hoàn lại phần không dùng đến.
 
 ### Chế độ bản nháp
 
@@ -160,7 +160,7 @@ Video chính thức dùng lại prompt, nội dung đa phương tiện, thời l
 | ID tác vụ bản nháp | Dùng ID `task_…` mà Flatkey trả về cho bản nháp. Tác vụ đó phải thuộc về bạn và đã hoàn thành. |
 | Độ phân giải | Bản nháp: chỉ `480p`. Video chính thức: chỉ `1080p`. |
 | Thời hạn | Bản nháp có thể được dùng trong 7 ngày kể từ khi tạo. |
-| Tính phí | Video chính thức được tính phí theo đơn giá 1080p cho thời lượng của bản nháp. Nếu bản nháp dùng video tham chiếu, áp dụng đơn giá có video cho cố định 30 giây. |
+| Tính phí | Video chính thức được tính phí theo đơn giá 1080p cho thời lượng của bản nháp. Nếu bản nháp dùng video tham chiếu, video chính thức được tính phí như mọi [yêu cầu có video tham chiếu](#chỉnh-sửa-video). |
 
 <Note>
   Seedance không chấp nhận trực tiếp hình ảnh hoặc video có khuôn mặt người thật. Hãy tải chúng lên dưới dạng [tài sản người thật](/vi/guides/seedance#tài-sản-người-thật) và tham chiếu bằng `asset://`.

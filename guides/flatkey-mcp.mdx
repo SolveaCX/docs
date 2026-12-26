@@ -259,7 +259,7 @@ The server refuses an option or a file that a model cannot use before it sends t
 | Seedance 2.5 | Up to 30 reference images and 10 reference videos |
 | All models | Own limits for length, resolution, and number of references. See the [full table](https://github.com/flatkey-ai/flatkey-mcp#what-each-video-model-takes) |
 
-Reference videos cost extra. `seedance-2.5` bills every clip that has one as 30 seconds. Wan 3.0, HappyWan, and `MiniMax-H3` also bill the seconds of the reference video.
+Reference videos cost extra: Seedance, Wan 3.0, HappyWan, and `MiniMax-H3` also bill the seconds of the reference video. Seedance first reserves credit for the longest reference the model accepts, and returns what was not used.
 
 ## Troubleshooting
 
