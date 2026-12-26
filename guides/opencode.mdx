@@ -131,7 +131,7 @@ The exact amount is in the console. Every request shows up with its tokens and c
 | "Invalid token" | The key is mistyped, incomplete or was deleted | Copy the key again, or create a new one in [API Keys](https://console.flatkey.ai/keys) |
 | An error about insufficient quota | Your balance is $0, or the key reached its credit limit | [Top up](https://console.flatkey.ai/wallet), or raise the limit on the key |
 | "this model does not support image input" | The model reads only text, or your file has no `modalities` line for it | Switch to DeepSeek V4.1 Flash with `/models`, or copy the file from step 1 again and restart OpenCode |
-| OpenCode shows $0.00 spent | Your file has no `cost` lines | Copy the file from step 1 again and restart OpenCode |
+| OpenCode shows $0.00 spent | The session has cost less than half a cent so far, or your file has no `cost` lines | Keep working and look again. If it stays at $0.00, copy the file from step 1 again and restart OpenCode |
 | No **Flatkey** group in `/models` | The file is in the wrong folder, or a comma or bracket is missing | Check the path `~/.config/opencode/opencode.json` and copy the file again |
 
 <Note>
