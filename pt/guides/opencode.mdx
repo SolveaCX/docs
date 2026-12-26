@@ -36,28 +36,33 @@ Salve este arquivo como `~/.config/opencode/opencode.json` e troque `sk-...` pel
         "deepseek-v4-1-flash-1214": {
           "name": "DeepSeek V4.1 Flash",
           "limit": { "context": 200000, "output": 32000 },
+          "cost": { "input": 0.12, "output": 0.48, "cache_read": 0.0024 },
           "modalities": { "input": ["text", "image"], "output": ["text"] }
         },
         "deepseek-v4-flash": {
           "name": "DeepSeek V4 Flash",
           "limit": { "context": 200000, "output": 32000 },
+          "cost": { "input": 0.09, "output": 0.36, "cache_read": 0.0018 },
           "modalities": { "input": ["text"], "output": ["text"] }
         },
         "glm-5.4": {
           "name": "GLM 5.4",
           "limit": { "context": 200000, "output": 32000 },
+          "cost": { "input": 1.12, "output": 3.52, "cache_read": 0.208 },
           "modalities": { "input": ["text", "image"], "output": ["text"] },
           "interleaved": { "field": "reasoning_content" }
         },
         "qwen4-max": {
           "name": "Qwen4 Max",
           "limit": { "context": 200000, "output": 32000 },
+          "cost": { "input": 1.2, "output": 3.6, "cache_read": 0.06 },
           "modalities": { "input": ["text", "image"], "output": ["text"] },
           "interleaved": { "field": "reasoning_content" }
         },
         "kimi-k3.1-pro": {
           "name": "Kimi K3.1 Pro",
           "limit": { "context": 200000, "output": 32000 },
+          "cost": { "input": 2, "output": 10, "cache_read": 0.2 },
           "modalities": { "input": ["text", "image"], "output": ["text"] },
           "interleaved": { "field": "reasoning_content" }
         }
@@ -69,8 +74,9 @@ Salve este arquivo como `~/.config/opencode/opencode.json` e troque `sk-...` pel
 
 No Windows, a pasta `.config` fica dentro da sua pasta de usuário. Se você já tem esse arquivo, copie só o bloco `"flatkey"` para dentro da sua seção `"provider"`.
 
-O arquivo define mais duas opções para os modelos:
+O arquivo define mais três opções para os modelos:
 
+- `cost` traz os nossos preços em dólares por 1 milhão de tokens. Assim o OpenCode mostra quanto custa uma sessão. Os números são de 26 de dezembro de 2026. Nos modelos da DeepSeek, são os preços fora do pico.
 - `modalities` diz ao OpenCode quais modelos leem imagens. Assim você pode colar capturas de tela. O DeepSeek V4 Flash só lê texto.
 - `interleaved` devolve ao modelo o raciocínio anterior no próximo passo. O OpenCode já faz isso sozinho com os modelos da DeepSeek.
 
@@ -114,7 +120,9 @@ Para gastar menos:
 - Mantenha o limite de `context` em 200.000 tokens. Assim o OpenCode resume uma conversa longa mais cedo, e os próximos passos custam menos. Os modelos deste arquivo aceitam cerca de 1 milhão de tokens, então aumente o número se o seu projeto precisar.
 - Dê à chave do OpenCode um limite de crédito próprio em **Chaves de API**. Quando o limite acaba, a chave para, e o resto do seu saldo fica guardado.
 
-Cada requisição aparece com tokens e custo em **Registros de uso** no [Console do Flatkey](https://console.flatkey.ai/usage-logs/common).
+O OpenCode mostra o custo da sessão atual no lado direito da tela. Para ver o total, rode `opencode stats`. Ele calcula o valor com as linhas `cost` do seu arquivo, então é uma estimativa. Fica de fora a requisição curta que dá nome a cada sessão nova, em geral uma fração de centavo. No horário de pico, os modelos da DeepSeek custam o dobro do que o OpenCode mostra. Quando um preço mudar, atualize o número no seu arquivo.
+
+O valor exato está no console. Cada requisição aparece com tokens e custo em **Registros de uso** no [Console do Flatkey](https://console.flatkey.ai/usage-logs/common).
 
 ## Erros comuns e soluções
 
@@ -123,6 +131,7 @@ Cada requisição aparece com tokens e custo em **Registros de uso** no [Console
 | "Invalid token" ou "Token inválido" | A chave tem um erro, está incompleta ou foi excluída | Copie a chave de novo ou crie outra em [Chaves de API](https://console.flatkey.ai/keys) |
 | Um erro de cota ou de saldo | O seu saldo é zero, ou a chave chegou ao limite de crédito | [Recarregue](https://console.flatkey.ai/wallet) ou aumente o limite da chave |
 | "this model does not support image input" | O modelo só lê texto, ou o seu arquivo não tem a linha `modalities` para ele | Troque para o DeepSeek V4.1 Flash com `/models`, ou copie de novo o arquivo do passo 1 e reinicie o OpenCode |
+| O OpenCode mostra $0.00 | O seu arquivo não tem as linhas `cost` | Copie de novo o arquivo do passo 1 e reinicie o OpenCode |
 | O grupo **Flatkey** não aparece em `/models` | O arquivo está na pasta errada, ou falta uma vírgula ou uma chave `}` | Confira o caminho `~/.config/opencode/opencode.json` e copie o arquivo de novo |
 
 <Note>
