@@ -4,7 +4,7 @@ sidebarTitle: "Flatkey MCPサーバー"
 description: "Flatkey MCPサーバーをClaude Code、Claude Desktop、Cursor、Codexに追加すれば、Flatkey APIキー1つで、頼むだけで画像と動画を生成できます。"
 ---
 
-Flatkey MCPサーバーは、あらゆるMCPクライアントに画像・動画生成用の5つのツールを提供します。一度追加すれば、あとはアシスタントに普段の言葉で画像や動画を頼むだけです。サーバーはあなたのコンピューター上で動作し、あなた自身のAPIキーでFlatkeyを呼び出します。
+Flatkey MCPサーバーは、あらゆるMCPクライアントに画像・動画生成用の5つのツールを提供します。一度追加すれば、あとはアシスタントに普段の言葉で画像や動画を頼むだけです。自分のコンピューターで動かすことも、何もインストールせずにURLで接続することもできます。どちらもご自身のAPIキーを使います。ソースコードは[GitHub](https://github.com/flatkey-ai/flatkey-mcp)にあります。
 
 <CardGroup cols={2}>
   <Card title="シェル不要" icon="plug">
@@ -17,8 +17,8 @@ Flatkey MCPサーバーは、あらゆるMCPクライアントに画像・動画
 
 ## 前提条件
 
-- Node.js 20以降
-- Flatkey APIキー（`sk-...`）。[Flatkeyコンソール](https://console.flatkey.ai/keys)で作成します
+- Node.js 20以降（URLで接続する場合は不要）
+- Flatkey APIキー（`sk-...`）。[Flatkeyコンソール](https://console.flatkey.ai/sign-up?redirect=/keys&utm_source=docs&utm_medium=guide&utm_campaign=docs_mcp_ja&lng=ja)で作成します
 
 ## クライアントにサーバーを追加する
 
@@ -101,6 +101,31 @@ Flatkey MCPサーバーは、あらゆるMCPクライアントに画像・動画
     }
     ```
   </Tab>
+  <Tab title="Codex">
+    ```toml ~/.codex/config.toml
+    [mcp_servers.flatkey]
+    url = "https://console.flatkey.ai/mcp"
+    http_headers = { "Authorization" = "Bearer sk-your-flatkey-key" }
+    ```
+  </Tab>
+  <Tab title="VS Code">
+    VS Codeはキーを一度だけ尋ね、ファイルには書き込みません。
+
+    ```json .vscode/mcp.json
+    {
+      "inputs": [
+        { "type": "promptString", "id": "flatkey-key", "description": "Flatkey API key", "password": true }
+      ],
+      "servers": {
+        "flatkey": {
+          "type": "http",
+          "url": "https://console.flatkey.ai/mcp",
+          "headers": { "Authorization": "Bearer ${input:flatkey-key}" }
+        }
+      }
+    }
+    ```
+  </Tab>
 </Tabs>
 
 | | ローカルサーバー | ホスト型エンドポイント |
@@ -108,7 +133,7 @@ Flatkey MCPサーバーは、あらゆるMCPクライアントに画像・動画
 | セットアップ | Node.jsと設定1か所 | URL1つ |
 | ローカルファイルを参照に使う | 可 | 不可（公開URLのみ） |
 | 結果をディスクに保存する | 可 | 不可（URLを返します） |
-| Veoモデルで画像から動画を生成 | 可 | 不可 |
+| 1回の呼び出しで動画を待てる最長時間 | 280秒 | 50秒 |
 
 ## 最初の画像を作る
 
@@ -136,11 +161,12 @@ Flatkey MCPサーバーは、あらゆるMCPクライアントに画像・動画
 | パラメーター | 意味 |
 | --- | --- |
 | `prompt` | 画像に描く内容。必須 |
-| `model` | 画像モデルID。デフォルトは `gpt-image-2` |
-| `reference_images` | 編集または参照する画像のURLかローカルファイルパス |
-| `size`, `n`, `quality` | `gpt-image-2` のみ |
-| `output_format` | `png`、`jpeg`、`webp`、`gif` のいずれか。GPT画像モデルのみ |
-| `save_to` | 結果を保存するファイルまたはフォルダー |
+| `model` | 画像モデルID。省略すると、ほかのオプションに対応する現行モデルをサーバーが選びます |
+| `reference_images` | 編集または参照する画像（最大5枚）。URLかローカルファイルパスで指定します |
+| `size` | 例: `1024x1024`、`1536x1024`。`seedream-5-0` と `seedream-4-5` では `2048x2048` のような大きいサイズが必要です。Gemini画像モデルでは使えません |
+| `n`, `quality` | 画像の枚数（1〜4）と、品質（`low`、`medium`、`high`）。GeminiとSeedreamの画像モデルでは使えません |
+| `output_format` | `png`、`jpeg`、`webp`、`gif` のいずれか。Gemini画像モデルでは使えません。`gif` はアニメーションになり、GPT画像モデルのみ対応します |
+| `save_to` | 結果を保存するファイルまたはフォルダー。ローカルサーバーのみ |
 
 モデルとそのAPIについては[画像生成](/ja/guides/image-generation)を参照してください。
 
@@ -149,15 +175,16 @@ Flatkey MCPサーバーは、あらゆるMCPクライアントに画像・動画
 | パラメーター | 意味 |
 | --- | --- |
 | `prompt` | 動画の中で起きること。必須 |
-| `model` | 動画モデルID。`seedance-2.0-mini` のように毎回指定してください。組み込みのデフォルト `seedance-2.0-pro` は提供を終了しています |
-| `duration` | 長さ（秒） |
-| `ratio` | `16:9`、`9:16`、`4:3`、`3:4`、`21:9`、`1:1`、`adaptive` のいずれか |
-| `resolution` | 指定できる値はモデルによって異なります |
-| `first_frame`, `last_frame` | 最初のフレームにする画像と、最後のフレームにする画像 |
-| `reference_images` | 動画が従うべき画像 |
-| `reference_videos` | 動きの参照にする動画。Seedanceモデルのみ |
-| `wait_seconds` | 動画の完成を待つ秒数。デフォルトは45 |
-| `save_to` | MP4を保存するファイルまたはフォルダー |
+| `model` | 動画モデルID。省略すると、ほかのオプションに対応する現行モデルをサーバーが選びます |
+| `duration` | 長さ（整数の秒数）。デフォルトは5 |
+| `ratio` | `16:9`、`9:16`、`4:3`、`3:4`、`21:9`、`1:1`、`adaptive` のいずれか。Klingモデルでは使えません |
+| `resolution` | 指定できる値はモデルによって異なります。デフォルトは `720p`、ない場合はそのモデルで最も近い値です |
+| `generate_audio` | 音声。ほとんどのモデルではデフォルトで有効です。Klingモデルでは使えません |
+| `first_frame`, `last_frame` | 最初のフレームにする画像と、最後のフレームにする画像。Grokモデルは `last_frame` に対応していません |
+| `reference_images` | 動画が従うべき画像。Klingモデルでは使えません |
+| `reference_videos` | 動きの参照にする動画。Seedance、`MiniMax-H3`、Wan 3.0、HappyWan、Magi 2のみ |
+| `wait_seconds` | 動画の完成を待つ秒数。デフォルトはローカルサーバーで45、ホスト型エンドポイントで20 |
+| `save_to` | MP4を保存するファイルまたはフォルダー。ローカルサーバーのみ |
 
 <Warning>
   解像度の値はモデル間で共通ではありません。`kling-4.0` は `480p` を拒否し、`MiniMax-H3` は `768P` と `2K` のみ受け付けます。[動画生成](/ja/guides/video-generation)を参照してください。
@@ -195,8 +222,9 @@ Flatkey MCPサーバーは、あらゆるMCPクライアントに画像・動画
 
 ## ファイルの保存先
 
-- **動画**は必ずディスクに保存され、結果には保存先のパスが含まれます。保存先は `save_to`、`FLATKEY_OUTPUT_DIR`、`~/flatkey-output` の順に決まります。
+- **動画**は、ローカルサーバーでは必ずディスクに保存され、結果には保存先のパスが含まれます。保存先は `save_to`、`FLATKEY_OUTPUT_DIR`、`~/flatkey-output` の順に決まります。
 - **画像**は一時URLで返されます。`save_to` を渡すとコピーを保存できます。`FLATKEY_OUTPUT_DIR` を設定すると、すべての結果を1つのフォルダーに保存します。
+- **URL**は一時的なもので、期限が切れるまではURLを知っている人なら誰でも開けます。人に知られないように扱い、残したいものは保存してください。ホスト型エンドポイントが返すのはURLのみです。
 - **ローカルの参照ファイル**は、生成前にFlatkeyの一時ストレージへアップロードされます。画像は `png`、`jpg`、`webp`、`gif`、動画は `mp4`、`mov` に対応しています。
 
 `FLATKEY_OUTPUT_DIR` は、APIキーと同じ `env` ブロックに設定します。
@@ -210,22 +238,25 @@ Flatkey MCPサーバーは、あらゆるMCPクライアントに画像・動画
 
 ## サーバーが適用する制限
 
-モデルが使えないメディアは、リクエストを送る前にサーバーが拒否します。そのためクレジットは消費されません。
+モデルが使えないオプションやファイルは、リクエストを送る前にサーバーが拒否します。そのためクレジットは消費されません。
 
 | モデル | 制限 |
 | --- | --- |
-| Veoモデル | 入力画像は1枚で、最初のフレームとして使われます。最後のフレームは指定できません |
-| Seedanceと `MiniMax-H3` 以外のモデル | 参照動画は使えません |
+| Klingモデル | 参照画像、参照動画、`ratio`、`generate_audio` は使えません |
+| Grokモデル | 参照動画と `last_frame` は使えません |
+| `magi-2` | `1080p` のみ |
 | Seedance 2.5 | 参照画像は最大30枚、参照動画は最大10本 |
-| その他のモデル | 参照画像は最大5枚 |
+| すべてのモデル | 長さ、解像度、参照の数にはモデルごとの制限があります。[全モデルの表](https://github.com/flatkey-ai/flatkey-mcp#what-each-video-model-takes)を参照してください |
+
+参照動画には追加料金がかかります。`seedance-2.5` では、参照動画を使うクリップはすべて30秒分として課金されます。Wan 3.0、HappyWan、`MiniMax-H3` では、参照動画の秒数も課金対象です。
 
 ## トラブルシューティング
 
 | 問題 | 対処 |
 | --- | --- |
 | `Missing or invalid Flatkey API key` | クライアント設定の `FLATKEY_API_KEY` を確認し、クライアントを再起動します |
-| `No available channel for model ...` | そのモデルは現在ルーティングできません。アシスタントに `list_models` を呼び出させ、別のモデルを選びます |
-| `unsupported resolution` | モデルが受け付ける値を使うか、`resolution` を省略します |
+| `The model ... does not exist or you do not have access to it`、または `No available channel for model ...` | モデル名の入力ミスか、そのモデルを現在利用できない状態です。アシスタントに `list_models` を呼び出させ、別のモデルを選びます |
+| `Invalid resolution for ...` | メッセージに表示された値のいずれかを使うか、`resolution` を省略します |
 | クレジット不足 | `get_credits` で残高を確認し、[Flatkeyコンソール](https://console.flatkey.ai)でチャージします |
 | 動画が届かない | 受け取ったタスクIDで `get_video` を呼び出すようアシスタントに頼みます |
 | クライアントにツールが表示されない | `node --version` でNode.js 20以降であることを確認し、クライアントを再起動します |

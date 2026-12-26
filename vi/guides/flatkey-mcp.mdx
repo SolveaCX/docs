@@ -4,7 +4,7 @@ sidebarTitle: "Máy chủ MCP của Flatkey"
 description: "Thêm máy chủ MCP của Flatkey vào Claude Code, Claude Desktop, Cursor hoặc Codex rồi tạo ảnh và video chỉ bằng một lời yêu cầu, với một API key Flatkey duy nhất."
 ---
 
-Máy chủ MCP của Flatkey cung cấp cho mọi MCP client năm công cụ tạo ảnh và video. Bạn thêm một lần, sau đó chỉ cần yêu cầu trợ lý tạo ảnh hoặc clip bằng ngôn ngữ thông thường. Máy chủ chạy trên máy tính của bạn và gọi Flatkey bằng API key của chính bạn.
+Máy chủ MCP của Flatkey cung cấp cho mọi MCP client năm công cụ tạo ảnh và video. Bạn thêm một lần, sau đó chỉ cần yêu cầu trợ lý tạo ảnh hoặc clip bằng ngôn ngữ thông thường. Bạn có thể chạy máy chủ trên máy tính của mình, hoặc kết nối qua URL mà không cần cài đặt gì. Cả hai cách đều dùng API key của chính bạn. Mã nguồn có trên [GitHub](https://github.com/flatkey-ai/flatkey-mcp).
 
 <CardGroup cols={2}>
   <Card title="Không cần terminal" icon="plug">
@@ -17,8 +17,8 @@ Máy chủ MCP của Flatkey cung cấp cho mọi MCP client năm công cụ t�
 
 ## Điều kiện cần có
 
-- Node.js 20 trở lên
-- Một API key Flatkey (`sk-...`). Tạo key tại [Flatkey Console](https://console.flatkey.ai/keys)
+- Node.js 20 trở lên (không cần nếu bạn kết nối qua URL)
+- Một API key Flatkey (`sk-...`). Tạo key tại [Flatkey Console](https://console.flatkey.ai/sign-up?redirect=/keys&utm_source=docs&utm_medium=guide&utm_campaign=docs_mcp_vi&lng=vi)
 
 ## Thêm máy chủ vào client
 
@@ -101,6 +101,31 @@ Nếu không muốn cài đặt gì, hãy kết nối tới endpoint được l�
     }
     ```
   </Tab>
+  <Tab title="Codex">
+    ```toml ~/.codex/config.toml
+    [mcp_servers.flatkey]
+    url = "https://console.flatkey.ai/mcp"
+    http_headers = { "Authorization" = "Bearer sk-your-flatkey-key" }
+    ```
+  </Tab>
+  <Tab title="VS Code">
+    VS Code chỉ hỏi key một lần và không ghi key vào tệp.
+
+    ```json .vscode/mcp.json
+    {
+      "inputs": [
+        { "type": "promptString", "id": "flatkey-key", "description": "Flatkey API key", "password": true }
+      ],
+      "servers": {
+        "flatkey": {
+          "type": "http",
+          "url": "https://console.flatkey.ai/mcp",
+          "headers": { "Authorization": "Bearer ${input:flatkey-key}" }
+        }
+      }
+    }
+    ```
+  </Tab>
 </Tabs>
 
 | | Máy chủ cục bộ | Endpoint lưu trữ sẵn |
@@ -108,7 +133,7 @@ Nếu không muốn cài đặt gì, hãy kết nối tới endpoint được l�
 | Thiết lập | Node.js và một mục cấu hình | Một URL |
 | Dùng tệp cục bộ làm tham chiếu | Có | Không, chỉ URL công khai |
 | Lưu kết quả vào ổ đĩa | Có | Không, trả về URL |
-| Ảnh thành video với các model Veo | Có | Không |
+| Thời gian chờ video tối đa trong một lần gọi | 280 giây | 50 giây |
 
 ## Tạo bức ảnh đầu tiên
 
@@ -136,11 +161,12 @@ Trợ lý sẽ gọi `generate_image` và trả lời kèm đường dẫn đã 
 | Tham số | Ý nghĩa |
 | --- | --- |
 | `prompt` | Nội dung ảnh cần thể hiện. Bắt buộc |
-| `model` | Model id tạo ảnh. Mặc định là `gpt-image-2` |
-| `reference_images` | URL hoặc đường dẫn tệp cục bộ của các ảnh cần chỉnh sửa hoặc làm mẫu |
-| `size`, `n`, `quality` | Chỉ dành cho `gpt-image-2` |
-| `output_format` | `png`, `jpeg`, `webp` hoặc `gif`. Chỉ dành cho các model ảnh GPT |
-| `save_to` | Tệp hoặc thư mục để lưu kết quả |
+| `model` | Model id tạo ảnh. Nếu bỏ trống, máy chủ sẽ chọn một model hiện hành hỗ trợ các tùy chọn còn lại của bạn |
+| `reference_images` | Tối đa 5 ảnh cần chỉnh sửa hoặc làm mẫu, dưới dạng URL hoặc đường dẫn tệp cục bộ |
+| `size` | Ví dụ `1024x1024` hoặc `1536x1024`. `seedream-5-0` và `seedream-4-5` cần kích thước lớn hơn như `2048x2048`. Không dùng cho các model ảnh Gemini |
+| `n`, `quality` | Số lượng ảnh, từ 1 đến 4, và chất lượng `low`, `medium` hoặc `high`. Không dùng cho các model ảnh Gemini và Seedream |
+| `output_format` | `png`, `jpeg`, `webp` hoặc `gif`. Không dùng cho các model ảnh Gemini. `gif` tạo ảnh động, chỉ với các model ảnh GPT |
+| `save_to` | Tệp hoặc thư mục để lưu kết quả. Chỉ dành cho máy chủ cục bộ |
 
 Xem các model và API của chúng tại [Tạo ảnh](/vi/guides/image-generation).
 
@@ -149,15 +175,16 @@ Xem các model và API của chúng tại [Tạo ảnh](/vi/guides/image-generat
 | Tham số | Ý nghĩa |
 | --- | --- |
 | `prompt` | Điều diễn ra trong video. Bắt buộc |
-| `model` | Model id tạo video. Hãy chỉ định trong mỗi lần gọi, ví dụ `seedance-2.0-mini`; giá trị mặc định có sẵn, `seedance-2.0-pro`, không còn được cung cấp |
-| `duration` | Độ dài tính bằng giây |
-| `ratio` | `16:9`, `9:16`, `4:3`, `3:4`, `21:9`, `1:1` hoặc `adaptive` |
-| `resolution` | Giá trị được chấp nhận khác nhau theo model |
-| `first_frame`, `last_frame` | Ảnh mở đầu và ảnh kết thúc |
-| `reference_images` | Các ảnh mà video cần bám theo |
-| `reference_videos` | Video để bám theo chuyển động. Chỉ dành cho các model Seedance |
-| `wait_seconds` | Thời gian chờ video hoàn tất. Mặc định là 45 |
-| `save_to` | Tệp hoặc thư mục để lưu MP4 |
+| `model` | Model id tạo video. Nếu bỏ trống, máy chủ sẽ chọn một model hiện hành hỗ trợ các tùy chọn còn lại của bạn |
+| `duration` | Độ dài tính bằng giây, số nguyên. Mặc định là 5 |
+| `ratio` | `16:9`, `9:16`, `4:3`, `3:4`, `21:9`, `1:1` hoặc `adaptive`. Không dùng cho các model Kling |
+| `resolution` | Giá trị được chấp nhận khác nhau theo model. Mặc định là `720p`, hoặc giá trị gần nhất mà model có |
+| `generate_audio` | Âm thanh, bật theo mặc định ở hầu hết các model. Không dùng cho các model Kling |
+| `first_frame`, `last_frame` | Ảnh mở đầu và ảnh kết thúc. Các model Grok không nhận `last_frame` |
+| `reference_images` | Các ảnh mà video cần bám theo. Không dùng cho các model Kling |
+| `reference_videos` | Video để bám theo chuyển động. Chỉ dành cho Seedance, `MiniMax-H3`, Wan 3.0, HappyWan và Magi 2 |
+| `wait_seconds` | Thời gian chờ video hoàn tất. Mặc định là 45 trên máy tính của bạn và 20 trên endpoint lưu trữ sẵn |
+| `save_to` | Tệp hoặc thư mục để lưu MP4. Chỉ dành cho máy chủ cục bộ |
 
 <Warning>
   Giá trị độ phân giải không dùng chung giữa các model. `kling-4.0` từ chối `480p`, còn `MiniMax-H3` chỉ chấp nhận `768P` và `2K`. Xem [Tạo video](/vi/guides/video-generation).
@@ -195,8 +222,9 @@ Nếu trợ lý dừng lại sau lần gọi đầu tiên, hãy yêu cầu trợ
 
 ## Tệp được lưu ở đâu
 
-- **Video** luôn được lưu vào ổ đĩa, và kết quả có kèm đường dẫn. Video được lưu vào `save_to`, vào `FLATKEY_OUTPUT_DIR` hoặc vào `~/flatkey-output`.
+- **Video** luôn được máy chủ cục bộ lưu vào ổ đĩa, và kết quả có kèm đường dẫn. Video được lưu vào `save_to`, vào `FLATKEY_OUTPUT_DIR` hoặc vào `~/flatkey-output`.
 - **Ảnh** được trả về dưới dạng URL tạm thời. Truyền `save_to` để giữ một bản sao, hoặc đặt `FLATKEY_OUTPUT_DIR` để lưu mọi kết quả vào một thư mục.
+- **URL** chỉ là tạm thời, và bất kỳ ai có URL đều mở được cho đến khi hết hạn. Hãy giữ URL riêng tư và lưu lại những gì bạn muốn giữ. Endpoint lưu trữ sẵn chỉ trả về URL.
 - **Tệp tham chiếu cục bộ** được tải lên bộ nhớ tạm của Flatkey trước khi tạo. Ảnh có thể là `png`, `jpg`, `webp` hoặc `gif`. Video có thể là `mp4` hoặc `mov`.
 
 Đặt `FLATKEY_OUTPUT_DIR` trong cùng khối `env` với API key của bạn:
@@ -210,22 +238,25 @@ Nếu trợ lý dừng lại sau lần gọi đầu tiên, hãy yêu cầu trợ
 
 ## Các giới hạn máy chủ áp dụng
 
-Máy chủ từ chối những tệp media mà model không dùng được trước khi gửi yêu cầu, nên yêu cầu đó không tốn credit.
+Máy chủ từ chối những tùy chọn và tệp mà model không dùng được trước khi gửi yêu cầu, nên yêu cầu đó không tốn credit.
 
 | Model | Giới hạn |
 | --- | --- |
-| Các model Veo | Một ảnh đầu vào, dùng làm khung hình đầu. Không có khung hình cuối |
-| Các model không phải Seedance và `MiniMax-H3` | Không hỗ trợ video tham chiếu |
+| Các model Kling | Không hỗ trợ ảnh và video tham chiếu, `ratio` và `generate_audio` |
+| Các model Grok | Không hỗ trợ video tham chiếu và `last_frame` |
+| `magi-2` | Chỉ `1080p` |
 | Seedance 2.5 | Tối đa 30 ảnh tham chiếu và 10 video tham chiếu |
-| Các model khác | Tối đa 5 ảnh tham chiếu |
+| Mọi model | Có giới hạn riêng về độ dài, độ phân giải và số lượng tham chiếu. Xem [bảng đầy đủ](https://github.com/flatkey-ai/flatkey-mcp#what-each-video-model-takes) |
+
+Video tham chiếu được tính thêm phí. `seedance-2.5` tính mỗi clip có video tham chiếu là 30 giây. Wan 3.0, HappyWan và `MiniMax-H3` tính cả số giây của video tham chiếu.
 
 ## Khắc phục sự cố
 
 | Lỗi | Cách xử lý |
 | --- | --- |
 | `Missing or invalid Flatkey API key` | Kiểm tra `FLATKEY_API_KEY` trong cấu hình client, rồi khởi động lại client |
-| `No available channel for model ...` | Model hiện không định tuyến được. Yêu cầu trợ lý gọi `list_models` và chọn model khác |
-| `unsupported resolution` | Dùng giá trị mà model chấp nhận, hoặc bỏ `resolution` |
+| `The model ... does not exist or you do not have access to it` hoặc `No available channel for model ...` | Tên model bị gõ sai, hoặc model hiện không dùng được. Yêu cầu trợ lý gọi `list_models` và chọn model khác |
+| `Invalid resolution for ...` | Dùng một trong các giá trị mà thông báo liệt kê, hoặc bỏ `resolution` |
 | Không đủ credit | Xem số dư bằng `get_credits`, rồi nạp thêm tại [Flatkey Console](https://console.flatkey.ai) |
 | Video mãi không về | Yêu cầu trợ lý gọi `get_video` với task id đã nhận |
 | Client không hiện các công cụ | Dùng `node --version` để xác nhận Node.js 20 trở lên, rồi khởi động lại client |

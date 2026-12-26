@@ -4,7 +4,7 @@ sidebarTitle: "Servidor MCP de Flatkey"
 description: "Añade el servidor MCP de Flatkey a Claude Code, Claude Desktop, Cursor o Codex y genera imágenes y video con solo pedirlo, con una única clave de API de Flatkey."
 ---
 
-El servidor MCP de Flatkey ofrece a cualquier cliente MCP cinco herramientas para generar imágenes y video. Lo añades una vez y después le pides a tu asistente una imagen o un clip con tus propias palabras. Se ejecuta en tu computadora y llama a Flatkey con tu propia clave de API.
+El servidor MCP de Flatkey ofrece a cualquier cliente MCP cinco herramientas para generar imágenes y video. Lo añades una vez y después le pides a tu asistente una imagen o un clip con tus propias palabras. Ejecútalo en tu computadora, o conéctate por URL sin instalar nada. Las dos formas usan tu propia clave de API. El código fuente está en [GitHub](https://github.com/flatkey-ai/flatkey-mcp).
 
 <CardGroup cols={2}>
   <Card title="Sin terminal" icon="plug">
@@ -17,8 +17,8 @@ El servidor MCP de Flatkey ofrece a cualquier cliente MCP cinco herramientas par
 
 ## Requisitos previos
 
-- Node.js 20 o posterior
-- Una clave de API de Flatkey (`sk-...`). Créala en la [consola de Flatkey](https://console.flatkey.ai/keys)
+- Node.js 20 o posterior (no hace falta si te conectas por URL)
+- Una clave de API de Flatkey (`sk-...`). Créala en la [consola de Flatkey](https://console.flatkey.ai/sign-up?redirect=/keys&utm_source=docs&utm_medium=guide&utm_campaign=docs_mcp_es&lng=es)
 
 ## Añade el servidor a tu cliente
 
@@ -101,6 +101,31 @@ Para no instalar nada, conéctate al endpoint alojado. Ofrece las mismas cinco h
     }
     ```
   </Tab>
+  <Tab title="Codex">
+    ```toml ~/.codex/config.toml
+    [mcp_servers.flatkey]
+    url = "https://console.flatkey.ai/mcp"
+    http_headers = { "Authorization" = "Bearer sk-your-flatkey-key" }
+    ```
+  </Tab>
+  <Tab title="VS Code">
+    VS Code pide la clave una sola vez y no la guarda en el archivo.
+
+    ```json .vscode/mcp.json
+    {
+      "inputs": [
+        { "type": "promptString", "id": "flatkey-key", "description": "Flatkey API key", "password": true }
+      ],
+      "servers": {
+        "flatkey": {
+          "type": "http",
+          "url": "https://console.flatkey.ai/mcp",
+          "headers": { "Authorization": "Bearer ${input:flatkey-key}" }
+        }
+      }
+    }
+    ```
+  </Tab>
 </Tabs>
 
 | | Servidor local | Endpoint alojado |
@@ -108,7 +133,7 @@ Para no instalar nada, conéctate al endpoint alojado. Ofrece las mismas cinco h
 | Configuración | Node.js y una entrada de configuración | Una URL |
 | Archivos locales como referencia | Sí | No, solo URL públicas |
 | Guarda los resultados en disco | Sí | No, devuelve URL |
-| Imagen a video con modelos Veo | Sí | No |
+| Espera máxima por un video en una llamada | 280 segundos | 50 segundos |
 
 ## Crea tu primera imagen
 
@@ -136,11 +161,12 @@ El asistente llama a `generate_image` y responde con la ruta donde se guardó. P
 | Parámetro | Significado |
 | --- | --- |
 | `prompt` | Qué debe mostrar la imagen. Obligatorio |
-| `model` | Id del modelo de imagen. Por defecto `gpt-image-2` |
-| `reference_images` | URL o rutas de archivos locales de las imágenes que se van a editar o seguir |
-| `size`, `n`, `quality` | Solo `gpt-image-2` |
-| `output_format` | `png`, `jpeg`, `webp` o `gif`. Solo modelos de imagen GPT |
-| `save_to` | Archivo o carpeta donde guardar el resultado |
+| `model` | Id del modelo de imagen. Si lo omites, el servidor elige un modelo actual que admita tus otras opciones |
+| `reference_images` | Hasta 5 imágenes que se van a editar o seguir, como URL o rutas de archivos locales |
+| `size` | Por ejemplo, `1024x1024` o `1536x1024`. `seedream-5-0` y `seedream-4-5` necesitan uno mayor, como `2048x2048`. No disponible en los modelos de imagen Gemini |
+| `n`, `quality` | Número de imágenes, de 1 a 4, y calidad `low`, `medium` o `high`. No disponibles en los modelos de imagen Gemini y Seedream |
+| `output_format` | `png`, `jpeg`, `webp` o `gif`. No disponible en los modelos de imagen Gemini. `gif` crea una animación, solo con modelos de imagen GPT |
+| `save_to` | Archivo o carpeta donde guardar el resultado. Solo servidor local |
 
 Para conocer los modelos y sus API, consulta [Generación de imágenes](/es/guides/image-generation).
 
@@ -149,15 +175,16 @@ Para conocer los modelos y sus API, consulta [Generación de imágenes](/es/guid
 | Parámetro | Significado |
 | --- | --- |
 | `prompt` | Qué ocurre en el video. Obligatorio |
-| `model` | Id del modelo de video. Indícalo en cada llamada, por ejemplo `seedance-2.0-mini`; el valor predeterminado, `seedance-2.0-pro`, ya no está disponible |
-| `duration` | Duración en segundos |
-| `ratio` | `16:9`, `9:16`, `4:3`, `3:4`, `21:9`, `1:1` o `adaptive` |
-| `resolution` | Los valores aceptados varían según el modelo |
-| `first_frame`, `last_frame` | Imagen inicial e imagen final |
-| `reference_images` | Imágenes que el video debe seguir |
-| `reference_videos` | Videos que seguir para el movimiento. Solo modelos Seedance |
-| `wait_seconds` | Cuánto esperar el video terminado. Por defecto 45 |
-| `save_to` | Archivo o carpeta donde guardar el MP4 |
+| `model` | Id del modelo de video. Si lo omites, el servidor elige un modelo actual que admita tus otras opciones |
+| `duration` | Duración en segundos enteros. Por defecto 5 |
+| `ratio` | `16:9`, `9:16`, `4:3`, `3:4`, `21:9`, `1:1` o `adaptive`. No disponible en los modelos Kling |
+| `resolution` | Los valores aceptados varían según el modelo. Por defecto `720p`, o el valor más cercano que tenga el modelo |
+| `generate_audio` | Sonido, activado por defecto en la mayoría de los modelos. No disponible en los modelos Kling |
+| `first_frame`, `last_frame` | Imagen inicial e imagen final. Los modelos Grok no aceptan `last_frame` |
+| `reference_images` | Imágenes que el video debe seguir. No disponible en los modelos Kling |
+| `reference_videos` | Videos que seguir para el movimiento. Solo Seedance, `MiniMax-H3`, Wan 3.0, HappyWan y Magi 2 |
+| `wait_seconds` | Cuánto esperar el video terminado. Por defecto 45 en tu computadora y 20 en el endpoint alojado |
+| `save_to` | Archivo o carpeta donde guardar el MP4. Solo servidor local |
 
 <Warning>
   Los valores de resolución no son comunes a todos los modelos. `kling-4.0` rechaza `480p`, y `MiniMax-H3` solo acepta `768P` y `2K`. Consulta [Generación de video](/es/guides/video-generation).
@@ -195,8 +222,9 @@ Si tu asistente se detiene tras la primera llamada, pídele que vuelva a consult
 
 ## Dónde se guardan los archivos
 
-- Los **videos** siempre se guardan en disco, y el resultado incluye la ruta. Van a `save_to`, a `FLATKEY_OUTPUT_DIR` o a `~/flatkey-output`.
+- El servidor local siempre guarda los **videos** en disco, y el resultado incluye la ruta. Van a `save_to`, a `FLATKEY_OUTPUT_DIR` o a `~/flatkey-output`.
 - Las **imágenes** llegan como una URL temporal. Pasa `save_to` para conservar una copia, o define `FLATKEY_OUTPUT_DIR` para guardar todos los resultados en una carpeta.
+- Las **URL** son temporales, y cualquiera que tenga una puede abrirla hasta que caduque. Trátalas como privadas y guarda lo que quieras conservar. El endpoint alojado solo devuelve URL.
 - Los **archivos de referencia locales** se suben al almacenamiento temporal de Flatkey antes de generar. Las imágenes pueden ser `png`, `jpg`, `webp` o `gif`. Los videos pueden ser `mp4` o `mov`.
 
 Define `FLATKEY_OUTPUT_DIR` en el mismo bloque `env` que tu clave de API:
@@ -210,22 +238,25 @@ Define `FLATKEY_OUTPUT_DIR` en el mismo bloque `env` que tu clave de API:
 
 ## Límites que aplica el servidor
 
-El servidor rechaza los medios que un modelo no puede usar antes de enviar la solicitud, así que la solicitud no gasta créditos.
+El servidor rechaza las opciones y los archivos que un modelo no puede usar antes de enviar la solicitud, así que la solicitud no gasta créditos.
 
 | Modelo | Límite |
 | --- | --- |
-| Modelos Veo | Una imagen de entrada, usada como primer fotograma. Sin último fotograma |
-| Modelos distintos de Seedance y `MiniMax-H3` | Sin videos de referencia |
+| Modelos Kling | Sin imágenes ni videos de referencia, sin `ratio`, sin `generate_audio` |
+| Modelos Grok | Sin videos de referencia, sin `last_frame` |
+| `magi-2` | Solo `1080p` |
 | Seedance 2.5 | Hasta 30 imágenes de referencia y 10 videos de referencia |
-| Otros modelos | Hasta 5 imágenes de referencia |
+| Todos los modelos | Límites propios de duración, resolución y número de referencias. Consulta la [tabla completa](https://github.com/flatkey-ai/flatkey-mcp#what-each-video-model-takes) |
+
+Los videos de referencia tienen un costo adicional. `seedance-2.5` cobra 30 segundos por cada clip que lleva uno. Wan 3.0, HappyWan y `MiniMax-H3` cobran también los segundos del video de referencia.
 
 ## Solución de problemas
 
 | Fallo | Solución |
 | --- | --- |
 | `Missing or invalid Flatkey API key` | Revisa `FLATKEY_API_KEY` en la configuración del cliente y reinicia el cliente |
-| `No available channel for model ...` | El modelo no se puede enrutar en este momento. Pide al asistente que llame a `list_models` y elija otro |
-| `unsupported resolution` | Usa un valor que el modelo acepte, u omite `resolution` |
+| `The model ... does not exist or you do not have access to it` o `No available channel for model ...` | El nombre está mal escrito o el modelo no se puede usar en este momento. Pide al asistente que llame a `list_models` y elija otro |
+| `Invalid resolution for ...` | Usa uno de los valores que indica el mensaje, u omite `resolution` |
 | Créditos insuficientes | Consulta tu saldo con `get_credits` y recarga en la [consola de Flatkey](https://console.flatkey.ai) |
 | El video no llega | Pide al asistente que llame a `get_video` con el id de tarea que recibió |
 | El cliente no muestra las herramientas | Confirma que tienes Node.js 20 o posterior con `node --version` y reinicia el cliente |
