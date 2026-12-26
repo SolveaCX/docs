@@ -134,7 +134,8 @@ Os modelos DeepSeek custam o dobro no horário de pico: das 01:00 às 04:00 e da
 | "Couldn't sign in to the AI service", com "Invalid token" nos detalhes | A chave foi digitada errada, foi excluída ou tem um espaço no fim | Copie a chave de novo e rode `openclaw config set models.providers.flatkey.apiKey "SUA_CHAVE"` |
 | "returned a billing error" | A chave está certa. O saldo acabou | [Recarregue](https://console.flatkey.ai/wallet) |
 | "Couldn't sign in to the AI service", com "quota" ou "cota" nos detalhes | A chave está certa, mas chegou ao próprio limite de crédito | Aumente o limite da chave em [Chaves de API](https://console.flatkey.ai/keys) |
-| "No available channel for model" | Erro de digitação no nome do modelo | Use hifens: `deepseek-v4-1-flash-1214` |
+| "O modelo ... não existe ou você não tem acesso a ele", ou o mesmo em inglês | Erro de digitação no nome do modelo | Use hifens: `deepseek-v4-1-flash-1214` |
+| "Nenhum canal disponível para o modelo", ou "No available channel for model" | O modelo não pode ser usado agora | Tente mais tarde ou escolha outro modelo |
 | "Invalid URL (POST /v1/chat/completions/chat/completions)" | `/chat/completions` foi acrescentado ao endereço | Use o endereço `https://router.flatkey.ai/v1` |
 | O modelo antigo continua respondendo em uma conversa | O modelo escolhido em uma conversa fica nela, mesmo depois de `/new` | Mande `/model default` nessa conversa |
 

@@ -1,10 +1,10 @@
 ---
-title: "Генерация изображений и видео из Claude, Cursor или Codex через MCP-сервер Flatkey"
+title: "Генерация изображений и видео из Claude, Grok Build (Cursor) или Codex через MCP-сервер Flatkey"
 sidebarTitle: "MCP-сервер Flatkey"
-description: "Добавьте MCP-сервер Flatkey в Claude Code, Claude Desktop, Cursor или Codex и создавайте изображения и видео простым запросом, с одним API-ключом Flatkey."
+description: "Подключите Claude, Claude Code, Grok Build (ранее Cursor), Codex, VS Code или Gemini CLI к MCP-серверу Flatkey и создавайте изображения и видео простым запросом, с одним API-ключом Flatkey."
 ---
 
-MCP-сервер Flatkey даёт любому MCP-клиенту пять инструментов для генерации изображений и видео. Вы добавляете его один раз, а затем просите ассистента сделать изображение или ролик обычными словами. Запустите сервер на своём компьютере или подключитесь по URL, ничего не устанавливая. В обоих случаях используется ваш собственный API-ключ. Исходный код опубликован на [GitHub](https://github.com/flatkey-ai/flatkey-mcp).
+MCP-сервер Flatkey даёт любому MCP-клиенту пять инструментов для генерации изображений и видео. Вы добавляете его один раз, а затем просите ассистента сделать изображение или ролик обычными словами. Подключитесь по URL, ничего не устанавливая, или запустите сервер на своём компьютере. В обоих случаях используется ваш собственный API-ключ. Исходный код опубликован на [GitHub](https://github.com/flatkey-ai/flatkey-mcp).
 
 <CardGroup cols={2}>
   <Card title="Терминал не нужен" icon="plug">
@@ -17,61 +17,12 @@ MCP-сервер Flatkey даёт любому MCP-клиенту пять ин�
 
 ## Что потребуется
 
-- Node.js 20 или новее (не нужен, если вы подключаетесь по URL)
 - API-ключ Flatkey (`sk-...`). Создайте его в [консоли Flatkey](https://console.flatkey.ai/sign-up?redirect=/keys&utm_source=docs&utm_medium=guide&utm_campaign=docs_mcp_ru&lng=ru)
-
-## Добавьте сервер в клиент
-
-<Tabs>
-  <Tab title="Claude Code">
-    ```bash
-    claude mcp add flatkey -e FLATKEY_API_KEY=sk-your-flatkey-key -- npx -y @flatkey-ai/mcp
-    ```
-  </Tab>
-  <Tab title="Claude Desktop">
-    Откройте файл конфигурации Claude Desktop в текстовом редакторе (создайте его, если его нет) и добавьте сервер. Затем полностью закройте Claude и откройте снова.
-
-    - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
-    - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
-
-    ```json claude_desktop_config.json
-    {
-      "mcpServers": {
-        "flatkey": {
-          "command": "npx",
-          "args": ["-y", "@flatkey-ai/mcp"],
-          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
-        }
-      }
-    }
-    ```
-  </Tab>
-  <Tab title="Cursor">
-    ```json .cursor/mcp.json
-    {
-      "mcpServers": {
-        "flatkey": {
-          "command": "npx",
-          "args": ["-y", "@flatkey-ai/mcp"],
-          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
-        }
-      }
-    }
-    ```
-  </Tab>
-  <Tab title="Codex">
-    ```toml ~/.codex/config.toml
-    [mcp_servers.flatkey]
-    command = "npx"
-    args = ["-y", "@flatkey-ai/mcp"]
-    env = { FLATKEY_API_KEY = "sk-your-flatkey-key" }
-    ```
-  </Tab>
-</Tabs>
+- Node.js 20 или новее, только если вы запускаете сервер на своём компьютере
 
 ## Подключение по URL
 
-Чтобы ничего не устанавливать, подключитесь к размещённой конечной точке. Она даёт те же пять инструментов и принимает ваш API-ключ как Bearer-токен. На вход принимаются только публичные URL, результаты тоже возвращаются в виде URL.
+Flatkey размещает сервер по адресу `https://console.flatkey.ai/mcp`, поэтому устанавливать ничего не нужно. Он принимает ваш API-ключ как Bearer-токен. На вход принимаются только публичные URL, результаты тоже возвращаются в виде URL.
 
 <Tabs>
   <Tab title="Claude">
@@ -89,7 +40,9 @@ MCP-сервер Flatkey даёт любому MCP-клиенту пять ин�
       --header "Authorization: Bearer sk-your-flatkey-key"
     ```
   </Tab>
-  <Tab title="Cursor">
+  <Tab title="Grok Build (Cursor)">
+    Cursor теперь называется Grok Build. Файл настроек остался прежним: `.cursor/mcp.json`.
+
     ```json .cursor/mcp.json
     {
       "mcpServers": {
@@ -126,14 +79,72 @@ MCP-сервер Flatkey даёт любому MCP-клиенту пять ин�
     }
     ```
   </Tab>
+  <Tab title="Gemini CLI">
+    Gemini CLI запросит ваш API-ключ во время установки.
+
+    ```bash
+    gemini extensions install https://github.com/flatkey-ai/flatkey-mcp
+    ```
+  </Tab>
 </Tabs>
 
-| | Локальный сервер | Размещённая конечная точка |
+## Запуск сервера на своём компьютере
+
+Выберите этот способ, если ассистент должен читать изображения с вашего компьютера или сохранять на нём результаты. Инструменты те же пять, но понадобится Node.js.
+
+<Tabs>
+  <Tab title="Claude Code">
+    ```bash
+    claude mcp add flatkey -e FLATKEY_API_KEY=sk-your-flatkey-key -- npx -y @flatkey-ai/mcp
+    ```
+  </Tab>
+  <Tab title="Claude Desktop">
+    Откройте файл конфигурации Claude Desktop в текстовом редакторе (создайте его, если его нет) и добавьте сервер. Затем полностью закройте Claude и откройте снова.
+
+    - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+    - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
+
+    ```json claude_desktop_config.json
+    {
+      "mcpServers": {
+        "flatkey": {
+          "command": "npx",
+          "args": ["-y", "@flatkey-ai/mcp"],
+          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Grok Build (Cursor)">
+    ```json .cursor/mcp.json
+    {
+      "mcpServers": {
+        "flatkey": {
+          "command": "npx",
+          "args": ["-y", "@flatkey-ai/mcp"],
+          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Codex">
+    ```toml ~/.codex/config.toml
+    [mcp_servers.flatkey]
+    command = "npx"
+    args = ["-y", "@flatkey-ai/mcp"]
+    env = { FLATKEY_API_KEY = "sk-your-flatkey-key" }
+    ```
+  </Tab>
+</Tabs>
+
+| | Размещённая конечная точка | Локальный сервер |
 | --- | --- | --- |
-| Настройка | Node.js и одна запись в конфигурации | Один URL |
-| Локальные файлы как референсы | Да | Нет, только публичные URL |
-| Сохраняет результаты на диск | Да | Нет, возвращает URL |
-| Максимальное ожидание видео за один вызов | 280 секунд | 50 секунд |
+| Настройка | Один URL | Node.js и одна запись в конфигурации |
+| Локальные файлы как референсы | Нет, только публичные URL | Да |
+| Сохраняет результаты на диск | Нет, возвращает URL | Да |
+| Максимальное ожидание видео за один вызов | 50 секунд | 280 секунд |
 
 ## Создайте первое изображение
 
@@ -254,7 +265,7 @@ MCP-сервер Flatkey даёт любому MCP-клиенту пять ин�
 
 | Проблема | Что делать |
 | --- | --- |
-| `Missing or invalid Flatkey API key` | Проверьте `FLATKEY_API_KEY` в конфигурации клиента и перезапустите клиент |
+| `Missing or invalid Flatkey API key` | Проверьте ключ в заголовке `Authorization` или, если сервер работает на вашем компьютере, в `FLATKEY_API_KEY`. Затем перезапустите клиент |
 | `The model ... does not exist or you do not have access to it` или `No available channel for model ...` | В имени опечатка, или модель сейчас недоступна. Попросите ассистента вызвать `list_models` и выбрать другую |
 | `Invalid resolution for ...` | Укажите одно из значений, перечисленных в сообщении, или не передавайте `resolution` |
 | Недостаточно кредитов | Узнайте баланс через `get_credits` и пополните его в [консоли Flatkey](https://console.flatkey.ai) |

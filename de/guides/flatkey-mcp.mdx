@@ -1,10 +1,10 @@
 ---
-title: "Bilder und Videos aus Claude, Cursor oder Codex mit dem Flatkey-MCP-Server erzeugen"
+title: "Bilder und Videos aus Claude, Grok Build (Cursor) oder Codex mit dem Flatkey-MCP-Server erzeugen"
 sidebarTitle: "Flatkey-MCP-Server"
-description: "Fügen Sie den Flatkey-MCP-Server zu Claude Code, Claude Desktop, Cursor oder Codex hinzu und erzeugen Sie Bilder und Videos per Anfrage, mit einem einzigen Flatkey-API-Schlüssel."
+description: "Verbinden Sie Claude, Claude Code, Grok Build (früher Cursor), Codex, VS Code oder Gemini CLI mit dem Flatkey-MCP-Server und erzeugen Sie Bilder und Videos per Anfrage, mit einem einzigen Flatkey-API-Schlüssel."
 ---
 
-Der Flatkey-MCP-Server stellt jedem MCP-Client fünf Werkzeuge für die Bild- und Videoerzeugung bereit. Sie fügen ihn einmal hinzu und bitten Ihren Assistenten danach in normaler Sprache um ein Bild oder einen Clip. Lassen Sie ihn auf Ihrem Computer laufen, oder verbinden Sie sich per URL und installieren Sie nichts. Beide Wege nutzen Ihren eigenen API-Schlüssel. Der Quellcode steht auf [GitHub](https://github.com/flatkey-ai/flatkey-mcp).
+Der Flatkey-MCP-Server stellt jedem MCP-Client fünf Werkzeuge für die Bild- und Videoerzeugung bereit. Sie fügen ihn einmal hinzu und bitten Ihren Assistenten danach in normaler Sprache um ein Bild oder einen Clip. Verbinden Sie sich per URL und installieren Sie nichts, oder lassen Sie ihn auf Ihrem Computer laufen. Beide Wege nutzen Ihren eigenen API-Schlüssel. Der Quellcode steht auf [GitHub](https://github.com/flatkey-ai/flatkey-mcp).
 
 <CardGroup cols={2}>
   <Card title="Kein Terminal nötig" icon="plug">
@@ -17,61 +17,12 @@ Der Flatkey-MCP-Server stellt jedem MCP-Client fünf Werkzeuge für die Bild- un
 
 ## Voraussetzungen
 
-- Node.js 20 oder neuer (nicht nötig, wenn Sie sich per URL verbinden)
 - Ein Flatkey-API-Schlüssel (`sk-...`). Erstellen Sie ihn in der [Flatkey-Konsole](https://console.flatkey.ai/sign-up?redirect=/keys&utm_source=docs&utm_medium=guide&utm_campaign=docs_mcp_de)
-
-## Server zu Ihrem Client hinzufügen
-
-<Tabs>
-  <Tab title="Claude Code">
-    ```bash
-    claude mcp add flatkey -e FLATKEY_API_KEY=sk-your-flatkey-key -- npx -y @flatkey-ai/mcp
-    ```
-  </Tab>
-  <Tab title="Claude Desktop">
-    Öffnen Sie die Konfigurationsdatei von Claude Desktop in einem Texteditor, legen Sie sie an, falls sie fehlt, und fügen Sie den Server hinzu. Beenden Sie Claude danach vollständig und öffnen Sie es erneut.
-
-    - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
-    - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
-
-    ```json claude_desktop_config.json
-    {
-      "mcpServers": {
-        "flatkey": {
-          "command": "npx",
-          "args": ["-y", "@flatkey-ai/mcp"],
-          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
-        }
-      }
-    }
-    ```
-  </Tab>
-  <Tab title="Cursor">
-    ```json .cursor/mcp.json
-    {
-      "mcpServers": {
-        "flatkey": {
-          "command": "npx",
-          "args": ["-y", "@flatkey-ai/mcp"],
-          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
-        }
-      }
-    }
-    ```
-  </Tab>
-  <Tab title="Codex">
-    ```toml ~/.codex/config.toml
-    [mcp_servers.flatkey]
-    command = "npx"
-    args = ["-y", "@flatkey-ai/mcp"]
-    env = { FLATKEY_API_KEY = "sk-your-flatkey-key" }
-    ```
-  </Tab>
-</Tabs>
+- Node.js 20 oder neuer, nur wenn der Server auf Ihrem Computer laufen soll
 
 ## Per URL verbinden
 
-Wenn Sie nichts installieren möchten, verbinden Sie sich mit dem gehosteten Endpunkt. Er bietet dieselben fünf Werkzeuge und erhält Ihren API-Schlüssel als Bearer-Token. Eingaben müssen öffentliche URLs sein, und Ergebnisse kommen als URLs zurück.
+Flatkey betreibt den Server unter `https://console.flatkey.ai/mcp`, Sie müssen also nichts installieren. Er erhält Ihren API-Schlüssel als Bearer-Token. Eingaben müssen öffentliche URLs sein, und Ergebnisse kommen als URLs zurück.
 
 <Tabs>
   <Tab title="Claude">
@@ -89,7 +40,9 @@ Wenn Sie nichts installieren möchten, verbinden Sie sich mit dem gehosteten End
       --header "Authorization: Bearer sk-your-flatkey-key"
     ```
   </Tab>
-  <Tab title="Cursor">
+  <Tab title="Grok Build (Cursor)">
+    Cursor heißt jetzt Grok Build. Die Einstellungsdatei heißt weiterhin `.cursor/mcp.json`.
+
     ```json .cursor/mcp.json
     {
       "mcpServers": {
@@ -126,14 +79,72 @@ Wenn Sie nichts installieren möchten, verbinden Sie sich mit dem gehosteten End
     }
     ```
   </Tab>
+  <Tab title="Gemini CLI">
+    Gemini CLI fragt bei der Installation nach Ihrem API-Schlüssel.
+
+    ```bash
+    gemini extensions install https://github.com/flatkey-ai/flatkey-mcp
+    ```
+  </Tab>
 </Tabs>
 
-| | Lokaler Server | Gehosteter Endpunkt |
+## Den Server auf dem eigenen Computer ausführen
+
+Wählen Sie diesen Weg, wenn Ihr Assistent Bilddateien von Ihrem Computer lesen oder die Ergebnisse dort speichern soll. Er bietet dieselben fünf Werkzeuge und braucht Node.js.
+
+<Tabs>
+  <Tab title="Claude Code">
+    ```bash
+    claude mcp add flatkey -e FLATKEY_API_KEY=sk-your-flatkey-key -- npx -y @flatkey-ai/mcp
+    ```
+  </Tab>
+  <Tab title="Claude Desktop">
+    Öffnen Sie die Konfigurationsdatei von Claude Desktop in einem Texteditor, legen Sie sie an, falls sie fehlt, und fügen Sie den Server hinzu. Beenden Sie Claude danach vollständig und öffnen Sie es erneut.
+
+    - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+    - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
+
+    ```json claude_desktop_config.json
+    {
+      "mcpServers": {
+        "flatkey": {
+          "command": "npx",
+          "args": ["-y", "@flatkey-ai/mcp"],
+          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Grok Build (Cursor)">
+    ```json .cursor/mcp.json
+    {
+      "mcpServers": {
+        "flatkey": {
+          "command": "npx",
+          "args": ["-y", "@flatkey-ai/mcp"],
+          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Codex">
+    ```toml ~/.codex/config.toml
+    [mcp_servers.flatkey]
+    command = "npx"
+    args = ["-y", "@flatkey-ai/mcp"]
+    env = { FLATKEY_API_KEY = "sk-your-flatkey-key" }
+    ```
+  </Tab>
+</Tabs>
+
+| | Gehosteter Endpunkt | Lokaler Server |
 | --- | --- | --- |
-| Einrichtung | Node.js und ein Konfigurationseintrag | Eine URL |
-| Lokale Dateien als Referenz | Ja | Nein, nur öffentliche URLs |
-| Speichert Ergebnisse auf der Festplatte | Ja | Nein, liefert URLs |
-| Längste Wartezeit auf ein Video pro Aufruf | 280 Sekunden | 50 Sekunden |
+| Einrichtung | Eine URL | Node.js und ein Konfigurationseintrag |
+| Lokale Dateien als Referenz | Nein, nur öffentliche URLs | Ja |
+| Speichert Ergebnisse auf der Festplatte | Nein, liefert URLs | Ja |
+| Längste Wartezeit auf ein Video pro Aufruf | 50 Sekunden | 280 Sekunden |
 
 ## Ihr erstes Bild erzeugen
 
@@ -254,7 +265,7 @@ Referenzvideos kosten extra. `seedance-2.5` berechnet jeden Clip mit Referenzvid
 
 | Fehler | Abhilfe |
 | --- | --- |
-| `Missing or invalid Flatkey API key` | Prüfen Sie `FLATKEY_API_KEY` in der Client-Konfiguration und starten Sie den Client neu |
+| `Missing or invalid Flatkey API key` | Prüfen Sie den Schlüssel im Header `Authorization` oder, wenn der Server auf Ihrem Computer läuft, in `FLATKEY_API_KEY`. Starten Sie danach den Client neu |
 | `The model ... does not exist or you do not have access to it` oder `No available channel for model ...` | Der Name ist falsch geschrieben, oder das Modell ist derzeit nicht nutzbar. Lassen Sie den Assistenten `list_models` aufrufen und ein anderes wählen |
 | `Invalid resolution for ...` | Verwenden Sie einen der Werte aus der Meldung, oder lassen Sie `resolution` weg |
 | Guthaben reicht nicht aus | Fragen Sie Ihr Guthaben mit `get_credits` ab und laden Sie es in der [Flatkey-Konsole](https://console.flatkey.ai) auf |

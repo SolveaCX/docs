@@ -142,7 +142,7 @@ messages.append({
 
 Testamos isso com todos os modelos da primeira tabela acima. Se o modelo chama várias ferramentas de uma vez, responda primeiro a todas e coloque as imagens depois da última resposta.
 
-Alguns modelos também leem uma imagem que está dentro da própria mensagem `tool`. Não conte com isso nos modelos Gemini.
+A imagem também pode ficar dentro da própria mensagem `tool`, como uma parte `image_url` do `content`. Testamos isso em 26 de dezembro de 2026 com todos os modelos da primeira tabela acima. Um modelo que só lê texto recebe um aviso curto no lugar da imagem.
 
 ## Deixe um modelo clicar em uma captura de tela
 
@@ -249,7 +249,7 @@ Com letras muito pequenas é diferente. O `deepseek-v4-1-flash-1214` leu letras 
 
 **A resposta descreve coisas que não estão na imagem**
 
-O modelo não enxerga imagens, ou a imagem está dentro de uma mensagem `tool`. Escolha um modelo da [lista acima](#escolha-um-modelo-que-enxerga) e mande a imagem em uma mensagem `user`.
+O modelo não enxerga imagens. Escolha um modelo da [lista acima](#escolha-um-modelo-que-enxerga).
 
 **`Missing Content-Length of multimodal url`**
 

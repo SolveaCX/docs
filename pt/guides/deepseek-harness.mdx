@@ -157,7 +157,8 @@ Os modelos DeepSeek custam o dobro no horário de pico: das 01:00 às 04:00 e da
 | "A chave API é inválida" na janela com a chave certa, ou "403" com "cota" ou "quota" na linha de comando | A chave chegou ao próprio limite de crédito | Aumente o limite da chave em [Chaves de API](https://console.flatkey.ai/keys) |
 | "pnpm was not found" ou "pnpm não foi encontrado" ao instalar o plug-in | O DeepSeek Harness instala plug-ins com o pnpm | Rode `npm install -g pnpm` e instale o plug-in de novo |
 | "MISSING_CREDENTIAL" na linha de comando | O terminal não conhece a chave | Rode a linha `export` de novo no mesmo terminal |
-| "No available channel for model" | Erro de digitação no nome do modelo | Use hifens: `deepseek-v4-1-flash-1214` |
+| "O modelo ... não existe ou você não tem acesso a ele", ou o mesmo em inglês | Erro de digitação no nome do modelo | Use hifens: `deepseek-v4-1-flash-1214` |
+| "Nenhum canal disponível para o modelo", ou "No available channel for model" | O modelo não pode ser usado agora | Tente mais tarde ou escolha outro modelo |
 | "O modelo atual não suporta imagens" | O DeepSeek Harness ainda não sabe que o modelo lê imagens | Marque **Imagem** em **Opções de modelo**, **Tipos de entrada**, e comece uma sessão nova |
 | A primeira caixa não aceita a chave do Flatkey | Essa caixa é só para chaves da DeepSeek | Feche com **Esc** e use **Configurações**, **Modelos** |
 
