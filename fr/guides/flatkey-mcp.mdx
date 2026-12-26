@@ -1,10 +1,10 @@
 ---
-title: "Générer des images et des vidéos depuis Claude, Cursor ou Codex avec le serveur MCP Flatkey"
+title: "Générer des images et des vidéos depuis Claude, Grok Build (Cursor) ou Codex avec le serveur MCP Flatkey"
 sidebarTitle: "Serveur MCP Flatkey"
-description: "Ajoutez le serveur MCP Flatkey à Claude Code, Claude Desktop, Cursor ou Codex et générez des images et des vidéos sur simple demande, avec une seule clé API Flatkey."
+description: "Connectez Claude, Claude Code, Grok Build (anciennement Cursor), Codex, VS Code ou Gemini CLI au serveur MCP Flatkey et générez des images et des vidéos sur simple demande, avec une seule clé API Flatkey."
 ---
 
-Le serveur MCP Flatkey fournit à tout client MCP cinq outils de génération d'images et de vidéos. Vous l'ajoutez une fois, puis vous demandez une image ou un clip à votre assistant en langage courant. Exécutez-le sur votre ordinateur, ou connectez-vous par URL sans rien installer. Les deux méthodes utilisent votre propre clé API. Le code source est sur [GitHub](https://github.com/flatkey-ai/flatkey-mcp).
+Le serveur MCP Flatkey fournit à tout client MCP cinq outils de génération d'images et de vidéos. Vous l'ajoutez une fois, puis vous demandez une image ou un clip à votre assistant en langage courant. Connectez-vous par URL sans rien installer, ou exécutez-le sur votre ordinateur. Les deux méthodes utilisent votre propre clé API. Le code source est sur [GitHub](https://github.com/flatkey-ai/flatkey-mcp).
 
 <CardGroup cols={2}>
   <Card title="Sans terminal" icon="plug">
@@ -17,61 +17,12 @@ Le serveur MCP Flatkey fournit à tout client MCP cinq outils de génération d'
 
 ## Prérequis
 
-- Node.js 20 ou version ultérieure (inutile si vous vous connectez par URL)
 - Une clé API Flatkey (`sk-...`). Créez-la dans la [console Flatkey](https://console.flatkey.ai/sign-up?redirect=/keys&utm_source=docs&utm_medium=guide&utm_campaign=docs_mcp_fr&lng=fr)
-
-## Ajouter le serveur à votre client
-
-<Tabs>
-  <Tab title="Claude Code">
-    ```bash
-    claude mcp add flatkey -e FLATKEY_API_KEY=sk-your-flatkey-key -- npx -y @flatkey-ai/mcp
-    ```
-  </Tab>
-  <Tab title="Claude Desktop">
-    Ouvrez le fichier de configuration de Claude Desktop dans un éditeur de texte, créez-le s'il n'existe pas, puis ajoutez le serveur. Quittez ensuite complètement Claude et rouvrez-le.
-
-    - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
-    - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
-
-    ```json claude_desktop_config.json
-    {
-      "mcpServers": {
-        "flatkey": {
-          "command": "npx",
-          "args": ["-y", "@flatkey-ai/mcp"],
-          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
-        }
-      }
-    }
-    ```
-  </Tab>
-  <Tab title="Cursor">
-    ```json .cursor/mcp.json
-    {
-      "mcpServers": {
-        "flatkey": {
-          "command": "npx",
-          "args": ["-y", "@flatkey-ai/mcp"],
-          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
-        }
-      }
-    }
-    ```
-  </Tab>
-  <Tab title="Codex">
-    ```toml ~/.codex/config.toml
-    [mcp_servers.flatkey]
-    command = "npx"
-    args = ["-y", "@flatkey-ai/mcp"]
-    env = { FLATKEY_API_KEY = "sk-your-flatkey-key" }
-    ```
-  </Tab>
-</Tabs>
+- Node.js 20 ou version ultérieure, uniquement si vous exécutez le serveur sur votre ordinateur
 
 ## Se connecter par URL
 
-Pour ne rien installer, connectez-vous au point d'accès hébergé. Il propose les cinq mêmes outils et reçoit votre clé API comme jeton Bearer. Les entrées doivent être des URL publiques, et les résultats sont renvoyés sous forme d'URL.
+Flatkey héberge le serveur à l'adresse `https://console.flatkey.ai/mcp`, il n'y a donc rien à installer. Il reçoit votre clé API comme jeton Bearer. Les entrées doivent être des URL publiques, et les résultats sont renvoyés sous forme d'URL.
 
 <Tabs>
   <Tab title="Claude">
@@ -89,7 +40,9 @@ Pour ne rien installer, connectez-vous au point d'accès hébergé. Il propose l
       --header "Authorization: Bearer sk-your-flatkey-key"
     ```
   </Tab>
-  <Tab title="Cursor">
+  <Tab title="Grok Build (Cursor)">
+    Cursor s'appelle désormais Grok Build. Son fichier de configuration reste `.cursor/mcp.json`.
+
     ```json .cursor/mcp.json
     {
       "mcpServers": {
@@ -126,14 +79,72 @@ Pour ne rien installer, connectez-vous au point d'accès hébergé. Il propose l
     }
     ```
   </Tab>
+  <Tab title="Gemini CLI">
+    Gemini CLI vous demande votre clé API pendant l'installation.
+
+    ```bash
+    gemini extensions install https://github.com/flatkey-ai/flatkey-mcp
+    ```
+  </Tab>
 </Tabs>
 
-| | Serveur local | Point d'accès hébergé |
+## Exécuter le serveur sur votre ordinateur
+
+Choisissez cette méthode si votre assistant doit lire des images de votre ordinateur ou y enregistrer les résultats. Elle propose les cinq mêmes outils et nécessite Node.js.
+
+<Tabs>
+  <Tab title="Claude Code">
+    ```bash
+    claude mcp add flatkey -e FLATKEY_API_KEY=sk-your-flatkey-key -- npx -y @flatkey-ai/mcp
+    ```
+  </Tab>
+  <Tab title="Claude Desktop">
+    Ouvrez le fichier de configuration de Claude Desktop dans un éditeur de texte, créez-le s'il n'existe pas, puis ajoutez le serveur. Quittez ensuite complètement Claude et rouvrez-le.
+
+    - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+    - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
+
+    ```json claude_desktop_config.json
+    {
+      "mcpServers": {
+        "flatkey": {
+          "command": "npx",
+          "args": ["-y", "@flatkey-ai/mcp"],
+          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Grok Build (Cursor)">
+    ```json .cursor/mcp.json
+    {
+      "mcpServers": {
+        "flatkey": {
+          "command": "npx",
+          "args": ["-y", "@flatkey-ai/mcp"],
+          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Codex">
+    ```toml ~/.codex/config.toml
+    [mcp_servers.flatkey]
+    command = "npx"
+    args = ["-y", "@flatkey-ai/mcp"]
+    env = { FLATKEY_API_KEY = "sk-your-flatkey-key" }
+    ```
+  </Tab>
+</Tabs>
+
+| | Point d'accès hébergé | Serveur local |
 | --- | --- | --- |
-| Installation | Node.js et une entrée de configuration | Une URL |
-| Fichiers locaux comme références | Oui | Non, URL publiques uniquement |
-| Enregistre les résultats sur le disque | Oui | Non, renvoie des URL |
-| Attente maximale d'une vidéo en un appel | 280 secondes | 50 secondes |
+| Installation | Une URL | Node.js et une entrée de configuration |
+| Fichiers locaux comme références | Non, URL publiques uniquement | Oui |
+| Enregistre les résultats sur le disque | Non, renvoie des URL | Oui |
+| Attente maximale d'une vidéo en un appel | 50 secondes | 280 secondes |
 
 ## Créer votre première image
 
@@ -248,13 +259,13 @@ Le serveur refuse les options et les fichiers qu'un modèle ne peut pas utiliser
 | Seedance 2.5 | Jusqu'à 30 images de référence et 10 vidéos de référence |
 | Tous les modèles | Limites propres de durée, de résolution et de nombre de références. Consultez le [tableau complet](https://github.com/flatkey-ai/flatkey-mcp#what-each-video-model-takes) |
 
-Les vidéos de référence entraînent un supplément. `seedance-2.5` facture 30 secondes pour chaque clip qui en utilise une. Wan 3.0, HappyWan et `MiniMax-H3` facturent aussi les secondes de la vidéo de référence.
+Les vidéos de référence entraînent un supplément : Seedance, Wan 3.0, HappyWan et `MiniMax-H3` facturent aussi les secondes de la vidéo de référence. Seedance réserve d'abord du crédit pour la plus longue vidéo de référence que le modèle accepte, puis rembourse ce qui n'a pas été utilisé.
 
 ## Dépannage
 
 | Problème | Solution |
 | --- | --- |
-| `Missing or invalid Flatkey API key` | Vérifiez `FLATKEY_API_KEY` dans la configuration du client, puis redémarrez le client |
+| `Missing or invalid Flatkey API key` | Vérifiez la clé dans l'en-tête `Authorization`, ou dans `FLATKEY_API_KEY` si le serveur s'exécute sur votre ordinateur. Redémarrez ensuite le client |
 | `The model ... does not exist or you do not have access to it` ou `No available channel for model ...` | Le nom est mal orthographié, ou le modèle n'est pas utilisable pour le moment. Demandez à l'assistant d'appeler `list_models` et d'en choisir un autre |
 | `Invalid resolution for ...` | Utilisez une des valeurs indiquées dans le message, ou omettez `resolution` |
 | Crédits insuffisants | Consultez votre solde avec `get_credits`, puis rechargez dans la [console Flatkey](https://console.flatkey.ai) |

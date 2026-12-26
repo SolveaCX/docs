@@ -133,7 +133,7 @@ Elige un único modo de entrada por tarea. Estos modos no se pueden mezclar:
 }
 ```
 
-Al igual que cualquier solicitud de `seedance-2.5` con un vídeo de referencia, una edición se factura con la tarifa con vídeo de la resolución correspondiente por 30 segundos fijos, independientemente de la duración de entrada o de salida.
+Una edición se factura como cualquier solicitud de Seedance con un `reference_video`: con la tarifa con vídeo de la resolución correspondiente, por los segundos del vídeo de referencia más los segundos del vídeo nuevo. El fabricante del modelo fija un mínimo. Flatkey no puede medir de antemano el vídeo de referencia, así que primero reserva saldo para el más largo que admite el modelo (15 segundos en Seedance 2.0, 30 segundos en Seedance 2.5), además del vídeo nuevo. Una edición reserva 60 segundos en total. Cuando el vídeo está listo, Flatkey devuelve lo que no se usó.
 
 ### Modo borrador
 
@@ -160,7 +160,7 @@ El vídeo final reutiliza el prompt, los archivos multimedia, la duración, la r
 | ID de la tarea del borrador | Usa el ID `task_…` que Flatkey devolvió para el borrador. Debe ser una tarea tuya y debe haberse completado. |
 | Resolución | Borrador: solo `480p`. Vídeo final: solo `1080p`. |
 | Caducidad | Un borrador se puede usar durante 7 días desde su creación. |
-| Facturación | El vídeo final se factura con la tarifa de 1080p por la duración del borrador. Si el borrador usó un vídeo de referencia, se aplica la tarifa con vídeo por 30 segundos fijos. |
+| Facturación | El vídeo final se factura con la tarifa de 1080p por la duración del borrador. Si el borrador usó un vídeo de referencia, el vídeo final se factura como cualquier [solicitud con un vídeo de referencia](#edición-de-vídeo). |
 
 <Note>
   Seedance no acepta directamente imágenes ni vídeos que muestren rostros humanos reales. Súbelos como [activos de persona real](/es/guides/seedance#activos-de-persona-real) y haz referencia a ellos con `asset://`.

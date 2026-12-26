@@ -133,7 +133,7 @@ Choisissez un seul mode d'entrée par tâche. Ces modes ne peuvent pas être com
 }
 ```
 
-Comme toute requête `seedance-2.5` comportant une vidéo de référence, une édition est facturée au tarif avec vidéo de la résolution choisie, pour une durée fixe de 30 secondes, quelle que soit la durée d'entrée ou de sortie.
+Une édition est facturée comme toute requête Seedance comportant une `reference_video` : au tarif avec vidéo de la résolution choisie, pour les secondes de la vidéo de référence plus celles de la nouvelle vidéo. Le concepteur du modèle fixe un minimum. Flatkey ne peut pas mesurer la vidéo de référence à l'avance et réserve donc d'abord du crédit pour la plus longue que le modèle accepte (15 secondes pour Seedance 2.0, 30 secondes pour Seedance 2.5), en plus de la nouvelle vidéo. Une édition réserve 60 secondes au total. Une fois la vidéo terminée, Flatkey rembourse ce qui n'a pas été utilisé.
 
 ### Mode brouillon
 
@@ -160,7 +160,7 @@ La vidéo finale reprend l'invite, les médias, la durée, le format, la graine,
 | Identifiant de tâche du brouillon | Utilisez l'identifiant `task_…` renvoyé par Flatkey pour le brouillon. Il doit s'agir de votre propre tâche, et celle-ci doit être terminée. |
 | Résolution | Brouillon : `480p` uniquement. Vidéo finale : `1080p` uniquement. |
 | Expiration | Un brouillon peut être utilisé pendant 7 jours après sa création. |
-| Facturation | La vidéo finale est facturée au tarif 1080p pour la durée du brouillon. Si le brouillon utilisait une vidéo de référence, le tarif avec vidéo s'applique pour une durée fixe de 30 secondes. |
+| Facturation | La vidéo finale est facturée au tarif 1080p pour la durée du brouillon. Si le brouillon utilisait une vidéo de référence, la vidéo finale est facturée comme toute [requête comportant une vidéo de référence](#édition-vidéo). |
 
 <Note>
   Seedance n'accepte pas directement les images ou vidéos montrant de vrais visages humains. Téléversez-les en tant que [ressources de personne réelle](/fr/guides/seedance#ressources-de-personne-réelle) et référencez-les avec `asset://`.

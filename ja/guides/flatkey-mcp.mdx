@@ -1,10 +1,10 @@
 ---
-title: "Flatkey MCPサーバーでClaude、Cursor、Codexから画像と動画を生成する"
+title: "Flatkey MCPサーバーでClaude、Grok Build（Cursor）、Codexから画像と動画を生成する"
 sidebarTitle: "Flatkey MCPサーバー"
-description: "Flatkey MCPサーバーをClaude Code、Claude Desktop、Cursor、Codexに追加すれば、Flatkey APIキー1つで、頼むだけで画像と動画を生成できます。"
+description: "Claude、Claude Code、Grok Build（旧Cursor）、Codex、VS Code、Gemini CLIをFlatkey MCPサーバーに接続すれば、Flatkey APIキー1つで、頼むだけで画像と動画を生成できます。"
 ---
 
-Flatkey MCPサーバーは、あらゆるMCPクライアントに画像・動画生成用の5つのツールを提供します。一度追加すれば、あとはアシスタントに普段の言葉で画像や動画を頼むだけです。自分のコンピューターで動かすことも、何もインストールせずにURLで接続することもできます。どちらもご自身のAPIキーを使います。ソースコードは[GitHub](https://github.com/flatkey-ai/flatkey-mcp)にあります。
+Flatkey MCPサーバーは、あらゆるMCPクライアントに画像・動画生成用の5つのツールを提供します。一度追加すれば、あとはアシスタントに普段の言葉で画像や動画を頼むだけです。何もインストールせずにURLで接続することも、自分のコンピューターで動かすこともできます。どちらもご自身のAPIキーを使います。ソースコードは[GitHub](https://github.com/flatkey-ai/flatkey-mcp)にあります。
 
 <CardGroup cols={2}>
   <Card title="シェル不要" icon="plug">
@@ -17,61 +17,12 @@ Flatkey MCPサーバーは、あらゆるMCPクライアントに画像・動画
 
 ## 前提条件
 
-- Node.js 20以降（URLで接続する場合は不要）
 - Flatkey APIキー（`sk-...`）。[Flatkeyコンソール](https://console.flatkey.ai/sign-up?redirect=/keys&utm_source=docs&utm_medium=guide&utm_campaign=docs_mcp_ja&lng=ja)で作成します
-
-## クライアントにサーバーを追加する
-
-<Tabs>
-  <Tab title="Claude Code">
-    ```bash
-    claude mcp add flatkey -e FLATKEY_API_KEY=sk-your-flatkey-key -- npx -y @flatkey-ai/mcp
-    ```
-  </Tab>
-  <Tab title="Claude Desktop">
-    Claude Desktopの設定ファイルをテキストエディターで開き（なければ作成し）、サーバーを追加します。その後、Claudeを完全に終了してから開き直します。
-
-    - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
-    - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
-
-    ```json claude_desktop_config.json
-    {
-      "mcpServers": {
-        "flatkey": {
-          "command": "npx",
-          "args": ["-y", "@flatkey-ai/mcp"],
-          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
-        }
-      }
-    }
-    ```
-  </Tab>
-  <Tab title="Cursor">
-    ```json .cursor/mcp.json
-    {
-      "mcpServers": {
-        "flatkey": {
-          "command": "npx",
-          "args": ["-y", "@flatkey-ai/mcp"],
-          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
-        }
-      }
-    }
-    ```
-  </Tab>
-  <Tab title="Codex">
-    ```toml ~/.codex/config.toml
-    [mcp_servers.flatkey]
-    command = "npx"
-    args = ["-y", "@flatkey-ai/mcp"]
-    env = { FLATKEY_API_KEY = "sk-your-flatkey-key" }
-    ```
-  </Tab>
-</Tabs>
+- Node.js 20以降（サーバーを自分のコンピューターで動かす場合のみ）
 
 ## URLで接続する
 
-何もインストールしたくない場合は、ホスト型エンドポイントに接続します。同じ5つのツールを提供し、APIキーをBearerトークンとして受け取ります。入力は公開URLである必要があり、結果もURLで返されます。
+サーバーはFlatkeyが `https://console.flatkey.ai/mcp` で運用しているため、インストールは不要です。APIキーはBearerトークンとして渡します。入力は公開URLである必要があり、結果もURLで返されます。
 
 <Tabs>
   <Tab title="Claude">
@@ -89,7 +40,9 @@ Flatkey MCPサーバーは、あらゆるMCPクライアントに画像・動画
       --header "Authorization: Bearer sk-your-flatkey-key"
     ```
   </Tab>
-  <Tab title="Cursor">
+  <Tab title="Grok Build (Cursor)">
+    Cursorは現在、Grok Buildという名前です。設定ファイルは引き続き `.cursor/mcp.json` です。
+
     ```json .cursor/mcp.json
     {
       "mcpServers": {
@@ -126,14 +79,72 @@ Flatkey MCPサーバーは、あらゆるMCPクライアントに画像・動画
     }
     ```
   </Tab>
+  <Tab title="Gemini CLI">
+    インストール中に、Gemini CLIがAPIキーを尋ねます。
+
+    ```bash
+    gemini extensions install https://github.com/flatkey-ai/flatkey-mcp
+    ```
+  </Tab>
 </Tabs>
 
-| | ローカルサーバー | ホスト型エンドポイント |
+## 自分のコンピューターでサーバーを動かす
+
+アシスタントに手元の画像ファイルを読ませたい場合や、結果を手元に保存したい場合は、この方法を選びます。使えるのは同じ5つのツールで、Node.jsが必要です。
+
+<Tabs>
+  <Tab title="Claude Code">
+    ```bash
+    claude mcp add flatkey -e FLATKEY_API_KEY=sk-your-flatkey-key -- npx -y @flatkey-ai/mcp
+    ```
+  </Tab>
+  <Tab title="Claude Desktop">
+    Claude Desktopの設定ファイルをテキストエディターで開き（なければ作成し）、サーバーを追加します。その後、Claudeを完全に終了してから開き直します。
+
+    - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+    - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
+
+    ```json claude_desktop_config.json
+    {
+      "mcpServers": {
+        "flatkey": {
+          "command": "npx",
+          "args": ["-y", "@flatkey-ai/mcp"],
+          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Grok Build (Cursor)">
+    ```json .cursor/mcp.json
+    {
+      "mcpServers": {
+        "flatkey": {
+          "command": "npx",
+          "args": ["-y", "@flatkey-ai/mcp"],
+          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Codex">
+    ```toml ~/.codex/config.toml
+    [mcp_servers.flatkey]
+    command = "npx"
+    args = ["-y", "@flatkey-ai/mcp"]
+    env = { FLATKEY_API_KEY = "sk-your-flatkey-key" }
+    ```
+  </Tab>
+</Tabs>
+
+| | ホスト型エンドポイント | ローカルサーバー |
 | --- | --- | --- |
-| セットアップ | Node.jsと設定1か所 | URL1つ |
-| ローカルファイルを参照に使う | 可 | 不可（公開URLのみ） |
-| 結果をディスクに保存する | 可 | 不可（URLを返します） |
-| 1回の呼び出しで動画を待てる最長時間 | 280秒 | 50秒 |
+| セットアップ | URL1つ | Node.jsと設定1か所 |
+| ローカルファイルを参照に使う | 不可（公開URLのみ） | 可 |
+| 結果をディスクに保存する | 不可（URLを返します） | 可 |
+| 1回の呼び出しで動画を待てる最長時間 | 50秒 | 280秒 |
 
 ## 最初の画像を作る
 
@@ -248,13 +259,13 @@ Flatkey MCPサーバーは、あらゆるMCPクライアントに画像・動画
 | Seedance 2.5 | 参照画像は最大30枚、参照動画は最大10本 |
 | すべてのモデル | 長さ、解像度、参照の数にはモデルごとの制限があります。[全モデルの表](https://github.com/flatkey-ai/flatkey-mcp#what-each-video-model-takes)を参照してください |
 
-参照動画には追加料金がかかります。`seedance-2.5` では、参照動画を使うクリップはすべて30秒分として課金されます。Wan 3.0、HappyWan、`MiniMax-H3` では、参照動画の秒数も課金対象です。
+参照動画には追加料金がかかります。Seedance、Wan 3.0、HappyWan、`MiniMax-H3` では、参照動画の秒数も課金対象です。Seedance では、まずモデルが受け付ける最長の参照動画の分の残高を確保し、使われなかった分は返金されます。
 
 ## トラブルシューティング
 
 | 問題 | 対処 |
 | --- | --- |
-| `Missing or invalid Flatkey API key` | クライアント設定の `FLATKEY_API_KEY` を確認し、クライアントを再起動します |
+| `Missing or invalid Flatkey API key` | `Authorization` ヘッダーのキーを確認します。サーバーを自分のコンピューターで動かしている場合は `FLATKEY_API_KEY` を確認します。その後、クライアントを再起動します |
 | `The model ... does not exist or you do not have access to it`、または `No available channel for model ...` | モデル名の入力ミスか、そのモデルを現在利用できない状態です。アシスタントに `list_models` を呼び出させ、別のモデルを選びます |
 | `Invalid resolution for ...` | メッセージに表示された値のいずれかを使うか、`resolution` を省略します |
 | クレジット不足 | `get_credits` で残高を確認し、[Flatkeyコンソール](https://console.flatkey.ai)でチャージします |

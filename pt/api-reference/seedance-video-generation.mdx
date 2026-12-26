@@ -133,7 +133,7 @@ O `seedance-2.5` pode editar ou estender um vídeo existente no modo de referên
 }
 ```
 
-Como toda requisição do `seedance-2.5` com vídeo de referência, uma edição é cobrada pela tarifa com vídeo da resolução escolhida, por 30 segundos fixos, independentemente da duração da entrada ou da saída.
+Uma edição é cobrada como toda requisição do Seedance com um `reference_video`: pela tarifa com vídeo da resolução escolhida, pelos segundos do vídeo de referência mais os segundos do vídeo novo. A criadora do modelo define um mínimo. O Flatkey não consegue medir o vídeo de referência com antecedência, então primeiro reserva saldo para o mais longo que o modelo aceita (15 segundos no Seedance 2.0, 30 segundos no Seedance 2.5), além do vídeo novo. Uma edição reserva 60 segundos no total. Quando o vídeo fica pronto, o Flatkey devolve o que não foi usado.
 
 ### Modo rascunho
 
@@ -160,7 +160,7 @@ O vídeo final reaproveita o prompt, as mídias, a duração, a proporção, a s
 | ID da tarefa do rascunho | Use o ID `task_…` que o Flatkey retornou para o rascunho. A tarefa deve ser sua e precisa estar concluída. |
 | Resolução | Rascunho: somente `480p`. Vídeo final: somente `1080p`. |
 | Validade | Um rascunho pode ser usado por 7 dias após a criação. |
-| Cobrança | O vídeo final é cobrado pela tarifa de 1080p, pela duração do rascunho. Se o rascunho usou um vídeo de referência, aplica-se a tarifa com vídeo por 30 segundos fixos. |
+| Cobrança | O vídeo final é cobrado pela tarifa de 1080p, pela duração do rascunho. Se o rascunho usou um vídeo de referência, o vídeo final é cobrado como toda [requisição com vídeo de referência](#edição-de-vídeo). |
 
 <Note>
   O Seedance não aceita diretamente imagens ou vídeos que mostrem rostos humanos reais. Envie-os como [ativos de pessoa real](/pt/guides/seedance#ativos-de-pessoa-real) e referencie-os com `asset://`.

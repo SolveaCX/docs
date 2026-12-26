@@ -1,10 +1,10 @@
 ---
-title: "Buat gambar dan video dari Claude, Cursor, atau Codex dengan server MCP Flatkey"
+title: "Buat gambar dan video dari Claude, Grok Build (Cursor), atau Codex dengan server MCP Flatkey"
 sidebarTitle: "Server MCP Flatkey"
-description: "Tambahkan server MCP Flatkey ke Claude Code, Claude Desktop, Cursor, atau Codex, lalu buat gambar dan video cukup dengan meminta, dengan satu API key Flatkey."
+description: "Hubungkan Claude, Claude Code, Grok Build (dulu Cursor), Codex, VS Code, atau Gemini CLI ke server MCP Flatkey, lalu buat gambar dan video cukup dengan meminta, dengan satu API key Flatkey."
 ---
 
-Server MCP Flatkey memberi setiap klien MCP lima alat untuk membuat gambar dan video. Anda menambahkannya sekali, lalu meminta gambar atau klip kepada asisten dengan bahasa sehari-hari. Jalankan di komputer Anda, atau hubungkan lewat URL tanpa memasang apa pun. Keduanya memakai API key Anda sendiri. Kode sumbernya ada di [GitHub](https://github.com/flatkey-ai/flatkey-mcp).
+Server MCP Flatkey memberi setiap klien MCP lima alat untuk membuat gambar dan video. Anda menambahkannya sekali, lalu meminta gambar atau klip kepada asisten dengan bahasa sehari-hari. Hubungkan lewat URL tanpa memasang apa pun, atau jalankan di komputer Anda. Keduanya memakai API key Anda sendiri. Kode sumbernya ada di [GitHub](https://github.com/flatkey-ai/flatkey-mcp).
 
 <CardGroup cols={2}>
   <Card title="Tanpa terminal" icon="plug">
@@ -17,61 +17,12 @@ Server MCP Flatkey memberi setiap klien MCP lima alat untuk membuat gambar dan v
 
 ## Prasyarat
 
-- Node.js 20 atau lebih baru (tidak diperlukan jika Anda terhubung lewat URL)
 - API key Flatkey (`sk-...`). Buat di [Konsol Flatkey](https://console.flatkey.ai/sign-up?redirect=/keys&utm_source=docs&utm_medium=guide&utm_campaign=docs_mcp_id)
-
-## Tambahkan server ke klien Anda
-
-<Tabs>
-  <Tab title="Claude Code">
-    ```bash
-    claude mcp add flatkey -e FLATKEY_API_KEY=sk-your-flatkey-key -- npx -y @flatkey-ai/mcp
-    ```
-  </Tab>
-  <Tab title="Claude Desktop">
-    Buka file konfigurasi Claude Desktop di editor teks, buat file itu jika belum ada, lalu tambahkan server. Setelah itu tutup Claude sepenuhnya dan buka lagi.
-
-    - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
-    - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
-
-    ```json claude_desktop_config.json
-    {
-      "mcpServers": {
-        "flatkey": {
-          "command": "npx",
-          "args": ["-y", "@flatkey-ai/mcp"],
-          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
-        }
-      }
-    }
-    ```
-  </Tab>
-  <Tab title="Cursor">
-    ```json .cursor/mcp.json
-    {
-      "mcpServers": {
-        "flatkey": {
-          "command": "npx",
-          "args": ["-y", "@flatkey-ai/mcp"],
-          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
-        }
-      }
-    }
-    ```
-  </Tab>
-  <Tab title="Codex">
-    ```toml ~/.codex/config.toml
-    [mcp_servers.flatkey]
-    command = "npx"
-    args = ["-y", "@flatkey-ai/mcp"]
-    env = { FLATKEY_API_KEY = "sk-your-flatkey-key" }
-    ```
-  </Tab>
-</Tabs>
+- Node.js 20 atau lebih baru, hanya jika Anda menjalankan server di komputer Anda
 
 ## Hubungkan lewat URL
 
-Agar tidak perlu memasang apa pun, hubungkan ke endpoint yang di-hosting. Endpoint ini menyediakan lima alat yang sama dan menerima API key Anda sebagai Bearer token. Masukan harus berupa URL publik, dan hasil dikembalikan sebagai URL.
+Flatkey menjalankan server ini di `https://console.flatkey.ai/mcp`, jadi tidak ada yang perlu dipasang. Server menerima API key Anda sebagai Bearer token. Masukan harus berupa URL publik, dan hasil dikembalikan sebagai URL.
 
 <Tabs>
   <Tab title="Claude">
@@ -89,7 +40,9 @@ Agar tidak perlu memasang apa pun, hubungkan ke endpoint yang di-hosting. Endpoi
       --header "Authorization: Bearer sk-your-flatkey-key"
     ```
   </Tab>
-  <Tab title="Cursor">
+  <Tab title="Grok Build (Cursor)">
+    Cursor kini bernama Grok Build. File pengaturannya tetap `.cursor/mcp.json`.
+
     ```json .cursor/mcp.json
     {
       "mcpServers": {
@@ -126,14 +79,72 @@ Agar tidak perlu memasang apa pun, hubungkan ke endpoint yang di-hosting. Endpoi
     }
     ```
   </Tab>
+  <Tab title="Gemini CLI">
+    Gemini CLI meminta API key Anda saat pemasangan.
+
+    ```bash
+    gemini extensions install https://github.com/flatkey-ai/flatkey-mcp
+    ```
+  </Tab>
 </Tabs>
 
-| | Server lokal | Endpoint yang di-hosting |
+## Jalankan server di komputer Anda
+
+Pilih cara ini jika asisten Anda perlu membaca file gambar dari komputer Anda atau menyimpan hasilnya di sana. Kelima alatnya sama, dan cara ini memerlukan Node.js.
+
+<Tabs>
+  <Tab title="Claude Code">
+    ```bash
+    claude mcp add flatkey -e FLATKEY_API_KEY=sk-your-flatkey-key -- npx -y @flatkey-ai/mcp
+    ```
+  </Tab>
+  <Tab title="Claude Desktop">
+    Buka file konfigurasi Claude Desktop di editor teks, buat file itu jika belum ada, lalu tambahkan server. Setelah itu tutup Claude sepenuhnya dan buka lagi.
+
+    - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+    - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
+
+    ```json claude_desktop_config.json
+    {
+      "mcpServers": {
+        "flatkey": {
+          "command": "npx",
+          "args": ["-y", "@flatkey-ai/mcp"],
+          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Grok Build (Cursor)">
+    ```json .cursor/mcp.json
+    {
+      "mcpServers": {
+        "flatkey": {
+          "command": "npx",
+          "args": ["-y", "@flatkey-ai/mcp"],
+          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Codex">
+    ```toml ~/.codex/config.toml
+    [mcp_servers.flatkey]
+    command = "npx"
+    args = ["-y", "@flatkey-ai/mcp"]
+    env = { FLATKEY_API_KEY = "sk-your-flatkey-key" }
+    ```
+  </Tab>
+</Tabs>
+
+| | Endpoint yang di-hosting | Server lokal |
 | --- | --- | --- |
-| Penyiapan | Node.js dan satu entri konfigurasi | Satu URL |
-| File lokal sebagai referensi | Ya | Tidak, hanya URL publik |
-| Menyimpan hasil ke disk | Ya | Tidak, mengembalikan URL |
-| Waktu tunggu terlama untuk video dalam satu panggilan | 280 detik | 50 detik |
+| Penyiapan | Satu URL | Node.js dan satu entri konfigurasi |
+| File lokal sebagai referensi | Tidak, hanya URL publik | Ya |
+| Menyimpan hasil ke disk | Tidak, mengembalikan URL | Ya |
+| Waktu tunggu terlama untuk video dalam satu panggilan | 50 detik | 280 detik |
 
 ## Buat gambar pertama Anda
 
@@ -248,13 +259,13 @@ Server menolak opsi dan file yang tidak dapat dipakai model sebelum mengirim per
 | Seedance 2.5 | Hingga 30 gambar referensi dan 10 video referensi |
 | Semua model | Punya batas sendiri untuk durasi, resolusi, dan jumlah referensi. Lihat [tabel lengkap](https://github.com/flatkey-ai/flatkey-mcp#what-each-video-model-takes) |
 
-Video referensi dikenai biaya tambahan. `seedance-2.5` menagih setiap klip yang memakainya sebagai 30 detik. Wan 3.0, HappyWan, dan `MiniMax-H3` juga menagih durasi video referensinya.
+Video referensi dikenai biaya tambahan: Seedance, Wan 3.0, HappyWan, dan `MiniMax-H3` juga menagih durasi video referensinya. Seedance lebih dulu mencadangkan saldo untuk video referensi terpanjang yang diterima model, lalu mengembalikan yang tidak terpakai.
 
 ## Pemecahan masalah
 
 | Masalah | Penanganan |
 | --- | --- |
-| `Missing or invalid Flatkey API key` | Periksa `FLATKEY_API_KEY` di konfigurasi klien, lalu mulai ulang klien |
+| `Missing or invalid Flatkey API key` | Periksa key di header `Authorization`, atau di `FLATKEY_API_KEY` jika server berjalan di komputer Anda. Setelah itu mulai ulang klien |
 | `The model ... does not exist or you do not have access to it` atau `No available channel for model ...` | Namanya salah ketik, atau modelnya sedang tidak dapat dipakai. Minta asisten memanggil `list_models` dan memilih model lain |
 | `Invalid resolution for ...` | Gunakan salah satu nilai yang disebutkan dalam pesan, atau jangan sertakan `resolution` |
 | Kredit tidak cukup | Lihat saldo dengan `get_credits`, lalu isi ulang di [Konsol Flatkey](https://console.flatkey.ai) |

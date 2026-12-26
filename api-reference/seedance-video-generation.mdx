@@ -133,7 +133,7 @@ Choose one input mode per task. These modes cannot be mixed:
 }
 ```
 
-Like every `seedance-2.5` request with a reference video, an edit is billed at the resolution's with-video rate for a fixed 30 seconds, regardless of the input or output length.
+An edit is billed like every Seedance request with a `reference_video`: at the resolution's with-video rate, for the seconds of the reference video plus the seconds of the new video. The maker of the model sets a minimum. Flatkey can't measure the reference video in advance, so it first reserves credit for the longest one the model accepts (15 seconds for Seedance 2.0, 30 seconds for Seedance 2.5) on top of the new video. An edit reserves 60 seconds in total. When the video is done, Flatkey returns what was not used.
 
 ### Draft mode
 
@@ -160,7 +160,7 @@ The final video reuses the draft's prompt, media, duration, ratio, seed, audio s
 | Draft task ID | Use the `task_…` ID Flatkey returned for the draft. It must be your own task and must have completed. |
 | Resolution | Draft: `480p` only. Final video: `1080p` only. |
 | Expiry | A draft can be used for 7 days after it was created. |
-| Billing | The final video is billed at the 1080p rate for the draft's duration. If the draft used a reference video, the with-video rate applies for a fixed 30 seconds. |
+| Billing | The final video is billed at the 1080p rate for the draft's duration. If the draft used a reference video, the final video is billed like every [request with a reference video](#video-editing). |
 
 <Note>
   Seedance does not accept images or videos that show real human faces directly. Upload them as [real-person assets](/guides/seedance#real-person-assets) and reference them with `asset://`.
