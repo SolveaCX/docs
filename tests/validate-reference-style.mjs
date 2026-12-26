@@ -53,6 +53,7 @@ const englishOnlyPages = [
 ];
 // These guides exist in English and Portuguese only so far.
 const englishAndPortuguesePages = [
+  "guides/pydantic-ai",
   "guides/deepseek-harness",
   "guides/goose",
   "guides/hermes-agent",
