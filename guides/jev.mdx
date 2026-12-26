@@ -1,0 +1,261 @@
+---
+title: "Use the decision model Jev with a Flatkey key"
+sidebarTitle: "Jev"
+description: "Call TypeSafe's Jev 1.13 through Flatkey, with TypeSafe's JavaScript or Python SDK or with a plain request. Covers yes/no, choice and score questions, model names, limits, price and errors."
+---
+
+Base URL: `https://router.flatkey.ai`
+
+Jev is a decision model made by [TypeSafe](https://typesafe.ai). You send it a text or some data together with your questions, and it answers with numbers instead of prose: how likely a yes is, which label fits, or where something sits on your own scale. There is no text to parse, so it suits sorting tickets, checking user input, and small decisions inside an agent.
+
+Flatkey serves Jev 1.13. The same key also works for the chat models of your Flatkey account, so a program that writes with one model and decides with another needs only one balance.
+
+<Card title="Create a Flatkey key" icon="key" href="https://console.flatkey.ai/sign-up?redirect=%2Fkeys&utm_source=docs&utm_medium=guide&utm_campaign=docs_jev_en">
+  New accounts get bonus credits on their first payment, until December 31, 2026. The console shows what you pay and what you get.
+</Card>
+
+## What you need
+
+- A Flatkey account with some balance.
+- A Flatkey API key. Keys start with `sk-`.
+- For TypeSafe's SDK: Node.js 22 or newer, or Python 3.11 or newer. A plain request works from any language.
+
+## Use TypeSafe's SDK
+
+TypeSafe's own SDK also works with Flatkey. Install it:
+
+<CodeGroup>
+```bash npm
+npm install @typesafe-ai/sdk
+```
+
+```bash pip
+pip install typesafe-sdk
+```
+</CodeGroup>
+
+Set three environment variables. Your program doesn't change:
+
+```bash
+export TYPESAFE_BASE_URL=https://router.flatkey.ai
+export TYPESAFE_API_KEY=sk-...
+export TYPESAFE_DEFAULT_MODEL=jev-1.13
+```
+
+<Warning>
+  Set the model. Without it, the SDK asks for `jev-latest`, which Flatkey doesn't have, and the call ends with a 404 error.
+</Warning>
+
+Then ask your questions. This example reads one support ticket and asks three things at once:
+
+<CodeGroup>
+```javascript Node.js
+import { choice, noul, score, TypeSafeClient } from "@typesafe-ai/sdk";
+
+const client = new TypeSafeClient();
+
+const { answers, usage } = await client.systemOne({
+  state: { ticket: "I was charged twice in October. Please call me, I need this fixed today." },
+  questions: {
+    wants_call: noul("Does the customer ask for a phone call?"),
+    topic: choice("What is the ticket about?", {
+      billing: "Charges, invoices and refunds",
+      technical: "Something in the product does not work",
+      account: "Sign-in, profile and access",
+    }),
+    urgency: score("How soon does the customer need an answer?", [
+      "Any time",
+      "This week",
+      "Today",
+    ]),
+  },
+});
+
+console.log(answers.wants_call.noul);
+console.log(answers.topic.choice, answers.topic.confidence);
+console.log(answers.urgency.score);
+console.log(usage.input_tokens);
+```
+
+```python Python
+from typesafe_sdk import Choice, Noul, Score, TypeSafeClient
+
+with TypeSafeClient() as client:
+    response = client.system_one(
+        state={"ticket": "I was charged twice in October. Please call me, I need this fixed today."},
+        questions={
+            "wants_call": Noul(instructions="Does the customer ask for a phone call?"),
+            "topic": Choice(
+                instructions="What is the ticket about?",
+                criteria={
+                    "billing": "Charges, invoices and refunds",
+                    "technical": "Something in the product does not work",
+                    "account": "Sign-in, profile and access",
+                },
+            ),
+            "urgency": Score(
+                instructions="How soon does the customer need an answer?",
+                criteria=["Any time", "This week", "Today"],
+            ),
+        },
+    )
+
+print(response.nouls["wants_call"].noul)
+print(response.choices["topic"].choice, response.choices["topic"].confidence)
+print(response.scores["urgency"].score)
+print(response.usage.input_tokens)
+```
+</CodeGroup>
+
+If you prefer settings in the code, pass them to the client:
+
+<CodeGroup>
+```javascript Node.js
+const client = new TypeSafeClient({
+  baseURL: "https://router.flatkey.ai",
+  apiKey: process.env.FLATKEY_API_KEY,
+  defaultModel: "jev-1.13",
+});
+```
+
+```python Python
+client = TypeSafeClient(
+    base_url="https://router.flatkey.ai",
+    api_key=os.environ["FLATKEY_API_KEY"],
+    model="jev-1.13",
+)
+```
+</CodeGroup>
+
+## Send a plain request
+
+Without the SDK, send the same content as JSON to `POST /api/alpha/decisions`:
+
+```bash
+curl https://router.flatkey.ai/api/alpha/decisions \
+  -H "Authorization: Bearer $FLATKEY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "typesafe/jev-1.13",
+    "state": {
+      "ticket": "I was charged twice in October. Please call me, I need this fixed today."
+    },
+    "questions": {
+      "wants_call": {
+        "type": "noul",
+        "instructions": "Does the customer ask for a phone call?"
+      },
+      "topic": {
+        "type": "choice",
+        "instructions": "What is the ticket about?",
+        "criteria": {
+          "billing": "Charges, invoices and refunds",
+          "technical": "Something in the product does not work",
+          "account": "Sign-in, profile and access"
+        }
+      },
+      "urgency": {
+        "type": "score",
+        "instructions": "How soon does the customer need an answer?",
+        "criteria": ["Any time", "This week", "Today"]
+      }
+    }
+  }'
+```
+
+The answer has one entry for each question. The numbers here are an example:
+
+```json
+{
+  "model": "typesafe/jev-1.13",
+  "answers": {
+    "wants_call": { "type": "noul", "noul": 0.98 },
+    "topic": {
+      "type": "choice",
+      "choice": "billing",
+      "confidence": 0.94,
+      "probabilities": { "billing": 0.96, "technical": 0.03, "account": 0.01 }
+    },
+    "urgency": {
+      "type": "score",
+      "score": 1.9,
+      "confidence": 0.87,
+      "legend": { "0": "Any time", "1": "This week", "2": "Today" },
+      "probabilities": { "0": 0.01, "1": 0.08, "2": 0.91 }
+    }
+  },
+  "usage": { "input_tokens": 210, "output_tokens": 24 }
+}
+```
+
+`POST /v1/systemone`, the address TypeSafe's SDK calls, takes the same request and gives the same answer.
+
+| Field | What to send |
+| - | - |
+| `model` | `typesafe/jev-1.13` |
+| `state` | What Jev should judge: a text, a JSON object or a list |
+| `questions` | One or more questions, each under a name you choose. Jev doesn't see the names, so write the full question in `instructions` |
+
+## The three kinds of questions
+
+| `type` | Use it for | `criteria` | What comes back |
+| - | - | - | - |
+| `noul` | Yes or no | Optional: what counts as yes and as no, under `true` and `false` | `noul`, the probability of a yes from 0 to 1. A value near 0.5 means unsure |
+| `choice` | One label out of your list | Each label with a short description, or `null` | `choice`, the `probabilities` of all labels, and `confidence` |
+| `score` | A place on your scale | The levels in order, 2 to 10 of them | `score`, the `legend`, the `probabilities` of all levels, and `confidence`. The first level is 0, and a score can fall between two levels |
+
+`confidence` says how clearly one answer stands out from the others. It is not the chance that the answer is right.
+
+A `choice` question always picks a label, even when none fits. Ask a `noul` question beside it, such as "Does the ticket fit one of these topics?", and check that answer first.
+
+Test your questions on real examples before you act on the answers, and set your own limit for each decision: for example, pass a ticket to a person whenever `noul` is between 0.2 and 0.8.
+
+## Model names
+
+| Name in the request | Result |
+| - | - |
+| `typesafe/jev-1.13` | Jev 1.13. This name also appears in your usage log |
+| `jev-1.13` or `jev-1.13.0` | The same model |
+| `jev-latest`, `jev-preview`, or a newer version | 404 error. Flatkey doesn't have these |
+
+The name always stands for one version. Limits you tested keep their meaning, because the model behind the name doesn't change.
+
+## Use it in other programs
+
+Some programs let you enter your own address for Jev. Give them these values:
+
+| Setting | Value |
+| - | - |
+| Address, when the program wants the full address | `https://router.flatkey.ai/v1/systemone` |
+| Address, when the program wants only the base URL | `https://router.flatkey.ai` |
+| Model | `jev-1.13` |
+| Key | Your Flatkey key |
+
+If the program also needs a chat model, use the same key with the base URL `https://router.flatkey.ai/v1` and a model such as `deepseek-v4-1-flash-1214`.
+
+## Limits
+
+- **Size:** TypeSafe names 64,000 tokens for a request and 32,000 tokens for a single question.
+- **Pictures and `box` questions:** not supported through Flatkey.
+- **List of models:** `client.models.list()` in TypeSafe's SDK doesn't work with Flatkey. The names above are all you need.
+- **Chat:** Jev doesn't write text. It doesn't work with `/v1/chat/completions`.
+
+## What it costs
+
+You pay $0.042 for one million input tokens, and the answers are free (December 25, 2026). A thousand calls with 1,000 tokens each cost about 4 cents. The current price is on the [Jev page](https://flatkey.ai/models/typesafe~2Fjev-1.13), and every call appears under **Usage Logs** in the [Flatkey Console](https://console.flatkey.ai/usage-logs/common).
+
+## Common errors and fixes
+
+| Status | What it says | Likely cause and fix |
+| - | - | - |
+| 400 | "field state is required" or "field questions is required" | The request has no `state` or no `questions` |
+| 401 | "Token not provided" or "Invalid token" | The key is missing, mistyped or deleted. Copy it again from [API Keys](https://console.flatkey.ai/keys) |
+| 402 | A sentence about your balance | [Top up](https://console.flatkey.ai/wallet) |
+| 403 | A sentence with "quota" | The key has reached its own credit limit. Raise it in [API Keys](https://console.flatkey.ai/keys) |
+| 404 | "The model jev-latest does not exist or you do not have access to it" | Set the model to `jev-1.13`, or set `TYPESAFE_DEFAULT_MODEL` |
+
+TypeSafe's SDK tries a call again by itself when it gets a 408, a 429 or a 5xx error.
+
+## Who runs this service
+
+Flatkey is run by Flatkey Inc. in San Jose, California. It is not part of TypeSafe, and Jev is TypeSafe's model. Your request goes through Flatkey to the service that runs the model. Sections 8 and 9 of our [privacy policy](https://flatkey.ai/privacy) say who can process the content of a request and what we store. For questions, write to [support@flatkey.ai](mailto:support@flatkey.ai).

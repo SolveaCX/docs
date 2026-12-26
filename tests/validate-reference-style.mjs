@@ -57,6 +57,7 @@ const englishAndPortuguesePages = [
   "guides/deepseek-harness",
   "guides/goose",
   "guides/hermes-agent",
+  "guides/jev",
   "guides/n8n",
   "guides/openclaw",
   "guides/opencode",
