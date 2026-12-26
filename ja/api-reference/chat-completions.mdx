@@ -28,7 +28,7 @@ POST https://router.flatkey.ai/v1/chat/completions
 </ParamField>
 
 <ParamField body="messages" type="array" required>
-  会話を表すメッセージオブジェクトの配列。各オブジェクトには `role`（`"system"`、`"user"`、または `"assistant"`）と `content`（文字列）が必要です。
+  会話を表すメッセージオブジェクトの配列。各オブジェクトには `role`（`"system"`、`"user"`、`"assistant"`、または `"tool"`）と `content` が必要です。`content` は文字列です。画像を送るときは、`text` と `image_url` のパートを並べた配列にします。
 </ParamField>
 
 <ParamField body="max_tokens" type="integer">

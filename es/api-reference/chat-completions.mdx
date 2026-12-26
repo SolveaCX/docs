@@ -28,7 +28,7 @@ POST https://router.flatkey.ai/v1/chat/completions
 </ParamField>
 
 <ParamField body="messages" type="array" required>
-  Un array de objetos de mensaje que representan la conversación. Cada objeto debe tener `role` (`"system"`, `"user"` o `"assistant"`) y `content` (string).
+  Un array de objetos de mensaje que representan la conversación. Cada objeto debe tener `role` (`"system"`, `"user"`, `"assistant"` o `"tool"`) y `content`. El contenido es un string o, cuando envías una imagen, una lista de partes `text` e `image_url`.
 </ParamField>
 
 <ParamField body="max_tokens" type="integer">

@@ -132,6 +132,24 @@ The command sends one short request and shows **ready**. Hermes switches to Flat
 
 Add `--global` to a `/reasoning` command to keep the setting for new chats. All model names are on [flatkey.ai/models](https://flatkey.ai/models).
 
+## Send screenshots and pictures
+
+DeepSeek V4.1 Flash can read pictures. With the Flatkey plugin, Hermes already knows which models read them, so there is nothing to set. If you connected Hermes in one of the other three ways, run this once:
+
+```bash
+hermes config set model.supports_vision true
+```
+
+Hermes then sends the picture itself to the model, and also the screenshots it takes while it works. Without this setting, Hermes first turns a picture into a written description, and small details can get lost.
+
+To send a picture, copy it, type `/paste` in the chat and press Enter. Then ask your question. If Hermes runs on a server, it can't reach your clipboard. In that case, send the picture through a chat app you connected to Hermes, such as Telegram or WhatsApp.
+
+<Warning>
+  The setting stays on when you switch to another model. `deepseek-v4-flash`, `deepseek-v4-pro` and `glm-5.2` can't see pictures and may make up an answer, and `glm-5.3` refuses them. Use `deepseek-v4-1-flash-1214` when you work with pictures.
+</Warning>
+
+All models that can see are in [this list](/guides/picture-input#choose-a-model-that-can-see).
+
 ## What it costs
 
 You pay for the tokens each step uses. Every step of a task is a call of its own, and it carries the earlier steps and the list of tools. The current prices are on [flatkey.ai/models](https://flatkey.ai/models), and every call shows up with its tokens and cost in **Usage Logs** in the [Flatkey Console](https://console.flatkey.ai/usage-logs/common).

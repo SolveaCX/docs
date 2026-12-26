@@ -59,6 +59,7 @@ const englishAndPortuguesePages = [
   "guides/n8n",
   "guides/openclaw",
   "guides/opencode",
+  "guides/picture-input",
 ].flatMap((page) => [page, `pt/${page}`]);
 for (const page of [...englishOnlyPages, ...englishAndPortuguesePages]) {
   assert.ok(navigationPages.includes(page), `${page} is missing from navigation`);

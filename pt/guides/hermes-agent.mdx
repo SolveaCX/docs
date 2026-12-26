@@ -132,6 +132,24 @@ O comando manda um pedido curto e mostra **ready**. O Hermes troca para o Flatke
 
 Acrescente `--global` a um comando `/reasoning` para manter o ajuste nas conversas novas. Todos os nomes de modelos estão em [flatkey.ai/pt/models](https://flatkey.ai/pt/models).
 
+## Mande capturas de tela e imagens
+
+O DeepSeek V4.1 Flash lê imagens. Com o plugin do Flatkey, o Hermes já sabe quais modelos leem imagens, e não há nada para ajustar. Se você conectou o Hermes por um dos outros três caminhos, rode isto uma vez:
+
+```bash
+hermes config set model.supports_vision true
+```
+
+O Hermes passa a mandar a própria imagem para o modelo, e também as capturas de tela que ele faz enquanto trabalha. Sem esse ajuste, o Hermes primeiro transforma a imagem em uma descrição por escrito, e detalhes pequenos podem se perder.
+
+Para mandar uma imagem, copie a imagem, digite `/paste` na conversa e aperte Enter. Depois faça a sua pergunta. Se o Hermes roda em um servidor, ele não alcança a sua área de transferência. Nesse caso, mande a imagem por um aplicativo de mensagens que você conectou ao Hermes, como o Telegram ou o WhatsApp.
+
+<Warning>
+  O ajuste continua ligado quando você troca de modelo. O `deepseek-v4-flash`, o `deepseek-v4-pro` e o `glm-5.2` não enxergam imagens e podem inventar uma resposta, e o `glm-5.3` recusa imagens. Use o `deepseek-v4-1-flash-1214` quando trabalhar com imagens.
+</Warning>
+
+Todos os modelos que enxergam estão [nesta lista](/pt/guides/picture-input#escolha-um-modelo-que-enxerga).
+
 ## Quanto custa
 
 Você paga pelos tokens que cada etapa usa. Cada etapa de uma tarefa é uma chamada, e ela leva junto as etapas anteriores e a lista de ferramentas. Os preços atuais estão em [flatkey.ai/pt/models](https://flatkey.ai/pt/models), e cada chamada aparece com tokens e custo em **Registros de uso** no [Console do Flatkey](https://console.flatkey.ai/usage-logs/common).
