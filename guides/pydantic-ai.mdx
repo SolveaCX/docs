@@ -1,0 +1,188 @@
+---
+title: "Use Pydantic AI with a Flatkey key"
+sidebarTitle: "Pydantic AI"
+description: "Connect Pydantic AI, the Python library for AI agents, to Flatkey in a few lines. Agents with tools, typed answers and screenshots run on DeepSeek V4.1 Flash, and you pay for the tokens you use, with no monthly plan."
+---
+
+[Pydantic AI](https://pydantic.dev/docs/ai/) is a free, open-source Python library for building AI agents. An agent can call your own functions, read pictures and give its answer back in a form you define. It needs a model from an AI provider, and it accepts any provider that speaks the OpenAI format. With one Flatkey key, your agents can use DeepSeek V4.1 Flash and the other models of your Flatkey account.
+
+<Card title="Create a Flatkey key" icon="key" href="https://console.flatkey.ai/sign-up?redirect=%2Fkeys&utm_source=docs&utm_medium=guide&utm_campaign=docs_pydanticai_en">
+  New accounts get bonus credits on their first payment, until December 31, 2026. The console shows what you pay and what you get.
+</Card>
+
+## What you need
+
+- Python 3.11 or newer.
+- A Flatkey account with some balance.
+- A Flatkey API key. Keys start with `sk-`.
+
+<Tip>
+  Create a separate key for your agent in [API Keys](https://console.flatkey.ai/keys) and give it its own credit limit. An agent can call the model many times for one question, and the limit stops it.
+</Tip>
+
+## Step 1: Install Pydantic AI
+
+```bash
+pip install "pydantic-ai-slim[openai]"
+```
+
+Put your key into the environment, so it never stands in your code:
+
+<CodeGroup>
+```bash macOS and Linux
+export FLATKEY_API_KEY="sk-..."
+```
+```powershell Windows PowerShell
+$env:FLATKEY_API_KEY = "sk-..."
+```
+</CodeGroup>
+
+## Step 2: Connect Flatkey
+
+Save this as `agent.py`:
+
+```python
+import os
+
+from pydantic_ai import Agent
+from pydantic_ai.models.openai import OpenAIChatModel
+from pydantic_ai.providers.openai_compatible import OpenAICompatibleProvider
+
+provider = OpenAICompatibleProvider(
+    "flatkey",
+    base_url="https://router.flatkey.ai/v1",
+    api_key=os.environ["FLATKEY_API_KEY"],
+)
+model = OpenAIChatModel("deepseek-v4-1-flash-1214", provider=provider)
+agent = Agent(model)
+
+if __name__ == "__main__":
+    result = agent.run_sync("What is the capital of France? Answer in one word.")
+    print(result.output)
+```
+
+Run it with `python agent.py`. If it prints `Paris`, everything is connected. The call also appears in the Flatkey console under **Usage Logs**.
+
+The examples below import `model` or `agent` from this file.
+
+## Get typed answers
+
+Give the agent a Pydantic model, and it answers in that form:
+
+```python
+from pydantic import BaseModel
+from pydantic_ai import Agent
+
+from agent import model
+
+
+class Invoice(BaseModel):
+    company: str
+    total: float
+    paid: bool
+
+
+reader = Agent(model, output_type=Invoice)
+result = reader.run_sync("Acme Ltd, total 129.90 dollars, not paid yet.")
+print(result.output)
+# company='Acme Ltd' total=129.9 paid=False
+```
+
+## Give the agent a tool
+
+```python
+from pydantic_ai import Agent
+
+from agent import model
+
+helper = Agent(model, instructions="Look up the order before you answer.")
+
+
+@helper.tool_plain
+def order_status(number: str) -> str:
+    """Return the status of an order."""
+    orders = {"KX-4417": "shipped on Monday"}
+    return orders.get(number, "unknown order")
+
+
+print(helper.run_sync("Where is my order KX-4417?").output)
+```
+
+## Send a screenshot
+
+```python
+from pathlib import Path
+
+from pydantic_ai import BinaryContent
+
+from agent import agent
+
+picture = BinaryContent(data=Path("screenshot.png").read_bytes(), media_type="image/png")
+print(agent.run_sync(["What does this screen show?", picture]).output)
+```
+
+A tool can return a picture too. Return `BinaryContent` from the function, and the model sees the picture in the next step.
+
+## Stream the answer
+
+```python
+import asyncio
+
+from agent import agent
+
+
+async def main():
+    async with agent.run_stream("Explain in three sentences what an API key is.") as response:
+        async for text in response.stream_text(delta=True):
+            print(text, end="", flush=True)
+
+
+asyncio.run(main())
+```
+
+## Change the model
+
+Put another name into `OpenAIChatModel(...)`. On December 25, 2026, we sent the requests of Pydantic AI 2.84 to these six models. Text, tools, typed answers and pictures worked with all of them:
+
+| Model | `openai_reasoning_effort` |
+| - | - |
+| `deepseek-v4-1-flash-1214` | `none`, `low`, `medium`, `high`, `max` |
+| `kimi-k3` | `none`, `low`, `high`, `max` |
+| `glm-5.4` | `low`, `high`, `max`. It always thinks, so `none` is refused |
+| `MiniMax-M4` | `low`, `high`. `none` is refused |
+| `qwen4-max` | Accepted, but it changed nothing in our test |
+| `gemini-4-hydrogen` | `low`, `high`. With `none` it still thinks |
+
+The second column is the setting for how much a model thinks. The `thinking` setting of Pydantic AI has no effect here, because it only knows model names with a vendor in front. Use this one instead:
+
+```python
+from pydantic_ai.models.openai import OpenAIChatModelSettings
+
+from agent import agent
+
+settings = OpenAIChatModelSettings(openai_reasoning_effort="none")
+print(agent.run_sync("Say hello in Portuguese.", model_settings=settings).output)
+```
+
+All model names are on [flatkey.ai/models](https://flatkey.ai/models).
+
+## What it costs
+
+You pay for the tokens each step uses. Every tool call is a new request, and it carries the earlier steps with it. Current prices are on [flatkey.ai/models](https://flatkey.ai/models), and the real amounts are in **Usage Logs** in the [Flatkey console](https://console.flatkey.ai/usage-logs/common).
+
+DeepSeek models cost twice as much at peak times: from 01:00 to 04:00 and from 06:00 to 10:00 UTC, Monday to Friday, except on Chinese public holidays. If a long job can wait, run it at another time.
+
+## Common errors and fixes
+
+| What you see | Likely cause | Fix |
+| - | - | - |
+| `KeyError: 'FLATKEY_API_KEY'` | The terminal doesn't know the key | Run the line from step 1 again in the same terminal |
+| `ModelAuthenticationError` with "Invalid token" | The key is mistyped or deleted, or has a space at the end | Copy the key again |
+| `ModelAuthenticationError` with "insufficient quota" | The key has reached its own credit limit | Raise the limit on the key in [API Keys](https://console.flatkey.ai/keys) |
+| `ModelQuotaExceededError` | The key is right. Your balance is empty | [Top up](https://console.flatkey.ai/wallet) |
+| `ModelNotFoundError` with "does not exist" | The model name is mistyped | Use hyphens: `deepseek-v4-1-flash-1214` |
+| `ModelNotFoundError` with "No available channel" | The model can't be used right now | Try again later or choose another model |
+
+<Note>
+  Pydantic AI is an independent open-source project by Pydantic. It is not part of Flatkey.
+</Note>

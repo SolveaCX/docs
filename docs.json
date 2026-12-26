@@ -359,6 +359,7 @@
                 "pages": [
                   "guides/openai-sdk",
                   "guides/anthropic-sdk",
+                  "guides/pydantic-ai",
                   "guides/api-access"
                 ]
               },
@@ -770,6 +771,7 @@
                 "pages": [
                   "pt/guides/openai-sdk",
                   "pt/guides/anthropic-sdk",
+                  "pt/guides/pydantic-ai",
                   "pt/guides/api-access"
                 ]
               },
