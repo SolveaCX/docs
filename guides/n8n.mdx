@@ -12,7 +12,7 @@ description: "Connect n8n's AI Agent to Flatkey with one credential, paste a rea
 
 ## What you need
 
-- n8n, on your own server or on n8n Cloud. The steps were tested in n8n 2.49.9 and 2.50.18.
+- n8n, on your own server or on n8n Cloud. The steps were tested in n8n 2.49.9, 2.50.18 and 3.7.3.
 - A Flatkey account with some balance.
 - A Flatkey API key. Keys start with `sk-`.
 
@@ -142,7 +142,33 @@ In the **Custom Endpoint Chat Model**, **Extra Body** is a field of its own. Thi
 
 ## Make pictures and videos
 
-Picture and video models have no node of their own. Use the **HTTP Request** node:
+Our package [`@flatkey-ai/n8n-nodes-flatkey`](https://www.npmjs.com/package/@flatkey-ai/n8n-nodes-flatkey) adds a **Flatkey** node to n8n. The node makes pictures and videos. It waits until a video is finished and hands the file to the next node.
+
+1. Open **Settings > Community nodes** and click **Install**.
+2. Enter `@flatkey-ai/n8n-nodes-flatkey`, tick the box and click **Install**.
+3. Add the **Flatkey** node to your workflow. Choose **Image** or **Video** and the operation **Generate**.
+4. Create a **Flatkey API** credential and paste your key. n8n tests it by reading your balance.
+5. Choose a model, write the prompt and click **Execute step**.
+
+<img src="/images/guides/n8n/flatkey-node.png" alt="The Flatkey node in n8n: a five-second video with Seedance 2.0 Mini in 720p" width="420" />
+
+An **AI Agent** can use the node too. Connect it under **Tool**, let the model fill in the prompt, and turn on the option **Return a Link** for pictures.
+
+The package also has a **Flatkey Chat Model** for the AI Agent. With it, one credential is enough for chat, pictures and videos.
+
+<Note>
+  If the **Install** button is missing, your n8n accepts only packages that n8n has verified. n8n Cloud and n8n 3 do that. On your own server you can allow others with the environment variable `N8N_UNVERIFIED_PACKAGES_ENABLED=true`, or use the way without our package below.
+</Note>
+
+<Warning>
+  Leave **Retry On Fail** off in the settings of this node. It repeats the whole step, and you pay for a second picture or video.
+</Warning>
+
+All models, options and costs of the node are in its [README](https://github.com/flatkey-ai/n8n-nodes-flatkey#readme).
+
+### Without our package
+
+Use the **HTTP Request** node:
 
 1. **Authentication**: Generic Credential Type, then **Bearer Auth**. Paste your Flatkey key as the token.
 2. **Method**: POST. **URL**: `https://router.flatkey.ai/v1/images/generations` for a picture, or `https://router.flatkey.ai/v1/videos` for a Seedance video.

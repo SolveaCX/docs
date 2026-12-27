@@ -12,7 +12,7 @@ O [n8n](https://n8n.io) monta automações com nós. O nó **AI Agent** precisa 
 
 ## O que você precisa
 
-- O n8n, no seu servidor ou no n8n Cloud. Os passos foram testados no n8n 2.49.9 e no 2.50.18.
+- O n8n, no seu servidor ou no n8n Cloud. Os passos foram testados no n8n 2.49.9, 2.50.18 e 3.7.3.
 - Uma conta Flatkey com saldo. Você pode pagar com Pix ou cartão.
 - Uma chave de API do Flatkey. As chaves começam com `sk-`.
 
@@ -142,7 +142,33 @@ No **Custom Endpoint Chat Model**, **Extra Body** é um campo próprio. Isso fun
 
 ## Faça imagens e vídeos
 
-Modelos de imagem e vídeo não têm um nó próprio. Use o nó **HTTP Request**:
+O nosso pacote [`@flatkey-ai/n8n-nodes-flatkey`](https://www.npmjs.com/package/@flatkey-ai/n8n-nodes-flatkey) coloca um nó **Flatkey** no n8n. O nó faz imagens e vídeos. Ele espera até o vídeo ficar pronto e entrega o arquivo ao próximo nó.
+
+1. Abra **Settings > Community nodes** e clique em **Install**.
+2. Digite `@flatkey-ai/n8n-nodes-flatkey`, marque a caixa e clique em **Install**.
+3. Coloque o nó **Flatkey** no seu fluxo. Escolha **Image** ou **Video** e a operação **Generate**.
+4. Crie uma credencial **Flatkey API** e cole a sua chave. O n8n testa a chave lendo o seu saldo.
+5. Escolha um modelo, escreva o prompt e clique em **Execute step**.
+
+<img src="/images/guides/n8n/flatkey-node.png" alt="O nó Flatkey no n8n: um vídeo de cinco segundos com o Seedance 2.0 Mini em 720p" width="420" />
+
+Um **AI Agent** também pode usar o nó. Ligue o nó em **Tool**, deixe o modelo preencher o prompt e, para imagens, ligue a opção **Return a Link**.
+
+O pacote também traz um **Flatkey Chat Model** para o AI Agent. Com ele, uma só credencial serve para conversa, imagens e vídeos.
+
+<Note>
+  Se o botão **Install** não aparece, o seu n8n só aceita pacotes verificados pela n8n. É assim no n8n Cloud e no n8n 3. No seu servidor você pode liberar outros com a variável de ambiente `N8N_UNVERIFIED_PACKAGES_ENABLED=true`, ou usar o caminho sem o nosso pacote, logo abaixo.
+</Note>
+
+<Warning>
+  Deixe **Retry On Fail** desligado nas configurações deste nó. Essa opção repete a etapa inteira, e você paga por uma segunda imagem ou um segundo vídeo.
+</Warning>
+
+Todos os modelos, opções e custos do nó estão no [README](https://github.com/flatkey-ai/n8n-nodes-flatkey#readme), em inglês.
+
+### Sem o nosso pacote
+
+Use o nó **HTTP Request**:
 
 1. **Authentication**: Generic Credential Type, depois **Bearer Auth**. Cole a sua chave do Flatkey como token.
 2. **Method**: POST. **URL**: `https://router.flatkey.ai/v1/images/generations` para uma imagem, ou `https://router.flatkey.ai/v1/videos` para um vídeo do Seedance.
