@@ -13,7 +13,7 @@ npm install -g @flatkey-ai/cli
 flatkey login
 ```
 
-Yêu cầu Node.js 18 trở lên. Với CI, hãy đặt biến môi trường thay vì đăng nhập:
+Yêu cầu Node.js 20 trở lên. Với CI, hãy đặt biến môi trường thay vì đăng nhập:
 
 ```bash
 export FLATKEY_API_KEY="sk-..."
@@ -27,9 +27,9 @@ flatkey auth status --json
 
 ## Tạo file đầu tiên của bạn
 
-<Warning>
-  Luôn truyền `--model`. Model hình ảnh mặc định tích hợp hiện không thể định tuyến và trả về `No available channel`.
-</Warning>
+<Tip>
+  Hãy truyền `--model` để biết chắc model nào được dùng. Nếu không có, CLI chọn một model trong danh sách model của tài khoản bạn.
+</Tip>
 
 ```bash
 flatkey image generate \

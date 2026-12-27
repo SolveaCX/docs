@@ -13,7 +13,7 @@ npm install -g @flatkey-ai/cli
 flatkey login
 ```
 
-需要 Node.js 18 或更高版本。在 CI 里用环境变量代替登录：
+需要 Node.js 20 或更高版本。在 CI 里用环境变量代替登录：
 
 ```bash
 export FLATKEY_API_KEY="sk-..."
@@ -27,9 +27,9 @@ flatkey auth status --json
 
 ## 生成第一个文件
 
-<Warning>
-  务必带上 `--model`。内置的默认图像模型当前不可路由，会返回 `No available channel`。
-</Warning>
+<Tip>
+  用 `--model` 指定要使用的模型。不指定时，CLI 会从你账户的模型列表里选一个。
+</Tip>
 
 ```bash
 flatkey image generate \
