@@ -1,38 +1,113 @@
 ---
 title: "Générer des images et des vidéos depuis Claude, Grok Build (Cursor) ou Codex avec le serveur MCP Flatkey"
 sidebarTitle: "Serveur MCP Flatkey"
-description: "Connectez Claude, Claude Code, Grok Build (anciennement Cursor), Codex, VS Code ou Gemini CLI au serveur MCP Flatkey et générez des images et des vidéos sur simple demande, avec une seule clé API Flatkey."
+description: "Connectez Claude, Claude Code, Grok Build (anciennement Cursor), Codex, VS Code, Gemini CLI ou DeepSeek Harness au serveur MCP Flatkey. Identifiez-vous avec votre compte Flatkey, puis générez des images et des vidéos sur simple demande."
 ---
 
-Le serveur MCP Flatkey fournit à tout client MCP cinq outils de génération d'images et de vidéos. Vous l'ajoutez une fois, puis vous demandez une image ou un clip à votre assistant en langage courant. Connectez-vous par URL sans rien installer, ou exécutez-le sur votre ordinateur. Les deux méthodes utilisent votre propre clé API. Le code source est sur [GitHub](https://github.com/flatkey-ai/flatkey-mcp).
+Le serveur MCP Flatkey fournit à tout client MCP cinq outils de génération d'images et de vidéos. Vous l'ajoutez une fois et vous vous identifiez avec votre compte Flatkey. Ensuite, vous demandez une image ou un clip à votre assistant en langage courant. Connectez-vous par URL sans rien installer, ou exécutez le serveur sur votre ordinateur avec une clé API. Le code source est sur [GitHub](https://github.com/flatkey-ai/flatkey-mcp).
 
 <CardGroup cols={2}>
   <Card title="Sans terminal" icon="plug">
     Fonctionne dans les clients qui ne peuvent pas exécuter de commandes de terminal, comme Claude Desktop.
   </Card>
-  <Card title="Une clé, un solde" icon="key">
-    Utilise la même clé API et les mêmes crédits que l'API et la CLI Flatkey.
+  <Card title="Un compte, un solde" icon="key">
+    Utilise le même compte et les mêmes crédits que l'API et la CLI Flatkey.
   </Card>
 </CardGroup>
 
 ## Prérequis
 
-- Une clé API Flatkey (`sk-...`). Créez-la dans la [console Flatkey](https://console.flatkey.ai/sign-up?redirect=/keys&utm_source=docs&utm_medium=guide&utm_campaign=docs_mcp_fr&lng=fr)
+- Un [compte Flatkey](https://console.flatkey.ai/sign-up?redirect=/keys&utm_source=docs&utm_medium=guide&utm_campaign=docs_mcp_fr&lng=fr) avec des crédits
+- Une clé API Flatkey (`sk-...`), uniquement si votre application ne permet pas de s'identifier avec un compte ou si vous exécutez le serveur sur votre ordinateur
 - Node.js 20 ou version ultérieure, uniquement si vous exécutez le serveur sur votre ordinateur
 
 ## Se connecter par URL
 
-Flatkey héberge le serveur à l'adresse `https://console.flatkey.ai/mcp`, il n'y a donc rien à installer. Il reçoit votre clé API comme jeton Bearer. Les entrées doivent être des URL publiques, et les résultats sont renvoyés sous forme d'URL.
+Flatkey héberge le serveur à l'adresse `https://console.flatkey.ai/mcp`, il n'y a donc rien à installer et aucune clé à copier. Ajoutez l'URL à votre application et identifiez-vous. Votre navigateur ouvre Flatkey et indique quelle application demande l'accès. Cliquez sur **Autoriser**. Les entrées doivent être des URL publiques, et les résultats sont renvoyés sous forme d'URL.
 
 <Tabs>
   <Tab title="Claude">
     Ajoutez Flatkey comme connecteur personnalisé dans l'application Claude.
 
     1. Ouvrez **Customize**, puis **Connectors**. Cliquez sur **+ Add**, puis sur **Add custom connector**.
-    2. Saisissez le nom `Flatkey` et l'URL `https://console.flatkey.ai/mcp`.
-    3. Sous **Authentication**, choisissez **No sign in**.
-    4. Sous **Request headers**, ajoutez `Authorization` avec la valeur `Bearer sk-your-flatkey-key`.
-    5. Cliquez sur **Add**. Dans une conversation, ouvrez le menu **+**, choisissez **Connectors** et activez Flatkey.
+    2. Saisissez l'URL `https://console.flatkey.ai/mcp` et cliquez sur **Continue**.
+    3. Vérifiez le nom, laissez **Sign-in method** sur **OAuth** et cliquez sur **Add**.
+    4. Identifiez-vous sur Flatkey lorsque Claude vous le demande, puis cliquez sur **Autoriser**.
+    5. Dans une conversation, ouvrez le menu **+**, choisissez **Connectors** et activez Flatkey.
+
+    Avec un forfait Team ou Enterprise, un propriétaire ajoute d'abord le connecteur dans **Organization settings**, sous **Connectors**. Chaque membre clique ensuite sur **Connect** à côté de Flatkey, sur sa propre page de connecteurs.
+  </Tab>
+  <Tab title="Claude Code">
+    ```bash
+    claude mcp add --transport http --scope user flatkey https://console.flatkey.ai/mcp
+    ```
+
+    Saisissez ensuite `/mcp` dans Claude Code, choisissez `flatkey` et identifiez-vous.
+
+    Ou installez le plugin. Il ajoute le serveur et une skill qui planifie une image ou un clip, annonce le prix et demande votre accord avant de dépenser des crédits.
+
+    ```text
+    /plugin install flatkey --marketplace flatkey-ai/flatkey-mcp
+    ```
+  </Tab>
+  <Tab title="Grok Build (Cursor)">
+    Cursor s'appelle désormais Grok Build. Son fichier de configuration reste `.cursor/mcp.json`.
+
+    ```json .cursor/mcp.json
+    {
+      "mcpServers": {
+        "flatkey": { "url": "https://console.flatkey.ai/mcp" }
+      }
+    }
+    ```
+
+    Ouvrez ensuite **Customize** et identifiez-vous à côté de `flatkey`. Dans la version terminal, saisissez `/mcps`, choisissez `flatkey` et appuyez sur `i`.
+  </Tab>
+  <Tab title="Codex">
+    ```bash
+    codex mcp add flatkey --url https://console.flatkey.ai/mcp
+    ```
+
+    Codex ouvre Flatkey dans votre navigateur pour que vous puissiez vous identifier. Pour vous identifier de nouveau plus tard, exécutez `codex mcp login flatkey`.
+  </Tab>
+  <Tab title="VS Code">
+    Exécutez **MCP: Add Server** depuis la palette de commandes, choisissez **HTTP** et saisissez l'URL. Ou ajoutez le serveur au fichier de votre espace de travail. VS Code vous demande de vous identifier lorsqu'il se connecte.
+
+    ```json .vscode/mcp.json
+    {
+      "servers": {
+        "flatkey": { "type": "http", "url": "https://console.flatkey.ai/mcp" }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Gemini CLI">
+    ```bash
+    gemini mcp add --transport http --scope user flatkey https://console.flatkey.ai/mcp
+    ```
+
+    Saisissez ensuite `/mcp auth flatkey` dans Gemini CLI et répondez **Yes**.
+  </Tab>
+  <Tab title="DeepSeek Harness">
+    DeepSeek Harness se connecte grâce au plugin [dsh-flatkey-media](https://github.com/flatkey-ai/dsh-flatkey-media). Pour l'installer, il vous faut [pnpm](https://pnpm.io/installation) et [Git](https://git-scm.com/downloads).
+
+    ```bash
+    npx @deepseek-ai/dsh@latest plugin --profile web add github:flatkey-ai/dsh-flatkey-media
+    ```
+
+    Lancez ensuite DeepSeek Harness avec `npx @deepseek-ai/dsh@latest web`, ou redémarrez-le s'il est déjà ouvert. Ouvrez **Plugins**, choisissez **Flatkey: images and videos** et cliquez sur **Connect Flatkey**.
+  </Tab>
+</Tabs>
+
+Flatkey crée une clé API distincte pour chaque application que vous autorisez et lui donne le nom de l'application, par exemple `Claude Code (MCP)`. Vous trouvez ces clés sur la page [Clés API](/fr/dashboard/api-keys). Vous pouvez y fixer une limite, ou supprimer une clé pour mettre fin à l'accès de son application.
+
+### Utiliser plutôt une clé API
+
+Les scripts, les serveurs et les applications qui ne permettent pas de s'identifier avec un compte envoient une clé API comme jeton Bearer. Créez la clé dans la [console Flatkey](https://console.flatkey.ai/sign-up?redirect=/keys&utm_source=docs&utm_medium=guide&utm_campaign=docs_mcp_fr&lng=fr).
+
+<Tabs>
+  <Tab title="Claude">
+    Ajoutez le connecteur comme indiqué plus haut, mais réglez **Sign-in method** sur **API key**. Collez votre clé et choisissez **Authorization: Bearer** sous **Send as**.
   </Tab>
   <Tab title="Claude Code">
     ```bash
@@ -55,10 +130,12 @@ Flatkey héberge le serveur à l'adresse `https://console.flatkey.ai/mcp`, il n'
     ```
   </Tab>
   <Tab title="Codex">
-    ```toml ~/.codex/config.toml
-    [mcp_servers.flatkey]
-    url = "https://console.flatkey.ai/mcp"
-    http_headers = { "Authorization" = "Bearer sk-your-flatkey-key" }
+    Codex lit la clé dans une variable d'environnement, elle n'apparaît donc pas dans le fichier de configuration. Définissez la variable dans le profil de votre shell pour la conserver.
+
+    ```bash
+    export FLATKEY_API_KEY=sk-your-flatkey-key
+    codex mcp add flatkey --url https://console.flatkey.ai/mcp \
+      --bearer-token-env-var FLATKEY_API_KEY
     ```
   </Tab>
   <Tab title="VS Code">
@@ -90,7 +167,7 @@ Flatkey héberge le serveur à l'adresse `https://console.flatkey.ai/mcp`, il n'
 
 ## Exécuter le serveur sur votre ordinateur
 
-Choisissez cette méthode si votre assistant doit lire des images de votre ordinateur ou y enregistrer les résultats. Elle propose les cinq mêmes outils et nécessite Node.js.
+Choisissez cette méthode si votre assistant doit lire des images de votre ordinateur ou y enregistrer les résultats. Elle propose les cinq mêmes outils et nécessite Node.js et une clé API.
 
 <Tabs>
   <Tab title="Claude Code">
@@ -142,6 +219,7 @@ Choisissez cette méthode si votre assistant doit lire des images de votre ordin
 | | Point d'accès hébergé | Serveur local |
 | --- | --- | --- |
 | Installation | Une URL | Node.js et une entrée de configuration |
+| Identification | Votre compte Flatkey ou une clé API | Une clé API |
 | Fichiers locaux comme références | Non, URL publiques uniquement | Oui |
 | Enregistre les résultats sur le disque | Non, renvoie des URL | Oui |
 | Attente maximale d'une vidéo en un appel | 50 secondes | 280 secondes |
@@ -152,10 +230,11 @@ Demandez à votre assistant :
 
 ```text
 Génère une photo produit en 16:9 d'une gourde noir mat posée sur de la pierre mouillée
-et enregistre-la dans ~/Pictures/bottle.png
 ```
 
-L'assistant appelle `generate_image` et répond avec le chemin du fichier enregistré. Pour vérifier la connexion sans dépenser de crédits, demandez-lui de lister vos modèles vidéo Flatkey ou d'afficher votre solde de crédits.
+L'assistant appelle `generate_image` et répond avec l'URL de l'image. Si le serveur s'exécute sur votre ordinateur, vous pouvez ajouter `et enregistre-la dans ~/Pictures/bottle.png`.
+
+Pour vérifier la connexion sans dépenser de crédits, demandez-lui de lister vos modèles vidéo Flatkey ou d'afficher votre solde de crédits.
 
 ## Outils
 
@@ -236,7 +315,7 @@ Si votre assistant s'arrête après le premier appel, demandez-lui de vérifier 
 - Le serveur local enregistre toujours les **vidéos** sur le disque, et le résultat indique le chemin. Elles vont dans `save_to`, dans `FLATKEY_OUTPUT_DIR` ou dans `~/flatkey-output`.
 - Les **images** sont renvoyées sous forme d'URL temporaire. Passez `save_to` pour en garder une copie, ou définissez `FLATKEY_OUTPUT_DIR` pour enregistrer tous les résultats dans un même dossier.
 - Les **URL** sont temporaires, et toute personne qui en possède une peut l'ouvrir jusqu'à son expiration. Gardez-les privées et enregistrez ce que vous voulez conserver. Le point d'accès hébergé ne renvoie que des URL.
-- Les **fichiers de référence locaux** sont envoyés vers le stockage temporaire de Flatkey avant la génération. Les images peuvent être en `png`, `jpg`, `webp` ou `gif`. Les vidéos peuvent être en `mp4` ou `mov`.
+- Les **fichiers de référence locaux** sont envoyés vers le stockage temporaire de Flatkey avant la génération. Les images peuvent être en `png`, `jpg` ou `webp`. Les vidéos peuvent être en `mp4` ou `mov`.
 
 Définissez `FLATKEY_OUTPUT_DIR` dans le même bloc `env` que votre clé API :
 
@@ -265,6 +344,7 @@ Les vidéos de référence entraînent un supplément : Seedance, Wan 3.0, Happy
 
 | Problème | Solution |
 | --- | --- |
+| `Sign in, or send a Flatkey API key in the Authorization header.` | Identifiez-vous de nouveau dans les réglages MCP de votre application. Si vous utilisez une clé, vérifiez l'en-tête `Authorization` |
 | `Missing or invalid Flatkey API key` | Vérifiez la clé dans l'en-tête `Authorization`, ou dans `FLATKEY_API_KEY` si le serveur s'exécute sur votre ordinateur. Redémarrez ensuite le client |
 | `The model ... does not exist or you do not have access to it` ou `No available channel for model ...` | Le nom est mal orthographié, ou le modèle n'est pas utilisable pour le moment. Demandez à l'assistant d'appeler `list_models` et d'en choisir un autre |
 | `Invalid resolution for ...` | Utilisez une des valeurs indiquées dans le message, ou omettez `resolution` |
@@ -272,6 +352,7 @@ Les vidéos de référence entraînent un supplément : Seedance, Wan 3.0, Happy
 | La vidéo n'arrive jamais | Demandez à l'assistant d'appeler `get_video` avec l'identifiant de tâche reçu |
 | Le client n'affiche pas les outils | Vérifiez avec `node --version` que vous avez Node.js 20 ou version ultérieure, puis redémarrez le client |
 | Les outils n'apparaissent toujours pas dans Claude Desktop | Remplacez `npx` dans `command` par le chemin complet affiché par `which npx`, puis quittez et rouvrez Claude |
+| Claude affiche `You already have a connector with this URL` | Supprimez l'ancien connecteur Flatkey, puis ajoutez-le de nouveau avec **OAuth** comme méthode d'identification |
 
 <Note>
   Vous préférez le terminal ? La [CLI Flatkey](/fr/guides/flatkey-cli) propose la même génération sous forme de commandes, avec l'audio en plus.

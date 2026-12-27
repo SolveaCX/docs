@@ -1,38 +1,113 @@
 ---
 title: "Buat gambar dan video dari Claude, Grok Build (Cursor), atau Codex dengan server MCP Flatkey"
 sidebarTitle: "Server MCP Flatkey"
-description: "Hubungkan Claude, Claude Code, Grok Build (dulu Cursor), Codex, VS Code, atau Gemini CLI ke server MCP Flatkey, lalu buat gambar dan video cukup dengan meminta, dengan satu API key Flatkey."
+description: "Hubungkan Claude, Claude Code, Grok Build (dulu Cursor), Codex, VS Code, Gemini CLI, atau DeepSeek Harness ke server MCP Flatkey. Masuk dengan akun Flatkey Anda, lalu buat gambar dan video cukup dengan meminta."
 ---
 
-Server MCP Flatkey memberi setiap klien MCP lima alat untuk membuat gambar dan video. Anda menambahkannya sekali, lalu meminta gambar atau klip kepada asisten dengan bahasa sehari-hari. Hubungkan lewat URL tanpa memasang apa pun, atau jalankan di komputer Anda. Keduanya memakai API key Anda sendiri. Kode sumbernya ada di [GitHub](https://github.com/flatkey-ai/flatkey-mcp).
+Server MCP Flatkey memberi setiap klien MCP lima alat untuk membuat gambar dan video. Anda menambahkannya sekali dan masuk dengan akun Flatkey Anda. Setelah itu, Anda meminta gambar atau klip kepada asisten dengan bahasa sehari-hari. Hubungkan lewat URL tanpa memasang apa pun, atau jalankan server di komputer Anda dengan API key. Kode sumbernya ada di [GitHub](https://github.com/flatkey-ai/flatkey-mcp).
 
 <CardGroup cols={2}>
   <Card title="Tanpa terminal" icon="plug">
     Berfungsi di klien yang tidak dapat menjalankan perintah terminal, seperti Claude Desktop.
   </Card>
-  <Card title="Satu key, satu saldo" icon="key">
-    Memakai API key dan kredit yang sama dengan API dan Flatkey CLI.
+  <Card title="Satu akun, satu saldo" icon="key">
+    Memakai akun dan kredit yang sama dengan API dan Flatkey CLI.
   </Card>
 </CardGroup>
 
 ## Prasyarat
 
-- API key Flatkey (`sk-...`). Buat di [Konsol Flatkey](https://console.flatkey.ai/sign-up?redirect=/keys&utm_source=docs&utm_medium=guide&utm_campaign=docs_mcp_id)
+- [Akun Flatkey](https://console.flatkey.ai/sign-up?redirect=/keys&utm_source=docs&utm_medium=guide&utm_campaign=docs_mcp_id) yang memiliki kredit
+- API key Flatkey (`sk-...`), hanya jika aplikasi Anda tidak mendukung login atau jika Anda menjalankan server di komputer Anda
 - Node.js 20 atau lebih baru, hanya jika Anda menjalankan server di komputer Anda
 
 ## Hubungkan lewat URL
 
-Flatkey menjalankan server ini di `https://console.flatkey.ai/mcp`, jadi tidak ada yang perlu dipasang. Server menerima API key Anda sebagai Bearer token. Masukan harus berupa URL publik, dan hasil dikembalikan sebagai URL.
+Flatkey menjalankan server ini di `https://console.flatkey.ai/mcp`, jadi tidak ada yang perlu dipasang dan tidak ada key yang perlu disalin. Tambahkan URL itu ke aplikasi Anda, lalu masuk. Browser Anda membuka Flatkey dan menampilkan aplikasi mana yang meminta akses. Klik **Allow**. Masukan harus berupa URL publik, dan hasil dikembalikan sebagai URL.
 
 <Tabs>
   <Tab title="Claude">
     Tambahkan Flatkey sebagai connector kustom di aplikasi Claude.
 
     1. Buka **Customize**, lalu **Connectors**. Klik **+ Add**, lalu **Add custom connector**.
-    2. Isi nama `Flatkey` dan URL `https://console.flatkey.ai/mcp`.
-    3. Pada **Authentication**, pilih **No sign in**.
-    4. Pada **Request headers**, tambahkan `Authorization` dengan nilai `Bearer sk-your-flatkey-key`.
-    5. Klik **Add**. Di sebuah chat, buka menu **+**, pilih **Connectors**, dan aktifkan Flatkey.
+    2. Isi URL `https://console.flatkey.ai/mcp`, lalu klik **Continue**.
+    3. Periksa namanya, biarkan **Sign-in method** pada **OAuth**, lalu klik **Add**.
+    4. Masuk ke Flatkey saat Claude memintanya, lalu klik **Allow**.
+    5. Di sebuah chat, buka menu **+**, pilih **Connectors**, dan aktifkan Flatkey.
+
+    Pada paket Team dan Enterprise, seorang owner lebih dulu menambahkan connector di **Organization settings**, pada bagian **Connectors**. Setelah itu, setiap anggota mengklik **Connect** di samping Flatkey pada halaman connector mereka sendiri.
+  </Tab>
+  <Tab title="Claude Code">
+    ```bash
+    claude mcp add --transport http --scope user flatkey https://console.flatkey.ai/mcp
+    ```
+
+    Setelah itu ketik `/mcp` di Claude Code, pilih `flatkey`, lalu masuk.
+
+    Atau pasang plugin. Plugin ini menambahkan server dan sebuah skill yang merencanakan gambar atau klip, menyebutkan harganya, dan bertanya sebelum memakai kredit.
+
+    ```text
+    /plugin install flatkey --marketplace flatkey-ai/flatkey-mcp
+    ```
+  </Tab>
+  <Tab title="Grok Build (Cursor)">
+    Cursor kini bernama Grok Build. File pengaturannya tetap `.cursor/mcp.json`.
+
+    ```json .cursor/mcp.json
+    {
+      "mcpServers": {
+        "flatkey": { "url": "https://console.flatkey.ai/mcp" }
+      }
+    }
+    ```
+
+    Setelah itu buka **Customize** dan masuk di samping `flatkey`. Di versi terminal, ketik `/mcps`, pilih `flatkey`, lalu tekan `i`.
+  </Tab>
+  <Tab title="Codex">
+    ```bash
+    codex mcp add flatkey --url https://console.flatkey.ai/mcp
+    ```
+
+    Codex membuka Flatkey di browser agar Anda dapat masuk. Untuk masuk lagi nanti, jalankan `codex mcp login flatkey`.
+  </Tab>
+  <Tab title="VS Code">
+    Jalankan **MCP: Add Server** dari Command Palette, pilih **HTTP**, lalu isi URL-nya. Atau tambahkan server ke file workspace Anda. VS Code meminta Anda masuk saat terhubung.
+
+    ```json .vscode/mcp.json
+    {
+      "servers": {
+        "flatkey": { "type": "http", "url": "https://console.flatkey.ai/mcp" }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Gemini CLI">
+    ```bash
+    gemini mcp add --transport http --scope user flatkey https://console.flatkey.ai/mcp
+    ```
+
+    Setelah itu ketik `/mcp auth flatkey` di Gemini CLI dan jawab **Yes**.
+  </Tab>
+  <Tab title="DeepSeek Harness">
+    DeepSeek Harness terhubung lewat plugin [dsh-flatkey-media](https://github.com/flatkey-ai/dsh-flatkey-media). Untuk memasangnya, Anda memerlukan [pnpm](https://pnpm.io/installation) dan [Git](https://git-scm.com/downloads).
+
+    ```bash
+    npx @deepseek-ai/dsh@latest plugin --profile web add github:flatkey-ai/dsh-flatkey-media
+    ```
+
+    Setelah itu jalankan DeepSeek Harness dengan `npx @deepseek-ai/dsh@latest web`, atau mulai ulang jika sudah berjalan. Buka **Plugins**, pilih **Flatkey: images and videos**, lalu klik **Connect Flatkey**.
+  </Tab>
+</Tabs>
+
+Flatkey membuat API key terpisah untuk setiap aplikasi yang Anda izinkan dan menamainya sesuai aplikasi itu, misalnya `Claude Code (MCP)`. Anda menemukan key ini di halaman [API Keys](/id/dashboard/api-keys). Di sana Anda dapat menetapkan batas, atau menghapus key untuk mengakhiri akses aplikasinya.
+
+### Gunakan API key sebagai gantinya
+
+Skrip, server, dan aplikasi yang tidak mendukung login mengirim API key sebagai Bearer token. Buat key di [Konsol Flatkey](https://console.flatkey.ai/sign-up?redirect=/keys&utm_source=docs&utm_medium=guide&utm_campaign=docs_mcp_id).
+
+<Tabs>
+  <Tab title="Claude">
+    Tambahkan connector seperti dijelaskan di atas, tetapi ubah **Sign-in method** menjadi **API key**. Tempel key Anda, lalu pilih **Authorization: Bearer** pada **Send as**.
   </Tab>
   <Tab title="Claude Code">
     ```bash
@@ -55,10 +130,12 @@ Flatkey menjalankan server ini di `https://console.flatkey.ai/mcp`, jadi tidak a
     ```
   </Tab>
   <Tab title="Codex">
-    ```toml ~/.codex/config.toml
-    [mcp_servers.flatkey]
-    url = "https://console.flatkey.ai/mcp"
-    http_headers = { "Authorization" = "Bearer sk-your-flatkey-key" }
+    Codex membaca key dari variabel lingkungan, jadi key tidak tersimpan di file konfigurasi. Atur variabel itu di profil shell Anda agar tetap ada.
+
+    ```bash
+    export FLATKEY_API_KEY=sk-your-flatkey-key
+    codex mcp add flatkey --url https://console.flatkey.ai/mcp \
+      --bearer-token-env-var FLATKEY_API_KEY
     ```
   </Tab>
   <Tab title="VS Code">
@@ -90,7 +167,7 @@ Flatkey menjalankan server ini di `https://console.flatkey.ai/mcp`, jadi tidak a
 
 ## Jalankan server di komputer Anda
 
-Pilih cara ini jika asisten Anda perlu membaca file gambar dari komputer Anda atau menyimpan hasilnya di sana. Kelima alatnya sama, dan cara ini memerlukan Node.js.
+Pilih cara ini jika asisten Anda perlu membaca file gambar dari komputer Anda atau menyimpan hasilnya di sana. Kelima alatnya sama, dan cara ini memerlukan Node.js dan API key.
 
 <Tabs>
   <Tab title="Claude Code">
@@ -142,6 +219,7 @@ Pilih cara ini jika asisten Anda perlu membaca file gambar dari komputer Anda at
 | | Endpoint yang di-hosting | Server lokal |
 | --- | --- | --- |
 | Penyiapan | Satu URL | Node.js dan satu entri konfigurasi |
+| Cara masuk | Akun Flatkey Anda, atau API key | API key |
 | File lokal sebagai referensi | Tidak, hanya URL publik | Ya |
 | Menyimpan hasil ke disk | Tidak, mengembalikan URL | Ya |
 | Waktu tunggu terlama untuk video dalam satu panggilan | 50 detik | 280 detik |
@@ -152,10 +230,11 @@ Minta kepada asisten Anda:
 
 ```text
 Buat foto produk 16:9 berupa botol minum hitam doff di atas batu basah
-dan simpan ke ~/Pictures/bottle.png
 ```
 
-Asisten memanggil `generate_image` dan membalas dengan lokasi file yang disimpan. Untuk memastikan koneksi tanpa memakai kredit, minta asisten menampilkan daftar model video Flatkey Anda atau saldo kredit Anda.
+Asisten memanggil `generate_image` dan membalas dengan URL gambar. Jika server berjalan di komputer Anda, Anda dapat menambahkan `dan simpan ke ~/Pictures/bottle.png`.
+
+Untuk memastikan koneksi tanpa memakai kredit, minta asisten menampilkan daftar model video Flatkey Anda atau saldo kredit Anda.
 
 ## Alat
 
@@ -236,7 +315,7 @@ Jika asisten berhenti setelah panggilan pertama, minta asisten memeriksa videony
 - **Video** selalu disimpan ke disk oleh server lokal, dan hasilnya menyertakan lokasi file. Video masuk ke `save_to`, ke `FLATKEY_OUTPUT_DIR`, atau ke `~/flatkey-output`.
 - **Gambar** dikembalikan sebagai URL sementara. Sertakan `save_to` untuk menyimpan salinan, atau atur `FLATKEY_OUTPUT_DIR` agar semua hasil disimpan di satu folder.
 - **URL** bersifat sementara, dan siapa pun yang memilikinya dapat membukanya sampai kedaluwarsa. Jaga kerahasiaannya, dan simpan hasil yang ingin Anda pertahankan. Endpoint yang di-hosting hanya mengembalikan URL.
-- **File referensi lokal** diunggah ke penyimpanan sementara Flatkey sebelum pembuatan. Gambar dapat berupa `png`, `jpg`, `webp`, atau `gif`. Video dapat berupa `mp4` atau `mov`.
+- **File referensi lokal** diunggah ke penyimpanan sementara Flatkey sebelum pembuatan. Gambar dapat berupa `png`, `jpg`, atau `webp`. Video dapat berupa `mp4` atau `mov`.
 
 Atur `FLATKEY_OUTPUT_DIR` di blok `env` yang sama dengan API key Anda:
 
@@ -265,6 +344,7 @@ Video referensi dikenai biaya tambahan: Seedance, Wan 3.0, HappyWan, dan `MiniMa
 
 | Masalah | Penanganan |
 | --- | --- |
+| `Sign in, or send a Flatkey API key in the Authorization header.` | Masuk lagi di pengaturan MCP aplikasi Anda. Jika Anda memakai key, periksa header `Authorization` |
 | `Missing or invalid Flatkey API key` | Periksa key di header `Authorization`, atau di `FLATKEY_API_KEY` jika server berjalan di komputer Anda. Setelah itu mulai ulang klien |
 | `The model ... does not exist or you do not have access to it` atau `No available channel for model ...` | Namanya salah ketik, atau modelnya sedang tidak dapat dipakai. Minta asisten memanggil `list_models` dan memilih model lain |
 | `Invalid resolution for ...` | Gunakan salah satu nilai yang disebutkan dalam pesan, atau jangan sertakan `resolution` |
@@ -272,6 +352,7 @@ Video referensi dikenai biaya tambahan: Seedance, Wan 3.0, HappyWan, dan `MiniMa
 | Video tidak kunjung datang | Minta asisten memanggil `get_video` dengan id tugas yang diterimanya |
 | Klien tidak menampilkan alat | Pastikan Node.js 20 atau lebih baru dengan `node --version`, lalu mulai ulang klien |
 | Alat tetap tidak muncul di Claude Desktop | Ganti `npx` pada `command` dengan path lengkap yang ditampilkan `which npx`, lalu tutup dan buka lagi Claude |
+| Claude menampilkan `You already have a connector with this URL` | Hapus connector Flatkey yang lama, lalu tambahkan lagi dengan **OAuth** sebagai cara masuk |
 
 <Note>
   Lebih suka terminal? [Flatkey CLI](/id/guides/flatkey-cli) menyediakan pembuatan yang sama dalam bentuk perintah, ditambah audio.
