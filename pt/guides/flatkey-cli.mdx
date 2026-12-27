@@ -13,7 +13,7 @@ npm install -g @flatkey-ai/cli
 flatkey login
 ```
 
-Requer Node.js 18 ou mais recente. Para CI, defina uma variável de ambiente em vez de fazer login:
+Requer Node.js 20 ou mais recente. Para CI, defina uma variável de ambiente em vez de fazer login:
 
 ```bash
 export FLATKEY_API_KEY="sk-..."
@@ -27,9 +27,9 @@ flatkey auth status --json
 
 ## Gere seu primeiro arquivo
 
-<Warning>
-  Sempre passe `--model`. O modelo de imagem padrão integrado não está atualmente roteável e retorna `No available channel`.
-</Warning>
+<Tip>
+  Passe `--model` para definir qual modelo será usado. Sem essa opção, a CLI escolhe um da lista de modelos da sua conta.
+</Tip>
 
 ```bash
 flatkey image generate \

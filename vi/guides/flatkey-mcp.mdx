@@ -1,10 +1,10 @@
 ---
-title: "Tạo ảnh và video từ Claude, Cursor hoặc Codex bằng máy chủ MCP của Flatkey"
+title: "Tạo ảnh và video từ Claude, Grok Build (Cursor) hoặc Codex bằng máy chủ MCP của Flatkey"
 sidebarTitle: "Máy chủ MCP của Flatkey"
-description: "Thêm máy chủ MCP của Flatkey vào Claude Code, Claude Desktop, Cursor hoặc Codex rồi tạo ảnh và video chỉ bằng một lời yêu cầu, với một API key Flatkey duy nhất."
+description: "Kết nối Claude, Claude Code, Grok Build (trước đây là Cursor), Codex, VS Code hoặc Gemini CLI với máy chủ MCP của Flatkey rồi tạo ảnh và video chỉ bằng một lời yêu cầu, với một API key Flatkey duy nhất."
 ---
 
-Máy chủ MCP của Flatkey cung cấp cho mọi MCP client năm công cụ tạo ảnh và video. Bạn thêm một lần, sau đó chỉ cần yêu cầu trợ lý tạo ảnh hoặc clip bằng ngôn ngữ thông thường. Bạn có thể chạy máy chủ trên máy tính của mình, hoặc kết nối qua URL mà không cần cài đặt gì. Cả hai cách đều dùng API key của chính bạn. Mã nguồn có trên [GitHub](https://github.com/flatkey-ai/flatkey-mcp).
+Máy chủ MCP của Flatkey cung cấp cho mọi MCP client năm công cụ tạo ảnh và video. Bạn thêm một lần, sau đó chỉ cần yêu cầu trợ lý tạo ảnh hoặc clip bằng ngôn ngữ thông thường. Bạn có thể kết nối qua URL mà không cần cài đặt gì, hoặc chạy máy chủ trên máy tính của mình. Cả hai cách đều dùng API key của chính bạn. Mã nguồn có trên [GitHub](https://github.com/flatkey-ai/flatkey-mcp).
 
 <CardGroup cols={2}>
   <Card title="Không cần terminal" icon="plug">
@@ -17,61 +17,12 @@ Máy chủ MCP của Flatkey cung cấp cho mọi MCP client năm công cụ t�
 
 ## Điều kiện cần có
 
-- Node.js 20 trở lên (không cần nếu bạn kết nối qua URL)
 - Một API key Flatkey (`sk-...`). Tạo key tại [Flatkey Console](https://console.flatkey.ai/sign-up?redirect=/keys&utm_source=docs&utm_medium=guide&utm_campaign=docs_mcp_vi&lng=vi)
-
-## Thêm máy chủ vào client
-
-<Tabs>
-  <Tab title="Claude Code">
-    ```bash
-    claude mcp add flatkey -e FLATKEY_API_KEY=sk-your-flatkey-key -- npx -y @flatkey-ai/mcp
-    ```
-  </Tab>
-  <Tab title="Claude Desktop">
-    Mở tệp cấu hình của Claude Desktop bằng trình soạn thảo văn bản, tạo tệp nếu chưa có, rồi thêm máy chủ. Sau đó thoát hẳn Claude và mở lại.
-
-    - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
-    - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
-
-    ```json claude_desktop_config.json
-    {
-      "mcpServers": {
-        "flatkey": {
-          "command": "npx",
-          "args": ["-y", "@flatkey-ai/mcp"],
-          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
-        }
-      }
-    }
-    ```
-  </Tab>
-  <Tab title="Cursor">
-    ```json .cursor/mcp.json
-    {
-      "mcpServers": {
-        "flatkey": {
-          "command": "npx",
-          "args": ["-y", "@flatkey-ai/mcp"],
-          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
-        }
-      }
-    }
-    ```
-  </Tab>
-  <Tab title="Codex">
-    ```toml ~/.codex/config.toml
-    [mcp_servers.flatkey]
-    command = "npx"
-    args = ["-y", "@flatkey-ai/mcp"]
-    env = { FLATKEY_API_KEY = "sk-your-flatkey-key" }
-    ```
-  </Tab>
-</Tabs>
+- Node.js 20 trở lên, chỉ khi bạn chạy máy chủ trên máy tính của mình
 
 ## Kết nối bằng URL
 
-Nếu không muốn cài đặt gì, hãy kết nối tới endpoint được lưu trữ sẵn. Endpoint này cung cấp cùng năm công cụ và nhận API key của bạn dưới dạng Bearer token. Đầu vào phải là URL công khai, và kết quả được trả về dưới dạng URL.
+Flatkey vận hành máy chủ tại `https://console.flatkey.ai/mcp`, nên bạn không cần cài đặt gì. Máy chủ nhận API key của bạn dưới dạng Bearer token. Đầu vào phải là URL công khai, và kết quả được trả về dưới dạng URL.
 
 <Tabs>
   <Tab title="Claude">
@@ -89,7 +40,9 @@ Nếu không muốn cài đặt gì, hãy kết nối tới endpoint được l�
       --header "Authorization: Bearer sk-your-flatkey-key"
     ```
   </Tab>
-  <Tab title="Cursor">
+  <Tab title="Grok Build (Cursor)">
+    Cursor hiện có tên là Grok Build. Tệp cài đặt vẫn là `.cursor/mcp.json`.
+
     ```json .cursor/mcp.json
     {
       "mcpServers": {
@@ -126,14 +79,72 @@ Nếu không muốn cài đặt gì, hãy kết nối tới endpoint được l�
     }
     ```
   </Tab>
+  <Tab title="Gemini CLI">
+    Gemini CLI sẽ hỏi API key của bạn trong lúc cài đặt.
+
+    ```bash
+    gemini extensions install https://github.com/flatkey-ai/flatkey-mcp
+    ```
+  </Tab>
 </Tabs>
 
-| | Máy chủ cục bộ | Endpoint lưu trữ sẵn |
+## Chạy máy chủ trên máy tính của bạn
+
+Chọn cách này nếu trợ lý cần đọc tệp ảnh trên máy tính của bạn hoặc lưu kết quả vào đó. Cách này có cùng năm công cụ và cần Node.js.
+
+<Tabs>
+  <Tab title="Claude Code">
+    ```bash
+    claude mcp add flatkey -e FLATKEY_API_KEY=sk-your-flatkey-key -- npx -y @flatkey-ai/mcp
+    ```
+  </Tab>
+  <Tab title="Claude Desktop">
+    Mở tệp cấu hình của Claude Desktop bằng trình soạn thảo văn bản, tạo tệp nếu chưa có, rồi thêm máy chủ. Sau đó thoát hẳn Claude và mở lại.
+
+    - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+    - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
+
+    ```json claude_desktop_config.json
+    {
+      "mcpServers": {
+        "flatkey": {
+          "command": "npx",
+          "args": ["-y", "@flatkey-ai/mcp"],
+          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Grok Build (Cursor)">
+    ```json .cursor/mcp.json
+    {
+      "mcpServers": {
+        "flatkey": {
+          "command": "npx",
+          "args": ["-y", "@flatkey-ai/mcp"],
+          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Codex">
+    ```toml ~/.codex/config.toml
+    [mcp_servers.flatkey]
+    command = "npx"
+    args = ["-y", "@flatkey-ai/mcp"]
+    env = { FLATKEY_API_KEY = "sk-your-flatkey-key" }
+    ```
+  </Tab>
+</Tabs>
+
+| | Endpoint lưu trữ sẵn | Máy chủ cục bộ |
 | --- | --- | --- |
-| Thiết lập | Node.js và một mục cấu hình | Một URL |
-| Dùng tệp cục bộ làm tham chiếu | Có | Không, chỉ URL công khai |
-| Lưu kết quả vào ổ đĩa | Có | Không, trả về URL |
-| Thời gian chờ video tối đa trong một lần gọi | 280 giây | 50 giây |
+| Thiết lập | Một URL | Node.js và một mục cấu hình |
+| Dùng tệp cục bộ làm tham chiếu | Không, chỉ URL công khai | Có |
+| Lưu kết quả vào ổ đĩa | Không, trả về URL | Có |
+| Thời gian chờ video tối đa trong một lần gọi | 50 giây | 280 giây |
 
 ## Tạo bức ảnh đầu tiên
 
@@ -248,13 +259,13 @@ Máy chủ từ chối những tùy chọn và tệp mà model không dùng đư
 | Seedance 2.5 | Tối đa 30 ảnh tham chiếu và 10 video tham chiếu |
 | Mọi model | Có giới hạn riêng về độ dài, độ phân giải và số lượng tham chiếu. Xem [bảng đầy đủ](https://github.com/flatkey-ai/flatkey-mcp#what-each-video-model-takes) |
 
-Video tham chiếu được tính thêm phí. `seedance-2.5` tính mỗi clip có video tham chiếu là 30 giây. Wan 3.0, HappyWan và `MiniMax-H3` tính cả số giây của video tham chiếu.
+Video tham chiếu được tính thêm phí: Seedance, Wan 3.0, HappyWan và `MiniMax-H3` tính cả số giây của video tham chiếu. Seedance ban đầu giữ số dư cho video tham chiếu dài nhất mà mô hình chấp nhận, rồi hoàn lại phần không dùng đến.
 
 ## Khắc phục sự cố
 
 | Lỗi | Cách xử lý |
 | --- | --- |
-| `Missing or invalid Flatkey API key` | Kiểm tra `FLATKEY_API_KEY` trong cấu hình client, rồi khởi động lại client |
+| `Missing or invalid Flatkey API key` | Kiểm tra key trong header `Authorization`, hoặc trong `FLATKEY_API_KEY` nếu máy chủ chạy trên máy tính của bạn. Sau đó khởi động lại client |
 | `The model ... does not exist or you do not have access to it` hoặc `No available channel for model ...` | Tên model bị gõ sai, hoặc model hiện không dùng được. Yêu cầu trợ lý gọi `list_models` và chọn model khác |
 | `Invalid resolution for ...` | Dùng một trong các giá trị mà thông báo liệt kê, hoặc bỏ `resolution` |
 | Không đủ credit | Xem số dư bằng `get_credits`, rồi nạp thêm tại [Flatkey Console](https://console.flatkey.ai) |

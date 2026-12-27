@@ -138,7 +138,8 @@ DeepSeek models cost double in peak hours: 01:00 to 04:00 UTC and 06:00 to 10:00
 | "Authentication failed", and in the same line "Invalid token" | The key is mistyped, deleted, or has a space at the end | Copy the key again, run `goose configure`, choose Flatkey and enter it once more |
 | "Authentication failed", and in the same line a sentence with "quota" | The key is right. It has reached its own credit limit | Raise the limit on the key in [API Keys](https://console.flatkey.ai/keys) |
 | "Error missing required key" and a name that ends in `FLATKEY_API_KEY` | goose has no key yet | Run `goose configure`, choose Flatkey and enter your key |
-| "No available channel for model" | The model name is mistyped | Use hyphens: `deepseek-v4-1-flash-1214` |
+| "The model ... does not exist or you do not have access to it" | The model name is mistyped | Use hyphens: `deepseek-v4-1-flash-1214` |
+| "No available channel for model" | The model can't be used right now | Try again later or choose another model |
 
 <Note>
   goose is an independent open-source project, and Flatkey is not part of it. Download goose only from its own site, [goose-docs.ai](https://goose-docs.ai).

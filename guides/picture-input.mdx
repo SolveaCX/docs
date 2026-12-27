@@ -142,7 +142,7 @@ messages.append({
 
 We tested this with every model in the first table above. If the model calls several tools at once, answer all of them first and add the pictures after the last answer.
 
-Some models also read a picture that stands inside the `tool` message itself. Don't rely on it with Gemini models.
+The picture can also stand inside the `tool` message itself, as an `image_url` part of its `content`. We tested that on December 26, 2026, with every model in the first table above. A model that reads text only gets a short note instead of the picture.
 
 ## Let a model click on a screenshot
 
@@ -249,7 +249,7 @@ Very small letters are another matter. `deepseek-v4-1-flash-1214` read letters w
 
 **The answer describes things that aren't in the picture**
 
-The model can't see pictures, or the picture stands inside a `tool` message. Choose a model from [the list above](#choose-a-model-that-can-see), and send the picture in a `user` message.
+The model can't see pictures. Choose a model from [the list above](#choose-a-model-that-can-see).
 
 **`Missing Content-Length of multimodal url`**
 

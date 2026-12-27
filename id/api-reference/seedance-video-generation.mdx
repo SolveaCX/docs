@@ -133,7 +133,7 @@ Pilih satu mode input per tugas. Mode-mode ini tidak dapat dicampur:
 }
 ```
 
-Seperti setiap permintaan `seedance-2.5` dengan video referensi, pengeditan ditagih dengan tarif dengan video untuk resolusi tersebut selama 30 detik tetap, berapa pun durasi input maupun output-nya.
+Pengeditan ditagih seperti setiap permintaan Seedance dengan `reference_video`: dengan tarif dengan video untuk resolusi tersebut, untuk detik video referensi ditambah detik video baru. Pembuat model menetapkan batas minimum. Flatkey tidak dapat mengukur video referensi sebelumnya, jadi Flatkey lebih dulu mencadangkan saldo untuk video terpanjang yang diterima model (15 detik untuk Seedance 2.0, 30 detik untuk Seedance 2.5), di luar video baru. Pengeditan mencadangkan total 60 detik. Setelah video selesai, Flatkey mengembalikan saldo yang tidak terpakai.
 
 ### Mode draf
 
@@ -160,7 +160,7 @@ Video final menggunakan kembali prompt, media, durasi, rasio aspek, seed, pengat
 | ID tugas draf | Gunakan ID `task_…` yang dikembalikan Flatkey untuk draf. Tugas tersebut harus milik Anda sendiri dan sudah selesai. |
 | Resolusi | Draf: hanya `480p`. Video final: hanya `1080p`. |
 | Masa berlaku | Draf dapat digunakan selama 7 hari sejak dibuat. |
-| Penagihan | Video final ditagih dengan tarif 1080p untuk durasi draf. Jika draf menggunakan video referensi, tarif dengan video berlaku untuk 30 detik tetap. |
+| Penagihan | Video final ditagih dengan tarif 1080p untuk durasi draf. Jika draf menggunakan video referensi, video final ditagih seperti setiap [permintaan dengan video referensi](#pengeditan-video). |
 
 <Note>
   Seedance tidak menerima secara langsung gambar atau video yang menampilkan wajah manusia asli. Unggah sebagai [aset orang-nyata](/id/guides/seedance#aset-orang-nyata) lalu rujuk dengan `asset://`.

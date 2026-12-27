@@ -1,10 +1,10 @@
 ---
-title: "用 Flatkey MCP 服务器在 Claude、Cursor 或 Codex 里生成图片和视频"
+title: "用 Flatkey MCP 服务器在 Claude、Grok Build（Cursor）或 Codex 里生成图片和视频"
 sidebarTitle: "Flatkey MCP 服务器"
-description: "把 Flatkey MCP 服务器添加到 Claude Code、Claude Desktop、Cursor 或 Codex，用一个 Flatkey API Key，说一句话就能生成图片和视频。"
+description: "把 Claude、Claude Code、Grok Build（原 Cursor）、Codex、VS Code 或 Gemini CLI 连接到 Flatkey MCP 服务器，用一个 Flatkey API Key，说一句话就能生成图片和视频。"
 ---
 
-Flatkey MCP 服务器为任何 MCP 客户端提供五个图片和视频生成工具。添加一次之后，用自然语言向助手要一张图或一段视频即可。你可以在自己的电脑上运行它，也可以通过 URL 连接，无需安装任何东西。两种方式都使用你自己的 API Key。源代码在 [GitHub](https://github.com/flatkey-ai/flatkey-mcp)。
+Flatkey MCP 服务器为任何 MCP 客户端提供五个图片和视频生成工具。添加一次之后，用自然语言向助手要一张图或一段视频即可。你可以通过 URL 连接，无需安装任何东西，也可以在自己的电脑上运行它。两种方式都使用你自己的 API Key。源代码在 [GitHub](https://github.com/flatkey-ai/flatkey-mcp)。
 
 <CardGroup cols={2}>
   <Card title="不需要终端" icon="plug">
@@ -17,61 +17,12 @@ Flatkey MCP 服务器为任何 MCP 客户端提供五个图片和视频生成工
 
 ## 前置条件
 
-- Node.js 20 或更高版本（通过 URL 连接时不需要）
 - 一个 Flatkey API Key（`sk-...`）。在 [Flatkey 控制台](https://console.flatkey.ai/sign-up?redirect=/keys&utm_source=docs&utm_medium=guide&utm_campaign=docs_mcp_zh&lng=zh)创建
+- Node.js 20 或更高版本（仅在自己的电脑上运行服务器时需要）
 
-## 把服务器添加到客户端
+## 通过 URL 连接
 
-<Tabs>
-  <Tab title="Claude Code">
-    ```bash
-    claude mcp add flatkey -e FLATKEY_API_KEY=sk-your-flatkey-key -- npx -y @flatkey-ai/mcp
-    ```
-  </Tab>
-  <Tab title="Claude Desktop">
-    用文本编辑器打开 Claude Desktop 的配置文件（不存在就新建），把服务器加进去。然后完全退出 Claude 再重新打开。
-
-    - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
-    - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
-
-    ```json claude_desktop_config.json
-    {
-      "mcpServers": {
-        "flatkey": {
-          "command": "npx",
-          "args": ["-y", "@flatkey-ai/mcp"],
-          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
-        }
-      }
-    }
-    ```
-  </Tab>
-  <Tab title="Cursor">
-    ```json .cursor/mcp.json
-    {
-      "mcpServers": {
-        "flatkey": {
-          "command": "npx",
-          "args": ["-y", "@flatkey-ai/mcp"],
-          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
-        }
-      }
-    }
-    ```
-  </Tab>
-  <Tab title="Codex">
-    ```toml ~/.codex/config.toml
-    [mcp_servers.flatkey]
-    command = "npx"
-    args = ["-y", "@flatkey-ai/mcp"]
-    env = { FLATKEY_API_KEY = "sk-your-flatkey-key" }
-    ```
-  </Tab>
-</Tabs>
-
-## 改用 URL 连接
-
-如果不想安装任何东西，可以直接连接托管端点。它提供同样的五个工具，用你的 API Key 作为 Bearer 令牌。输入必须是公开 URL，结果也以 URL 返回。
+Flatkey 在 `https://console.flatkey.ai/mcp` 托管这个服务器，无需安装任何东西。它用你的 API Key 作为 Bearer 令牌。输入必须是公开 URL，结果也以 URL 返回。
 
 <Tabs>
   <Tab title="Claude">
@@ -89,7 +40,9 @@ Flatkey MCP 服务器为任何 MCP 客户端提供五个图片和视频生成工
       --header "Authorization: Bearer sk-your-flatkey-key"
     ```
   </Tab>
-  <Tab title="Cursor">
+  <Tab title="Grok Build (Cursor)">
+    Cursor 现已更名为 Grok Build，配置文件仍是 `.cursor/mcp.json`。
+
     ```json .cursor/mcp.json
     {
       "mcpServers": {
@@ -126,14 +79,72 @@ Flatkey MCP 服务器为任何 MCP 客户端提供五个图片和视频生成工
     }
     ```
   </Tab>
+  <Tab title="Gemini CLI">
+    安装时，Gemini CLI 会询问你的 API Key。
+
+    ```bash
+    gemini extensions install https://github.com/flatkey-ai/flatkey-mcp
+    ```
+  </Tab>
 </Tabs>
 
-| | 本地服务器 | 托管端点 |
+## 在自己的电脑上运行服务器
+
+如果希望助手读取电脑上的图片文件，或把结果保存到电脑，请选择这种方式。它提供同样的五个工具，需要 Node.js。
+
+<Tabs>
+  <Tab title="Claude Code">
+    ```bash
+    claude mcp add flatkey -e FLATKEY_API_KEY=sk-your-flatkey-key -- npx -y @flatkey-ai/mcp
+    ```
+  </Tab>
+  <Tab title="Claude Desktop">
+    用文本编辑器打开 Claude Desktop 的配置文件（不存在就新建），把服务器加进去。然后完全退出 Claude 再重新打开。
+
+    - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+    - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
+
+    ```json claude_desktop_config.json
+    {
+      "mcpServers": {
+        "flatkey": {
+          "command": "npx",
+          "args": ["-y", "@flatkey-ai/mcp"],
+          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Grok Build (Cursor)">
+    ```json .cursor/mcp.json
+    {
+      "mcpServers": {
+        "flatkey": {
+          "command": "npx",
+          "args": ["-y", "@flatkey-ai/mcp"],
+          "env": { "FLATKEY_API_KEY": "sk-your-flatkey-key" }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Codex">
+    ```toml ~/.codex/config.toml
+    [mcp_servers.flatkey]
+    command = "npx"
+    args = ["-y", "@flatkey-ai/mcp"]
+    env = { FLATKEY_API_KEY = "sk-your-flatkey-key" }
+    ```
+  </Tab>
+</Tabs>
+
+| | 托管端点 | 本地服务器 |
 | --- | --- | --- |
-| 配置 | Node.js 加一段配置 | 一个 URL |
-| 用本地文件作参考 | 支持 | 不支持，只接受公开 URL |
-| 把结果保存到本地 | 支持 | 不支持，返回 URL |
-| 单次调用最长等待视频的时间 | 280 秒 | 50 秒 |
+| 配置 | 一个 URL | Node.js 加一段配置 |
+| 用本地文件作参考 | 不支持，只接受公开 URL | 支持 |
+| 把结果保存到本地 | 不支持，返回 URL | 支持 |
+| 单次调用最长等待视频的时间 | 50 秒 | 280 秒 |
 
 ## 生成第一张图片
 
@@ -248,13 +259,13 @@ Flatkey MCP 服务器为任何 MCP 客户端提供五个图片和视频生成工
 | Seedance 2.5 | 最多 30 张参考图片和 10 段参考视频 |
 | 所有模型 | 时长、分辨率和参考素材数量各有限制。见[完整表格](https://github.com/flatkey-ai/flatkey-mcp#what-each-video-model-takes) |
 
-参考视频会额外计费。`seedance-2.5` 对每个带参考视频的片段都按 30 秒计费。Wan 3.0、HappyWan 和 `MiniMax-H3` 还会计入参考视频的秒数。
+参考视频会额外计费：Seedance、Wan 3.0、HappyWan 和 `MiniMax-H3` 还会计入参考视频的秒数。Seedance 会先按模型支持的最长参考视频预扣余额，未用部分会退还。
 
 ## 故障排查
 
 | 问题 | 处理方法 |
 | --- | --- |
-| `Missing or invalid Flatkey API key` | 检查客户端配置里的 `FLATKEY_API_KEY`，然后重启客户端 |
+| `Missing or invalid Flatkey API key` | 检查 `Authorization` 请求头里的 Key；如果服务器在你自己的电脑上运行，检查 `FLATKEY_API_KEY`。然后重启客户端 |
 | `The model ... does not exist or you do not have access to it` 或 `No available channel for model ...` | 模型名称有误，或该模型当前不可用。让助手调用 `list_models` 换一个模型 |
 | `Invalid resolution for ...` | 改用提示里列出的取值之一，或不传 `resolution` |
 | 额度不足 | 用 `get_credits` 查看余额，然后在 [Flatkey 控制台](https://console.flatkey.ai)充值 |

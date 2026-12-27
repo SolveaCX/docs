@@ -138,7 +138,8 @@ Os modelos DeepSeek custam o dobro no horário de pico: das 01:00 às 04:00 e da
 | "Authentication failed" e, na mesma linha, "Invalid token" | A chave foi digitada errada, foi excluída ou tem um espaço no fim | Copie a chave de novo, rode `goose configure`, escolha o Flatkey e digite a chave outra vez |
 | "Authentication failed" e, na mesma linha, uma frase com "cota" ou "quota" | A chave está certa, mas chegou ao próprio limite de crédito | Aumente o limite da chave em [Chaves de API](https://console.flatkey.ai/keys) |
 | "Error missing required key" e um nome que termina em `FLATKEY_API_KEY` | O goose ainda não tem a chave | Rode `goose configure`, escolha o Flatkey e coloque a sua chave |
-| "No available channel for model" | Erro de digitação no nome do modelo | Use hifens: `deepseek-v4-1-flash-1214` |
+| "O modelo ... não existe ou você não tem acesso a ele", ou o mesmo em inglês | Erro de digitação no nome do modelo | Use hifens: `deepseek-v4-1-flash-1214` |
+| "Nenhum canal disponível para o modelo", ou "No available channel for model" | O modelo não pode ser usado agora | Tente mais tarde ou escolha outro modelo |
 
 <Note>
   O goose é um projeto independente de código aberto, e o Flatkey não faz parte dele. Baixe o goose só no site oficial, [goose-docs.ai](https://goose-docs.ai).

@@ -157,7 +157,8 @@ DeepSeek models cost double in peak hours: 01:00 to 04:00 UTC and 06:00 to 10:00
 | "API key is invalid" in the window although the key is right, or "403" with "quota" on the command line | The key has reached its own credit limit | Raise the limit on the key in [API Keys](https://console.flatkey.ai/keys) |
 | "pnpm was not found" while the plugin installs | DeepSeek Harness installs plugins with pnpm | Run `npm install -g pnpm` and install the plugin again |
 | "MISSING_CREDENTIAL" on the command line | The terminal doesn't know the key | Run the `export` line again in the same terminal |
-| "No available channel for model" | The model name is mistyped | Use hyphens: `deepseek-v4-1-flash-1214` |
+| "The model ... does not exist or you do not have access to it" | The model name is mistyped | Use hyphens: `deepseek-v4-1-flash-1214` |
+| "No available channel for model" | The model can't be used right now | Try again later or choose another model |
 | "The current model does not support images" | DeepSeek Harness doesn't know yet that the model reads pictures | Tick **Image** under **Model options**, **Input types**, and start a new session |
 | The first box doesn't take your Flatkey key | That box is only for keys from DeepSeek | Close it with **Esc** and use **Settings**, **Models** |
 

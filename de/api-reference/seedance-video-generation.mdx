@@ -133,7 +133,7 @@ Wähle pro Aufgabe einen Eingabemodus. Diese Modi lassen sich nicht kombinieren:
 }
 ```
 
-Wie jede `seedance-2.5`-Anfrage mit Referenzvideo wird eine Bearbeitung zum Mit-Video-Tarif der jeweiligen Auflösung für pauschal 30 Sekunden abgerechnet, unabhängig von der Eingabe- oder Ausgabelänge.
+Eine Bearbeitung wird wie jede Seedance-Anfrage mit einem `reference_video` abgerechnet: zum Mit-Video-Tarif der jeweiligen Auflösung, für die Sekunden des Referenzvideos plus die Sekunden des neuen Videos. Der Hersteller des Modells legt ein Minimum fest. Flatkey kann die Länge des Referenzvideos nicht vorab messen und reserviert deshalb zuerst Guthaben für das längste, das das Modell annimmt (15 Sekunden bei Seedance 2.0, 30 Sekunden bei Seedance 2.5), zusätzlich zum neuen Video. Für eine Bearbeitung werden insgesamt 60 Sekunden reserviert. Ist das Video fertig, erstattet Flatkey, was nicht verbraucht wurde.
 
 ### Entwurfsmodus
 
@@ -160,7 +160,7 @@ Das finale Video übernimmt Prompt, Medien, Länge, Seitenverhältnis, Seed, Aud
 | Aufgaben-ID des Entwurfs | Verwende die `task_…`-ID, die Flatkey für den Entwurf zurückgegeben hat. Es muss deine eigene Aufgabe sein, und sie muss abgeschlossen sein. |
 | Auflösung | Entwurf: nur `480p`. Finales Video: nur `1080p`. |
 | Gültigkeit | Ein Entwurf kann bis zu 7 Tage nach seiner Erstellung verwendet werden. |
-| Abrechnung | Das finale Video wird zum 1080p-Tarif für die Länge des Entwurfs abgerechnet. Hat der Entwurf ein Referenzvideo verwendet, gilt der Mit-Video-Tarif für pauschal 30 Sekunden. |
+| Abrechnung | Das finale Video wird zum 1080p-Tarif für die Länge des Entwurfs abgerechnet. Hat der Entwurf ein Referenzvideo verwendet, wird das finale Video wie jede [Anfrage mit Referenzvideo](#videobearbeitung) abgerechnet. |
 
 <Note>
   Seedance akzeptiert keine Bilder oder Videos, die echte menschliche Gesichter direkt zeigen. Lade sie als [personenbezogene Assets](/de/guides/seedance#personenbezogene-assets) hoch und referenziere sie mit `asset://`.
