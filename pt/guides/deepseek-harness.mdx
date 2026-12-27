@@ -13,8 +13,8 @@ O [DeepSeek Harness](https://deepseek.com/harness) é o agente de programação 
 ## O que você precisa
 
 - Node.js 24.22.3 ou mais novo. Confira com `node --version`.
-- DeepSeek Harness 0.3. Os passos foram testados na versão 0.3.0-rc.4. Guias mais antigos falam de um arquivo `settings.yaml`, que é da versão 0.1.
-- [Git](https://git-scm.com/downloads) e [pnpm](https://pnpm.io/installation), se você usar o plug-in. O DeepSeek Harness instala plug-ins com eles. O comando `npm install -g pnpm` instala o pnpm.
+- DeepSeek Harness 0.3. Os passos foram testados na versão 0.3.0-rc.4, e a instalação do plug-in, na 0.3.0-rc.5. Guias mais antigos falam de um arquivo `settings.yaml`, que é da versão 0.1.
+- [pnpm](https://pnpm.io/installation), se você usar o plug-in. O DeepSeek Harness instala plug-ins com ele. O comando `npm install -g pnpm` instala o pnpm.
 - Uma conta Flatkey com saldo. Você pode pagar com Pix ou cartão.
 - Uma chave de API do Flatkey. As chaves começam com `sk-`.
 
@@ -31,19 +31,19 @@ O [plug-in do Flatkey](https://github.com/flatkey-ai/dsh-flatkey) já traz onze 
 1. Instale o plug-in, inicie o DeepSeek Harness e abra o endereço que ele mostra:
 
 ```bash
-npx @deepseek-ai/dsh plugin --profile web add github:flatkey-ai/dsh-flatkey
+npx @deepseek-ai/dsh plugin --profile web add @flatkey-ai/dsh-flatkey
 npx @deepseek-ai/dsh web
 ```
 
 2. Clique em **Continuar** no aviso de visualização.
 3. Uma caixa pede para você fazer login na DeepSeek ou adicionar uma chave de API. Essa caixa só aceita chaves da própria DeepSeek. Feche com a tecla **Esc**.
-4. Clique em **Mais** no canto inferior esquerdo da tela, depois em **Configurações** e em **Modelos**. Existe outro **Mais** no menu, um pouco acima. Você não precisa dele.
+4. Clique em **Mais** no canto inferior esquerdo da tela, depois em **Configurações** e em **Modelos**. Existe outro **Mais** no menu, um pouco acima. Você não precisa dele. Se você estiver conectado à sua conta da DeepSeek, o botão de baixo mostra o seu nome.
 5. Clique em **Editar** ao lado de **Flatkey**, cole a sua chave do Flatkey e clique em **Aplicar**.
 
 Siga para o [Passo 2](#passo-2-dê-uma-tarefa-pequena).
 
 <Tip>
-  Você também pode instalar o plug-in pela janela. Abra **Plug-ins**, clique em **Adicionar plug-in**, cole `https://github.com/flatkey-ai/dsh-flatkey` e clique em **Instalar**. Reinicie o DeepSeek Harness se ele pedir.
+  Você também pode instalar o plug-in pela janela. Abra **Plug-ins**, clique em **Adicionar plug-in**, digite `@flatkey-ai/dsh-flatkey` e clique em **Instalar**. Reinicie o DeepSeek Harness se ele pedir.
 </Tip>
 
 O plug-in é um arquivo de configuração, e nenhum programa a mais roda no seu computador. Se você já tinha adicionado o Flatkey à mão, a lista do plug-in entra no lugar da sua, e a chave salva continua valendo. Para a linha de comando, siga os passos da [página do plug-in](https://github.com/flatkey-ai/dsh-flatkey#on-the-command-line), em inglês.
@@ -58,7 +58,7 @@ npx @deepseek-ai/dsh web
 
 2. Clique em **Continuar** no aviso de visualização.
 3. Uma caixa pede para você fazer login na DeepSeek ou adicionar uma chave de API. Essa caixa só aceita chaves da própria DeepSeek. Feche com a tecla **Esc**.
-4. Clique em **Mais** no canto inferior esquerdo da tela, depois em **Configurações** e em **Modelos**. Existe outro **Mais** no menu, um pouco acima. Você não precisa dele.
+4. Clique em **Mais** no canto inferior esquerdo da tela, depois em **Configurações** e em **Modelos**. Existe outro **Mais** no menu, um pouco acima. Você não precisa dele. Se você estiver conectado à sua conta da DeepSeek, o botão de baixo mostra o seu nome.
 5. Clique em **Adicionar provedor de modelo** e escolha **Modelo personalizado API**.
 6. Preencha o formulário:
 
