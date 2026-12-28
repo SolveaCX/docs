@@ -104,6 +104,8 @@ for chunk in stream:
 
 Cada fragmento lleva un `delta` parcial en lugar de un mensaje completo.
 
+Sin `stream`, la respuesta completa llega al final, y una respuesta larga puede tardar más de un minuto. Mientras el modelo trabaja, Flatkey envía líneas en blanco para mantener abierta la conexión. Los analizadores de JSON las ignoran. Si la llamada falla después de la primera línea en blanco, el estado ya es `200`: comprueba si el cuerpo contiene `error`.
+
 ## Llama a tus propias funciones
 
 Pasa definiciones de herramientas y el modelo decide cuándo invocarlas:
@@ -188,6 +190,10 @@ Ese modelo no es enrutable en este momento. Elige otro id de `/v1/models`. Reint
 **La respuesta se corta a mitad de frase**
 
 `finish_reason` es `length`. Aumenta `max_tokens`.
+
+**La conexión se cierra antes de que llegue una respuesta larga**
+
+Tu programa deja de esperar después de un tiempo fijo. Aumenta ese límite. Con `stream: true`, la respuesta empieza a llegar mucho antes.
 
 **Las llamadas a herramientas nunca se activan**
 

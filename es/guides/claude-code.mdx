@@ -1,7 +1,7 @@
 ---
 title: "Usa Flatkey con Claude Code para programación con IA a precio reducido"
 sidebarTitle: "Claude Code"
-description: "Enruta el tráfico de la CLI de Claude Code a través de Flatkey para acceder a los modelos de Claude con al menos un 20% de descuento sobre el precio oficial de la API del mismo modelo de Anthropic con solo dos cambios en las variables de entorno."
+description: "Enruta el tráfico de la CLI de Claude Code a través de Flatkey para acceder a los modelos de Claude con al menos un 20% de descuento sobre el precio oficial de la API del mismo modelo de Anthropic con solo dos cambios en las variables de entorno, o para usarlo con DeepSeek."
 ---
 
 Claude Code de Anthropic es un asistente de programación con IA de tipo agente que se ejecuta en tu terminal. Al configurar la variable de entorno `ANTHROPIC_BASE_URL`, puedes enrutar todas las solicitudes de Claude Code a través de Flatkey y pagar las tarifas con descuento de Flatkey por el uso de los modelos de Claude.
@@ -45,6 +45,48 @@ export ANTHROPIC_API_KEY="sk-your-flatkey-key"
 <Note>
   Si tu versión de CC Switch no incluye un ajuste predefinido para Flatkey, usa **Proveedor personalizado**. CC Switch no es un producto de Flatkey.
 </Note>
+
+## Usa un modelo DeepSeek en Claude Code
+
+Claude Code también funciona con DeepSeek. Define las cinco variables de modelo, porque Claude Code elige una de ellas según la tarea:
+
+<CodeGroup>
+```bash macOS y Linux
+export ANTHROPIC_MODEL=deepseek-v4-1-flash-1214
+export ANTHROPIC_DEFAULT_OPUS_MODEL=deepseek-v4-1-flash-1214
+export ANTHROPIC_DEFAULT_SONNET_MODEL=deepseek-v4-1-flash-1214
+export ANTHROPIC_DEFAULT_HAIKU_MODEL=deepseek-v4-1-flash-1214
+export CLAUDE_CODE_SUBAGENT_MODEL=deepseek-v4-1-flash-1214
+export ANTHROPIC_BASE_URL=https://router.flatkey.ai \
+  ANTHROPIC_AUTH_TOKEN=sk-your-flatkey-key
+```
+```powershell Windows PowerShell
+$env:ANTHROPIC_MODEL = "deepseek-v4-1-flash-1214"
+$env:ANTHROPIC_DEFAULT_OPUS_MODEL = "deepseek-v4-1-flash-1214"
+$env:ANTHROPIC_DEFAULT_SONNET_MODEL = "deepseek-v4-1-flash-1214"
+$env:ANTHROPIC_DEFAULT_HAIKU_MODEL = "deepseek-v4-1-flash-1214"
+$env:CLAUDE_CODE_SUBAGENT_MODEL = "deepseek-v4-1-flash-1214"
+$env:ANTHROPIC_BASE_URL = "https://router.flatkey.ai"; `
+$env:ANTHROPIC_AUTH_TOKEN = "sk-your-flatkey-key"
+```
+</CodeGroup>
+
+1. Pega las líneas en tu terminal, pon tu clave en la última línea y presiona Enter.
+2. Escribe `claude` en la misma ventana.
+
+Las líneas solo valen en esa ventana. En las demás ventanas, Claude Code sigue como está. Si ya estableciste las dos variables de **Configuración**, pega solo las cinco primeras líneas.
+
+Claude Code avisa de que no reconoce el modelo. Puedes ignorar esa línea. Leer, escribir y ejecutar código funciona. La búsqueda web, Remote Control y el dictado por voz no funcionan.
+
+Para seguir con DeepSeek una conversación que ya tienes abierta, ejecuta este comando en la carpeta del proyecto en lugar de `claude`:
+
+```bash
+claude --continue --fork-session --name DeepSeek
+```
+
+Claude Code trabaja entonces en una copia, y la conversación original queda lista para tus modelos de siempre.
+
+`deepseek-v4-1-flash-1214` cuesta 0,12 \$ por 1 M de tokens de entrada, 0,0024 \$ por 1 M de tokens de entrada en caché y 0,48 \$ por 1 M de tokens de salida (precios del 28 de diciembre de 2026). Los modelos DeepSeek cuestan el doble en horas pico: de 01:00 a 04:00 y de 06:00 a 10:00 UTC, de lunes a viernes, salvo los feriados de China. Todos los precios actuales están en [flatkey.ai/es/models](https://flatkey.ai/es/models).
 
 ## Ejecutar Claude Code
 
