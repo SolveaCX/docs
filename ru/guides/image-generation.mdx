@@ -1,7 +1,7 @@
 ---
-title: "Генерация и редактирование изображений с помощью моделей GPT, Seedream и Gemini через Flatkey"
+title: "Генерация и редактирование изображений с Nano Banana 3, GPT Image и Seedream"
 sidebarTitle: "Генерация и редактирование изображений"
-description: "Генерируйте и редактируйте изображения через Flatkey с помощью моделей GPT Image, Seedream, Grok Imagine и Gemini, используя совместимый с OpenAI Images API или нативный API Gemini."
+description: "Генерируйте и редактируйте изображения через Flatkey с помощью Nano Banana 3, GPT Image, Seedream, Grok Imagine и других моделей Gemini, используя совместимый с OpenAI Images API или нативный API Gemini."
 ---
 
 Flatkey предоставляет два семейства API для работы с изображениями. Используйте совместимые с OpenAI эндпоинты `/v1/images/generations` и `/v1/images/edits` для моделей GPT Image и Grok Imagine. Модели Seedream используют `/v1/images/generations` и для новых изображений, и для редактирования. Используйте нативный эндпоинт Gemini `generateContent` для моделей Gemini, работающих с изображениями.
@@ -14,6 +14,7 @@ Flatkey предоставляет два семейства API для рабо
 
 | Модель | API |
 |---|---|
+| `gemini-nano-banana-3` | Нативный Gemini API |
 | `gpt-image-2.6-flare` | OpenAI Images API |
 | `gpt-image-2.6-sunburst` | OpenAI Images API |
 | `gpt-image-2` | OpenAI Images API |
@@ -22,7 +23,6 @@ Flatkey предоставляет два семейства API для рабо
 | `seedream-5-0-flash` | OpenAI Images API, только `/v1/images/generations` |
 | `seedream-4-5` | OpenAI Images API, только `/v1/images/generations` |
 | `grok-imagine-image-2.0` | OpenAI Images API |
-| `gemini-nano-banana-3` | Нативный Gemini API |
 | `gemini-3-pro-image` | Нативный Gemini API |
 | `gemini-2.5-flash-image` | Нативный Gemini API |
 | `gemini-3.1-flash-image` | Нативный Gemini API |
@@ -30,7 +30,11 @@ Flatkey предоставляет два семейства API для рабо
 
 Полный список моделей и актуальные цены см. в [Каталоге моделей](https://flatkey.ai/models).
 
+Google называет свои модели изображений Gemini «Nano Banana». Nano Banana 3 — это `gemini-nano-banana-3`, Nano Banana Pro — `gemini-3-pro-image`, а Nano Banana 2 — `gemini-3.1-flash-image`.
+
 OpenAI отключает `gpt-image-2` 10 февраля 2027 года. Для новых проектов используйте `gpt-image-2.6-flare` с тем же запросом.
+
+Google указывает 15 марта 2027 года как дату отключения `gemini-2.5-flash-image`. Для новых проектов используйте `gemini-nano-banana-3` с тем же запросом.
 
 `grok-imagine-image-2.0` использует `aspect_ratio`, например `16:9`, и `resolution`, `1k` или `2k`, вместо `size`. Поле `mask` не поддерживается.
 
@@ -271,7 +275,7 @@ POST https://router.flatkey.ai/v1beta/models/{model}:generateContent
 ### Использование curl
 
 ```bash
-curl https://router.flatkey.ai/v1beta/models/gemini-2.5-flash-image:generateContent \
+curl https://router.flatkey.ai/v1beta/models/gemini-nano-banana-3:generateContent \
   -H "Authorization: Bearer $FLATKEY_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -301,7 +305,7 @@ from pathlib import Path
 
 import requests
 
-model = "gemini-2.5-flash-image"
+model = "gemini-nano-banana-3"
 response = requests.post(
     f"https://router.flatkey.ai/v1beta/models/{model}:generateContent",
     headers={
@@ -335,7 +339,7 @@ print(output)
 ```javascript
 import { writeFileSync } from "node:fs";
 
-const model = "gemini-2.5-flash-image";
+const model = "gemini-nano-banana-3";
 const response = await fetch(
   `https://router.flatkey.ai/v1beta/models/${model}:generateContent`,
   {

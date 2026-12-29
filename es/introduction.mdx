@@ -1,16 +1,18 @@
 ---
 title: "Introducción a Flatkey"
 sidebarTitle: "Introducción"
-description: "Guías, ejemplos de SDK y referencia de la API para desarrollar con Flatkey."
+description: "Descubre qué es Flatkey y qué modelos de imagen, video y texto puedes usar con una sola clave de API."
 ---
 
-Conecta GPT, Claude, Gemini, DeepSeek y más con una sola clave de API compatible con OpenAI. Configura el `base_url` de tu cliente como `https://router.flatkey.ai/v1` para empezar.
+Flatkey es una plataforma de infraestructura de IA con una sola clave de API para modelos y herramientas de IA. Crea imágenes con Nano Banana 3 y GPT Image 2.6. Crea videos con Seedance 2.5, Kling 4.0 y Wan 3.0. Genera texto con GPT, Claude, Gemini, DeepSeek y más.
+
+Para empezar con un cliente compatible con OpenAI, configura su `base_url` como `https://router.flatkey.ai/v1`.
 
 ## Qué te ofrece Flatkey
 
 <CardGroup cols={2}>
   <Card title="Una clave, todos los modelos" icon="key">
-    Una única clave de API y URL base enruta a GPT, Claude, Gemini, DeepSeek, Qwen, GLM y más. Sin claves por proveedor que gestionar.
+    Una sola clave de API para modelos de imagen (Nano Banana 3, GPT Image, Seedream), de video (Seedance, Kling, Wan) y de texto (GPT, Claude, Gemini, DeepSeek, Qwen, GLM). Sin claves por proveedor que gestionar.
   </Card>
   <Card title="Un 20% o más de ahorro en la mayoría de los modelos" icon="piggy-bank">
     La mayoría de los modelos cuestan al menos un 20% menos que el precio de lista de la API oficial del mismo modelo. Recarga \$100 y recibe \$15 de crédito adicional.
@@ -25,7 +27,7 @@ Conecta GPT, Claude, Gemini, DeepSeek y más con una sola clave de API compatibl
     Recarga una vez, consume según vayas usando. Sin suscripciones, sin facturas sorpresa.
   </Card>
   <Card title="Compatibilidad total con la API" icon="plug">
-    Endpoints compatibles con OpenAI: completado de chat, respuestas, generación de imágenes, generación de vídeo y lista de modelos.
+    Endpoints compatibles con OpenAI: completado de chat, respuestas, generación de imágenes, generación de video y lista de modelos.
   </Card>
 </CardGroup>
 
@@ -33,15 +35,19 @@ Conecta GPT, Claude, Gemini, DeepSeek y más con una sola clave de API compatibl
 
 Flatkey ofrece modelos de estos fabricantes:
 
-| Proveedor | Modelos de ejemplo |
-|---|---|
-| OpenAI | gpt-5.6-sol, gpt-5.6-terra, gpt-6-sol, gpt-image-2 |
-| Anthropic | claude-opus-5, claude-sonnet-5, claude-haiku-5-5 |
-| Google | gemini-3.1-pro-preview, gemini-3.6-flash, gemini-3.1-flash-lite |
-| DeepSeek | deepseek-v4-1-flash, deepseek-v4-pro, deepseek-v4-flash |
-| Qwen | qwen3.5-plus, qwen3.7-max, qwen3.5-flash |
-| Z.ai / GLM | glm-5.4, glm-5-turbo, glm-5.2 |
-| ByteDance | seedance-2.0, seedance-2.5 |
+| Proveedor | Modelos de imagen y video | Modelos de texto |
+|---|---|---|
+| Google | gemini-nano-banana-3, gemini-3-pro-image | gemini-3.1-pro-preview, gemini-3.6-flash, gemini-3.1-flash-lite |
+| OpenAI | gpt-image-2.6-flare, gpt-image-2.6-sunburst | gpt-5.6-sol, gpt-5.6-terra, gpt-6-sol |
+| ByteDance | seedance-2.5, seedance-2.0, seedream-5-0-pro | - |
+| Kling | kling-4.0, kling-4.0-flash | - |
+| Wan | wan3.0-video, wan3.0-video-prime | - |
+| xAI | grok-imagine-image-2.0, grok-imagine-video-1.5 | grok-4.7, grok-4.6 |
+| MiniMax | MiniMax-H3 | MiniMax-M4 |
+| Anthropic | - | claude-opus-5, claude-sonnet-5, claude-haiku-5-5 |
+| DeepSeek | - | deepseek-v4-1-flash, deepseek-v4-pro, deepseek-v4-flash |
+| Qwen | - | qwen3.5-plus, qwen3.7-max, qwen3.5-flash |
+| Z.ai / GLM | - | glm-5.4, glm-5-turbo, glm-5.2 |
 
 Consulta el [Directorio de modelos](https://flatkey.ai/models) completo para ver todos los modelos con precios en tiempo real y datos de salud.
 

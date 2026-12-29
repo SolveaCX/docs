@@ -1,16 +1,18 @@
 ---
 title: "Flatkey について"
 sidebarTitle: "はじめに"
-description: "Flatkey の導入ガイド、SDK の例、API リファレンスをご覧ください。"
+description: "Flatkey の概要と、1 つの API キーで使える画像・動画・テキストモデルをご紹介します。"
 ---
 
-1 つの OpenAI 互換 API キーで GPT、Claude、Gemini、DeepSeek などに接続できます。クライアントの `base_url` を `https://router.flatkey.ai/v1` に設定して始めましょう。
+Flatkey は、AI モデルとツールを 1 つの API キーで使える AI インフラプラットフォームです。Nano Banana 3 や GPT Image 2.6 で画像を、Seedance 2.5、Kling 4.0、Wan 3.0 で動画を作成できます。テキストの生成には GPT、Claude、Gemini、DeepSeek などを使えます。
+
+OpenAI 互換クライアントの場合は、`base_url` を `https://router.flatkey.ai/v1` に設定して始めましょう。
 
 ## Flatkeyが提供するもの
 
 <CardGroup cols={2}>
   <Card title="1つのキーで全モデル対応" icon="key">
-    単一のAPIキーとベースURLで、GPT、Claude、Gemini、DeepSeek、Qwen、GLMなどにルーティングされます。プロバイダーごとにキーを管理する必要はありません。
+    1 つの API キーで、画像モデル（Nano Banana 3、GPT Image、Seedream）、動画モデル（Seedance、Kling、Wan）、テキストモデル（GPT、Claude、Gemini、DeepSeek、Qwen、GLM）を利用できます。プロバイダーごとにキーを管理する必要はありません。
   </Card>
   <Card title="ほとんどのモデルで20%以上お得" icon="piggy-bank">
     ほとんどのモデルは、同じモデルの公式 API 定価より20%以上お得です。 \$100 をチャージすると \$15 のボーナスクレジットを受け取れます。
@@ -33,15 +35,19 @@ description: "Flatkey の導入ガイド、SDK の例、API リファレンス�
 
 Flatkeyでは、次の開発元のモデルを利用できます。
 
-| プロバイダー | モデル例 |
-|---|---|
-| OpenAI | gpt-5.6-sol, gpt-5.6-terra, gpt-6-sol, gpt-image-2 |
-| Anthropic | claude-opus-5, claude-sonnet-5, claude-haiku-5-5 |
-| Google | gemini-3.1-pro-preview, gemini-3.6-flash, gemini-3.1-flash-lite |
-| DeepSeek | deepseek-v4-1-flash, deepseek-v4-pro, deepseek-v4-flash |
-| Qwen | qwen3.5-plus, qwen3.7-max, qwen3.5-flash |
-| Z.ai / GLM | glm-5.4, glm-5-turbo, glm-5.2 |
-| ByteDance | seedance-2.0, seedance-2.5 |
+| プロバイダー | 画像・動画モデル | テキストモデル |
+|---|---|---|
+| Google | gemini-nano-banana-3, gemini-3-pro-image | gemini-3.1-pro-preview, gemini-3.6-flash, gemini-3.1-flash-lite |
+| OpenAI | gpt-image-2.6-flare, gpt-image-2.6-sunburst | gpt-5.6-sol, gpt-5.6-terra, gpt-6-sol |
+| ByteDance | seedance-2.5, seedance-2.0, seedream-5-0-pro | - |
+| Kling | kling-4.0, kling-4.0-flash | - |
+| Wan | wan3.0-video, wan3.0-video-prime | - |
+| xAI | grok-imagine-image-2.0, grok-imagine-video-1.5 | grok-4.7, grok-4.6 |
+| MiniMax | MiniMax-H3 | MiniMax-M4 |
+| Anthropic | - | claude-opus-5, claude-sonnet-5, claude-haiku-5-5 |
+| DeepSeek | - | deepseek-v4-1-flash, deepseek-v4-pro, deepseek-v4-flash |
+| Qwen | - | qwen3.5-plus, qwen3.7-max, qwen3.5-flash |
+| Z.ai / GLM | - | glm-5.4, glm-5-turbo, glm-5.2 |
 
 全モデルのライブ価格とヘルスデータは[モデルディレクトリ](https://flatkey.ai/models)をご覧ください。
 

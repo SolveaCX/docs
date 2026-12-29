@@ -1,10 +1,12 @@
 ---
 title: "Flatkey ドキュメント"
 sidebarTitle: "ホーム"
-description: "Flatkey の導入ガイド、SDK の例、API リファレンスをご覧ください。"
+description: "Flatkey は、画像・動画・テキストモデルを 1 つの API キーで使える AI インフラプラットフォームです。導入ガイド、SDK の例、API リファレンスをご覧ください。"
 ---
 
-1 つの OpenAI 互換 API キーで GPT、Claude、Gemini、DeepSeek などに接続できます。クライアントの `base_url` を `https://router.flatkey.ai/v1` に設定して始めましょう。
+Flatkey は、AI モデルとツールを 1 つの API キーで使える AI インフラプラットフォームです。Nano Banana 3 や GPT Image 2.6 で画像を、Seedance 2.5、Kling 4.0、Wan 3.0 で動画を作成できます。テキストの生成には GPT、Claude、Gemini、DeepSeek などを使えます。
+
+OpenAI 互換クライアントの場合は、`base_url` を `https://router.flatkey.ai/v1` に設定して始めましょう。
 
 <div className="fk-start-links">
 <CardGroup cols={2}>
@@ -44,7 +46,7 @@ description: "Flatkey の導入ガイド、SDK の例、API リファレンス�
 
 <CardGroup cols={3}>
   <Card title="1つのキーで全モデルに対応" icon="key">
-    単一のAPIキーとベースURLで、GPT、Claude、Gemini、DeepSeek、Qwen、GLMなどにアクセスできます。
+    1 つの API キーで、画像（Nano Banana 3、GPT Image）、動画（Seedance、Kling、Wan）、テキスト（GPT、Claude、Gemini、DeepSeek、Qwen、GLM）のモデルを利用できます。
   </Card>
   <Card title="ほとんどのモデルで20%以上お得" icon="piggy-bank">
     ほとんどのモデルは、同じモデルの公式 API 定価より20%以上お得です。
@@ -66,6 +68,12 @@ description: "Flatkey の導入ガイド、SDK の例、API リファレンス�
 ## ドキュメントを探索する
 
 <CardGroup cols={2}>
+  <Card title="画像生成" icon="image" href="/ja/guides/image-generation">
+    Nano Banana 3、GPT Image、Seedream で画像を生成・編集する
+  </Card>
+  <Card title="動画生成" icon="video" href="/ja/guides/video-generation">
+    Seedance、Kling、Wan、MiniMax H3 で動画を作成する
+  </Card>
   <Card title="認証" icon="lock-keyhole" href="/ja/api-reference/authentication">
     Flatkey APIキーの作成と使用方法を学ぶ
   </Card>
