@@ -1,7 +1,7 @@
 ---
 title: "Flatkey MCPサーバーでClaude、Grok Build（Cursor）、Codexから画像と動画を生成する"
 sidebarTitle: "Flatkey MCPサーバー"
-description: "Claude、Claude Code、Grok Build（旧Cursor）、Codex、VS Code、Gemini CLI、DeepSeek HarnessをFlatkey MCPサーバーに接続します。Flatkeyアカウントでサインインすれば、頼むだけで画像と動画を生成できます。"
+description: "Claude、Claude Code、Grok Build（旧Cursor）、Codex、VS Code、Gemini CLI、Hermes Agent、DeepSeek HarnessをFlatkey MCPサーバーに接続します。Flatkeyアカウントでサインインすれば、頼むだけで画像と動画を生成できます。"
 ---
 
 Flatkey MCPサーバーは、あらゆるMCPクライアントに画像・動画生成用の5つのツールを提供します。一度追加してFlatkeyアカウントでサインインすれば、あとはアシスタントに普段の言葉で画像や動画を頼むだけです。何もインストールせずにURLで接続することも、APIキーを使って自分のコンピューターで動かすこともできます。ソースコードは[GitHub](https://github.com/flatkey-ai/flatkey-mcp)にあります。
@@ -88,6 +88,15 @@ Flatkey MCPサーバーは、あらゆるMCPクライアントに画像・動画
 
     続いてGemini CLIで `/mcp auth flatkey` と入力し、**Yes** と答えます。
   </Tab>
+  <Tab title="Hermes Agent">
+    ```bash
+    hermes mcp add flatkey --url https://console.flatkey.ai/mcp --auth oauth
+    ```
+
+    HermesがブラウザーでFlatkeyを開くので、サインインします。ターミナルに戻ってEnterキーを押すと、すべてのツールが有効になります。あとでもう一度サインインするときは `hermes mcp login flatkey` を実行します。
+
+    Hermesをサーバーで動かしている場合は、表示されたアドレスを自分のコンピューターで開いてサインインします。そのあとブラウザーに接続エラーが表示されますが、これは正常です。そのページのアドレス全体をコピーして、ターミナルに貼り付けます。
+  </Tab>
   <Tab title="DeepSeek Harness">
     DeepSeek Harnessは[dsh-flatkey-media](https://github.com/flatkey-ai/dsh-flatkey-media)プラグインを使って接続します。インストールには[pnpm](https://pnpm.io/installation)と[Git](https://git-scm.com/downloads)が必要です。
 
@@ -162,6 +171,13 @@ Flatkeyは、許可したアプリごとに個別のAPIキーを作成し、`Cla
     ```bash
     gemini extensions install https://github.com/flatkey-ai/flatkey-mcp
     ```
+  </Tab>
+  <Tab title="Hermes Agent">
+    ```bash
+    hermes mcp add flatkey --url https://console.flatkey.ai/mcp --auth header
+    ```
+
+    サーバーに認証が必要かどうかをHermesが尋ねたら、Enterキーを押します。キーを貼り付けてEnterキーで確定し、もう一度Enterキーを押してすべてのツールを有効にします。Hermesはキーを `~/.hermes/.env` に保存します。
   </Tab>
 </Tabs>
 

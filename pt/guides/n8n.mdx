@@ -142,6 +142,19 @@ No **Custom Endpoint Chat Model**, **Extra Body** é um campo próprio. Isso fun
 
 ## Faça imagens e vídeos
 
+Escolha um de três caminhos: comece com um fluxo pronto, instale o nosso nó ou mande as requisições você mesmo.
+
+### Comece com um fluxo pronto
+
+[Create vertical product video ads from one photo](https://n8n.io/workflows/26659-create-vertical-product-video-ads-from-one-photo-with-deepseek-and-seedance/) é o nosso fluxo gratuito na biblioteca de modelos do n8n. Você envia a foto de um produto. O DeepSeek sugere de três a seis anúncios curtos e mostra o preço de cada um. Depois o Seedance filma só os anúncios que você marcar. O fluxo usa os nós do próprio n8n, então não há nada para instalar. A página e o formulário estão em inglês, e os anúncios podem falar português.
+
+1. Abra a página e clique em **Use for free**.
+2. Crie uma credencial **Bearer Auth** com a sua chave do Flatkey. Selecione essa credencial nas cinco etapas que chamam o Flatkey: **Upload the photo**, **Check the photo**, **Write the ideas**, **Film the ads** e **Look at the clips**.
+3. Abra **Settings** no fluxo e ajuste `daily_limit_usd`, o máximo que ele pode gastar em um dia, em dólares.
+4. Inicie o fluxo, preencha o formulário e deixe a página aberta.
+
+### Instale o nó Flatkey
+
 O nosso pacote [`@flatkey-ai/n8n-nodes-flatkey`](https://www.npmjs.com/package/@flatkey-ai/n8n-nodes-flatkey) coloca um nó **Flatkey** no n8n. O nó faz imagens e vídeos. Ele espera até o vídeo ficar pronto e entrega o arquivo ao próximo nó.
 
 1. Abra **Settings > Community nodes** e clique em **Install**.

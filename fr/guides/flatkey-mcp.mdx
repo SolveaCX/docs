@@ -1,7 +1,7 @@
 ---
 title: "Générer des images et des vidéos depuis Claude, Grok Build (Cursor) ou Codex avec le serveur MCP Flatkey"
 sidebarTitle: "Serveur MCP Flatkey"
-description: "Connectez Claude, Claude Code, Grok Build (anciennement Cursor), Codex, VS Code, Gemini CLI ou DeepSeek Harness au serveur MCP Flatkey. Identifiez-vous avec votre compte Flatkey, puis générez des images et des vidéos sur simple demande."
+description: "Connectez Claude, Claude Code, Grok Build (anciennement Cursor), Codex, VS Code, Gemini CLI, Hermes Agent ou DeepSeek Harness au serveur MCP Flatkey. Identifiez-vous avec votre compte Flatkey, puis générez des images et des vidéos sur simple demande."
 ---
 
 Le serveur MCP Flatkey fournit à tout client MCP cinq outils de génération d'images et de vidéos. Vous l'ajoutez une fois et vous vous identifiez avec votre compte Flatkey. Ensuite, vous demandez une image ou un clip à votre assistant en langage courant. Connectez-vous par URL sans rien installer, ou exécutez le serveur sur votre ordinateur avec une clé API. Le code source est sur [GitHub](https://github.com/flatkey-ai/flatkey-mcp).
@@ -88,6 +88,15 @@ Flatkey héberge le serveur à l'adresse `https://console.flatkey.ai/mcp`, il n'
 
     Saisissez ensuite `/mcp auth flatkey` dans Gemini CLI et répondez **Yes**.
   </Tab>
+  <Tab title="Hermes Agent">
+    ```bash
+    hermes mcp add flatkey --url https://console.flatkey.ai/mcp --auth oauth
+    ```
+
+    Hermes ouvre Flatkey dans votre navigateur pour que vous puissiez vous identifier. De retour dans le terminal, appuyez sur Entrée pour activer tous les outils. Pour vous identifier à nouveau plus tard, exécutez `hermes mcp login flatkey`.
+
+    Si Hermes tourne sur un serveur, ouvrez sur votre propre ordinateur l'adresse qu'il affiche et identifiez-vous. Le navigateur affiche ensuite une erreur de connexion, ce qui est normal. Copiez l'adresse complète de cette page et collez-la dans le terminal.
+  </Tab>
   <Tab title="DeepSeek Harness">
     DeepSeek Harness se connecte grâce au plugin [dsh-flatkey-media](https://github.com/flatkey-ai/dsh-flatkey-media). Pour l'installer, il vous faut [pnpm](https://pnpm.io/installation) et [Git](https://git-scm.com/downloads).
 
@@ -162,6 +171,13 @@ Les scripts, les serveurs et les applications qui ne permettent pas de s'identif
     ```bash
     gemini extensions install https://github.com/flatkey-ai/flatkey-mcp
     ```
+  </Tab>
+  <Tab title="Hermes Agent">
+    ```bash
+    hermes mcp add flatkey --url https://console.flatkey.ai/mcp --auth header
+    ```
+
+    Appuyez sur Entrée lorsque Hermes demande si le serveur exige une authentification. Collez votre clé et validez avec Entrée. Appuyez ensuite encore une fois sur Entrée pour activer tous les outils. Hermes conserve la clé dans `~/.hermes/.env`.
   </Tab>
 </Tabs>
 
