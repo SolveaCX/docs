@@ -1,16 +1,21 @@
 ---
 title: "Listar Modelos — GET /v1/models"
 sidebarTitle: "Modelos"
-description: "Recupere todos os modelos de IA disponíveis na sua conta Flatkey com GET /v1/models. Retorna IDs de modelos, provedores e timestamps no formato compatível com OpenAI."
+description: "Consulte todos os modelos de IA que a sua chave de API do Flatkey pode usar com GET /v1/models. Retorna IDs, tipos, endpoints compatíveis e tamanho do contexto no formato compatível com OpenAI."
 ---
 
-O endpoint `/v1/models` retorna uma lista de todos os modelos disponíveis na sua conta Flatkey. A resposta segue o formato da API OpenAI — os mesmos IDs de modelos retornados aqui podem ser usados em `/v1/chat/completions`, `/v1/embeddings` e outros endpoints.
+O endpoint `/v1/models` retorna todos os modelos que a sua chave de API pode usar agora. Se você limitou a chave a alguns modelos, a lista traz só esses. Use o `id` retornado como `model` nas suas requisições.
+
+A resposta segue o formato da OpenAI e acrescenta três campos a cada modelo: `type`, `supported_endpoint_types` e `context_length`.
 
 ## Endpoint
 
 ```
 GET https://router.flatkey.ai/v1/models
+GET https://router.flatkey.ai/v1/models/{model}
 ```
+
+O segundo endereço retorna um único modelo. Se a sua chave não puder usar esse modelo, a resposta é `404` com o código `model_not_found`.
 
 ## Requisição
 
@@ -59,29 +64,55 @@ curl https://router.flatkey.ai/v1/models \
 ```
 </CodeGroup>
 
+### Filtrar a lista
+
+O endpoint ignora parâmetros de consulta. Filtre a resposta no seu próprio código, por exemplo por `type`:
+
+<CodeGroup>
+```python python
+video_models = [model.id for model in client.models.list() if model.type == "video"]
+```
+```javascript node
+const videoModels = models.data.filter((model) => model.type === "video");
+```
+```bash curl
+curl -s https://router.flatkey.ai/v1/models \
+  -H "Authorization: Bearer $FLATKEY_API_KEY" \
+  | jq -r '.data[] | select(.type == "video") | .id'
+```
+</CodeGroup>
+
 ## Resposta
 
 ```json
 {
+  "success": true,
   "object": "list",
   "data": [
     {
-      "id": "gpt-5.6-sol",
+      "id": "deepseek-v4-1-flash-1214",
       "object": "model",
-      "created": 1710000000,
-      "owned_by": "openai"
+      "created": 1626777600,
+      "owned_by": "DeepSeek",
+      "type": "text",
+      "supported_endpoint_types": ["anthropic", "openai"],
+      "context_length": 1000000
     },
     {
-      "id": "claude-sonnet-5",
+      "id": "gpt-image-2.6-flare",
       "object": "model",
-      "created": 1710000000,
-      "owned_by": "anthropic"
+      "created": 1626777600,
+      "owned_by": "OpenAI",
+      "type": "image",
+      "supported_endpoint_types": ["image-generation"]
     },
     {
-      "id": "gemini-3.6-flash",
+      "id": "grok-imagine-video",
       "object": "model",
-      "created": 1710000000,
-      "owned_by": "google"
+      "created": 1626777600,
+      "owned_by": "xAI",
+      "type": "video",
+      "supported_endpoint_types": ["openai-video"]
     }
   ]
 }
@@ -94,11 +125,28 @@ curl https://router.flatkey.ai/v1/models \
   <Expandable title="objeto de modelo">
     <ResponseField name="id" type="string">O identificador do modelo a ser usado nas requisições.</ResponseField>
     <ResponseField name="object" type="string">Sempre `"model"`.</ResponseField>
-    <ResponseField name="created" type="integer">Timestamp Unix de quando o modelo foi adicionado.</ResponseField>
-    <ResponseField name="owned_by" type="string">O provedor: `"openai"`, `"anthropic"`, `"google"`, etc.</ResponseField>
+    <ResponseField name="created" type="integer">O mesmo número para todos os modelos. Ele não indica quando um modelo foi adicionado.</ResponseField>
+    <ResponseField name="owned_by" type="string">O nome do fabricante para exibição, por exemplo `"DeepSeek"`. Também pode ser `"custom"`. No seu código, use `id`.</ResponseField>
+    <ResponseField name="type" type="string">`"text"`, `"image"`, `"video"` ou `"audio"`.</ResponseField>
+    <ResponseField name="supported_endpoint_types" type="array">Os formatos de requisição em que o modelo está listado. Veja a tabela abaixo.</ResponseField>
+    <ResponseField name="context_length" type="integer">Janela de contexto em tokens. Só os modelos de texto têm este campo, e só quando o tamanho é conhecido.</ResponseField>
   </Expandable>
 </ResponseField>
 
+### Tipos de endpoint
+
+| Valor | Endpoint |
+|---|---|
+| `openai` | `/v1/chat/completions` |
+| `openai-response` | `/v1/responses` |
+| `anthropic` | `/v1/messages` |
+| `gemini` | `/v1beta/models/{model}:generateContent` |
+| `image-generation` | `/v1/images/generations` |
+| `openai-video`, `video` | `/v1/videos` |
+| `video-to-music` | `/v1/video-to-music` |
+
+A lista pode estar incompleta. Alguns modelos de texto mostram só `anthropic`, mas também aceitam `/v1/chat/completions`.
+
 <Tip>
-  Para informações de preços, dados de saúde e especificações detalhadas dos modelos, acesse [flatkey.ai/models](https://flatkey.ai/models) ou o [Diretório de Modelos](https://flatkey.ai/models).
+  Os preços e os detalhes dos modelos estão no [Diretório de Modelos](https://flatkey.ai/models). Programas podem ler os preços em JSON, sem chave de API, em `https://flatkey.ai/api/models/price-index`.
 </Tip>

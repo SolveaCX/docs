@@ -9,15 +9,15 @@ description: "Flatkey に関するよくある質問への回答 — モデル�
 ## はじめに
 
 <Accordion title="Flatkey とは何ですか？">
-  Flatkey は AI API ゲートウェイであり、OpenAI、Anthropic、Google、DeepSeek、Qwen、GLM などから 100 以上の公式 AI モデルと 1000 以上のツールへのアクセスを、単一の OpenAI 互換 API キーで提供します。あらゆる OpenAI 互換クライアントのドロップイン置き換えとして機能します。`base_url` を `https://router.flatkey.ai/v1` に変更し、Flatkey キーを使用するだけで、任意のモデルにルーティングできます。
+  Flatkey は AI API ゲートウェイであり、OpenAI、Anthropic、Google、DeepSeek、Qwen、GLM などから 100 以上の AI モデルと 1000 以上のツールへのアクセスを、単一の OpenAI 互換 API キーで提供します。あらゆる OpenAI 互換クライアントのドロップイン置き換えとして機能します。`base_url` を `https://router.flatkey.ai/v1` に変更し、Flatkey キーを使用するだけで、任意のモデルにルーティングできます。
 </Accordion>
 
 <Accordion title="プロバイダーごとに別々の API キーが必要ですか？">
   いいえ。1 つの Flatkey API キーで、すべてのプロバイダーの全モデルにルーティングできます。OpenAI、Anthropic、または Google の API キーを別途用意する必要はありません。
 </Accordion>
 
-<Accordion title="モデルは元のプロバイダーの公式バージョンですか？">
-  はい。Flatkey はリクエストを公式ベンダー API（OpenAI、Anthropic、Google、DeepSeek など）にルーティングします。モデルの出力は元のプロバイダーのインフラストラクチャから直接届きます。Flatkey はモデルをホスト、ファインチューニング、または変更しません。
+<Accordion title="リクエストはどのプロバイダーが処理しますか？">
+  Flatkey は各リクエストを、指定されたモデルを提供する第三者プロバイダーに送信します。モデルの開発元の場合もあれば、別のプラットフォームの場合もあります。どのようなときに情報がこれらのプロバイダーと共有されるかは、[プライバシーポリシー](https://flatkey.ai/ja/privacy)で説明しています。Flatkey はプロバイダーの名称を公開していません。
 </Accordion>
 
 ## 請求と料金

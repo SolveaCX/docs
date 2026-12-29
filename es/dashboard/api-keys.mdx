@@ -37,16 +37,16 @@ Tu clave API de Flatkey autentica cada solicitud a `https://router.flatkey.ai/v1
 La página **Claves API** muestra todas tus claves con:
 - Nombre y estado
 - Clave enmascarada (p. ej., `sk-****abcd`)
-- Cuota: **Unlimited** (ilimitada) o lo que queda de la cuota propia de la clave
+- Cuota: **Sin límite** o lo que queda de la cuota propia de la clave
 - Restricción de IP, fecha de creación, último uso y caducidad
 
-Para obtener de nuevo la clave completa, haz clic en el icono de copiar que aparece junto a ella, o abre el menú de tres puntos y elige **Copy Key** (copiar clave).
+Para obtener de nuevo la clave completa, haz clic en el icono de copiar que aparece junto a ella, o abre el menú de tres puntos y elige **Copiar clave**.
 
 ## Revocar una clave
 
 Puedes detener una clave de dos formas:
 
-- **Disable** (desactivar): haz clic en el icono rojo de apagado que aparece junto a la clave. Las solicitudes con ella reciben `403 Forbidden` hasta que la vuelvas a activar.
+- **Desactivar**: haz clic en el icono rojo de apagado que aparece junto a la clave. Las solicitudes con ella reciben `403 Forbidden` hasta que la vuelvas a activar.
 - **Eliminar**: abre el menú de tres puntos y elige **Eliminar**. La clave deja de existir y las solicitudes con ella reciben `401 Unauthorized`.
 
 Ambas tienen efecto inmediato.
@@ -63,15 +63,15 @@ Todas las claves comparten el mismo saldo de cuenta y, de forma predeterminada, 
   ![El menú de tres puntos de una clave API, con la opción Editar marcada (consola en inglés)](/images/guides/api-keys/key-menu.png)
 </Frame>
 
-Cambia los ajustes que necesites y haz clic en **Save changes** (guardar cambios).
+Cambia los ajustes que necesites y haz clic en **Guardar cambios**.
 
 | Ajuste | Qué hace |
 |---|---|
-| **Quota (USD)** (cuota) | Desactiva **Unlimited Quota** (cuota ilimitada) e introduce cuánto puede gastar todavía la clave. La cantidad baja con cada solicitud y no se renueva sola. |
-| **Expiration Time** (caducidad) | La clave deja de funcionar en ese momento. **Never** (nunca) significa sin fecha límite. |
+| **Cuota (USD)** | Desactiva **Cuota ilimitada** e introduce cuánto puede gastar todavía la clave. La cantidad baja con cada solicitud y no se renueva sola. |
+| **Fecha de caducidad** | La clave deja de funcionar en ese momento. **Nunca** significa sin fecha límite. |
 | **Modelos permitidos** | Activa **Activar la lista de modelos permitidos** y elige los modelos. La clave solo puede llamar a esos. Una lista vacía no permite ningún modelo. |
-| **Blocked models** (modelos bloqueados) | Activa **Enable model blacklist** y elige los modelos que la clave nunca debe llamar. Esta lista prevalece sobre la de modelos permitidos. |
-| **IP Whitelist (supports CIDR)** (lista de IP permitidas) | Una dirección o un rango por línea. Las solicitudes desde otras direcciones se rechazan. Déjala vacía para no restringir. |
+| **Modelos bloqueados** | Activa **Activar la lista de modelos bloqueados** y elige los modelos que la clave nunca debe llamar. Esta lista prevalece sobre la de modelos permitidos. |
+| **Lista de IP permitidas (admite CIDR)** | Una dirección o un rango por línea. Las solicitudes desde otras direcciones se rechazan. Déjala vacía para no restringir. |
 
 <Frame>
   ![La ventana de edición de la clave con cuota, caducidad y modelos permitidos (consola en inglés)](/images/guides/api-keys/edit-key.png)
@@ -82,7 +82,7 @@ Cuando un límite detiene una solicitud, la respuesta indica cuál fue:
 | Respuesta | Motivo | Qué hacer |
 |---|---|---|
 | `402` con el código `insufficient_user_quota` | El saldo de la cuenta se agotó | [Recarga](https://console.flatkey.ai/wallet) |
-| `403` con el código `insufficient_user_quota` | La cuota propia de la clave se agotó | Aumenta **Quota (USD)** en **Editar** |
+| `403` con el código `insufficient_user_quota` | La cuota propia de la clave se agotó | Aumenta **Cuota (USD)** en **Editar** |
 | `403` con el código `pre_consume_token_quota_failed` | Lo que queda de la cuota de la clave no alcanza para esta solicitud | Aumenta la cuota o reduce `max_tokens` |
 | `403` con el nombre del modelo en el mensaje | El modelo no está permitido para esta clave | Cambia las listas en **Editar** |
 | `403` con el código `access_denied` | La clave está desactivada, o la solicitud viene de una dirección IP que no está en la lista de la clave | Activa la clave o añade la dirección |

@@ -36,10 +36,12 @@ Authorization: Bearer sk-your-api-key
 |---|---|---|
 | `/v1/chat/completions` | POST | 对话与文本生成（兼容 OpenAI） |
 | `/v1/responses` | POST | OpenAI Responses API（有状态多轮对话） |
-| `/v1/embeddings` | POST | 文本嵌入 |
+| `/v1/messages` | POST | Anthropic Messages 格式的文本生成 |
+| `/v1/embeddings` | POST | 文本嵌入（目前没有可用模型） |
 | `/v1/images/generations` | POST | 图片生成 |
-| `/v1/videos` | POST | 创建 Seedance 视频生成任务 |
-| `/v1/videos/{task_id}` | GET | 获取 Seedance 任务状态和结果 |
+| `/v1/images/edits` | POST | 图片编辑 |
+| `/v1/videos` | POST | 创建视频生成任务 |
+| `/v1/videos/{task_id}` | GET | 获取视频任务的状态和结果 |
 | `/v1/videos/{task_id}/content` | GET | 无需 Bearer 认证即可下载已完成的视频 |
 | `/v1/models` | GET | 列出可用模型 |
 

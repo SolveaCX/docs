@@ -1,16 +1,21 @@
 ---
 title: "Danh sách Models — GET /v1/models"
 sidebarTitle: "Models"
-description: "Truy xuất tất cả các mô hình AI có sẵn qua tài khoản Flatkey của bạn với GET /v1/models. Trả về ID mô hình, nhà cung cấp và dấu thời gian theo định dạng tương thích OpenAI."
+description: "Truy xuất mọi mô hình AI mà khóa API Flatkey của bạn có thể dùng với GET /v1/models. Trả về ID, loại, endpoint được hỗ trợ và độ dài ngữ cảnh theo định dạng tương thích OpenAI."
 ---
 
-Endpoint `/v1/models` trả về danh sách tất cả các mô hình có sẵn qua tài khoản Flatkey của bạn. Phản hồi tuân theo định dạng OpenAI API — các ID mô hình được trả về ở đây có thể được sử dụng trong `/v1/chat/completions`, `/v1/embeddings` và các endpoint khác.
+Endpoint `/v1/models` trả về mọi mô hình mà khóa API của bạn có thể dùng ngay lúc này. Nếu bạn giới hạn khóa ở một số mô hình, danh sách chỉ gồm các mô hình đó. Dùng `id` được trả về làm `model` trong yêu cầu của bạn.
+
+Phản hồi tuân theo định dạng OpenAI và thêm ba trường cho mỗi mô hình: `type`, `supported_endpoint_types` và `context_length`.
 
 ## Endpoint
 
 ```
 GET https://router.flatkey.ai/v1/models
+GET https://router.flatkey.ai/v1/models/{model}
 ```
+
+Địa chỉ thứ hai trả về một mô hình duy nhất. Nếu khóa của bạn không dùng được mô hình đó, phản hồi là `404` với mã `model_not_found`.
 
 ## Yêu cầu
 
@@ -59,29 +64,55 @@ curl https://router.flatkey.ai/v1/models \
 ```
 </CodeGroup>
 
+### Lọc danh sách
+
+Endpoint này bỏ qua các tham số truy vấn. Hãy lọc kết quả trong mã của bạn, ví dụ theo `type`:
+
+<CodeGroup>
+```python python
+video_models = [model.id for model in client.models.list() if model.type == "video"]
+```
+```javascript node
+const videoModels = models.data.filter((model) => model.type === "video");
+```
+```bash curl
+curl -s https://router.flatkey.ai/v1/models \
+  -H "Authorization: Bearer $FLATKEY_API_KEY" \
+  | jq -r '.data[] | select(.type == "video") | .id'
+```
+</CodeGroup>
+
 ## Phản hồi
 
 ```json
 {
+  "success": true,
   "object": "list",
   "data": [
     {
-      "id": "gpt-5.6-sol",
+      "id": "deepseek-v4-1-flash-1214",
       "object": "model",
-      "created": 1710000000,
-      "owned_by": "openai"
+      "created": 1626777600,
+      "owned_by": "DeepSeek",
+      "type": "text",
+      "supported_endpoint_types": ["anthropic", "openai"],
+      "context_length": 1000000
     },
     {
-      "id": "claude-sonnet-5",
+      "id": "gpt-image-2.6-flare",
       "object": "model",
-      "created": 1710000000,
-      "owned_by": "anthropic"
+      "created": 1626777600,
+      "owned_by": "OpenAI",
+      "type": "image",
+      "supported_endpoint_types": ["image-generation"]
     },
     {
-      "id": "gemini-3.6-flash",
+      "id": "grok-imagine-video",
       "object": "model",
-      "created": 1710000000,
-      "owned_by": "google"
+      "created": 1626777600,
+      "owned_by": "xAI",
+      "type": "video",
+      "supported_endpoint_types": ["openai-video"]
     }
   ]
 }
@@ -94,11 +125,28 @@ curl https://router.flatkey.ai/v1/models \
   <Expandable title="đối tượng model">
     <ResponseField name="id" type="string">Định danh mô hình để sử dụng trong các yêu cầu.</ResponseField>
     <ResponseField name="object" type="string">Luôn là `"model"`.</ResponseField>
-    <ResponseField name="created" type="integer">Dấu thời gian Unix khi mô hình được thêm vào.</ResponseField>
-    <ResponseField name="owned_by" type="string">Nhà cung cấp: `"openai"`, `"anthropic"`, `"google"`, v.v.</ResponseField>
+    <ResponseField name="created" type="integer">Cùng một số cho mọi mô hình. Trường này không cho biết mô hình được thêm vào khi nào.</ResponseField>
+    <ResponseField name="owned_by" type="string">Tên nhà phát triển để hiển thị, ví dụ `"DeepSeek"`. Giá trị cũng có thể là `"custom"`. Trong mã, hãy dùng `id`.</ResponseField>
+    <ResponseField name="type" type="string">`"text"`, `"image"`, `"video"` hoặc `"audio"`.</ResponseField>
+    <ResponseField name="supported_endpoint_types" type="array">Các định dạng yêu cầu được liệt kê cho mô hình. Xem bảng bên dưới.</ResponseField>
+    <ResponseField name="context_length" type="integer">Cửa sổ ngữ cảnh tính bằng token. Chỉ mô hình văn bản có trường này, và chỉ khi biết kích thước.</ResponseField>
   </Expandable>
 </ResponseField>
 
+### Các loại endpoint
+
+| Giá trị | Endpoint |
+|---|---|
+| `openai` | `/v1/chat/completions` |
+| `openai-response` | `/v1/responses` |
+| `anthropic` | `/v1/messages` |
+| `gemini` | `/v1beta/models/{model}:generateContent` |
+| `image-generation` | `/v1/images/generations` |
+| `openai-video`, `video` | `/v1/videos` |
+| `video-to-music` | `/v1/video-to-music` |
+
+Danh sách có thể chưa đầy đủ. Một số mô hình văn bản chỉ hiển thị `anthropic` nhưng vẫn chấp nhận `/v1/chat/completions`.
+
 <Tip>
-  Để biết thông tin về giá, tình trạng hoạt động và thông số kỹ thuật chi tiết của mô hình, hãy truy cập [flatkey.ai/models](https://flatkey.ai/models) hoặc [Thư mục Model](https://flatkey.ai/models).
+  Giá và thông tin chi tiết của các mô hình có trong [Thư mục Model](https://flatkey.ai/models). Chương trình có thể đọc giá ở dạng JSON, không cần khóa API, tại `https://flatkey.ai/api/models/price-index`.
 </Tip>

@@ -70,6 +70,8 @@ There is no credit left for this request. The status is `402` or `403`, so check
 | `Insufficient user quota` | Your balance is used up. Top up in [Billing](https://console.flatkey.ai/wallet). |
 | `This token has insufficient quota` | The key has reached its own spending limit. Raise it in [API Keys](https://console.flatkey.ai/keys), or use another key. |
 
+The code `pre_consume_token_quota_failed` (status `403`) is about the same limit: the next request could cost more than the key has left. Raise the limit in [API Keys](https://console.flatkey.ai/keys), use another key, or send a smaller `max_tokens`. Don't retry.
+
 ---
 
 ### 403 Forbidden

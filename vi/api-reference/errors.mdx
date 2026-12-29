@@ -70,6 +70,8 @@ Không còn tín dụng cho yêu cầu này. Trạng thái là `402` hoặc `403
 | `Insufficient user quota` | Số dư của bạn đã hết. Nạp tiền trong [Hóa đơn](https://console.flatkey.ai/wallet). |
 | `This token has insufficient quota` | Khóa đã đạt giới hạn chi tiêu riêng. Tăng giới hạn trong [Khóa API](https://console.flatkey.ai/keys) hoặc dùng khóa khác. |
 
+Mã `pre_consume_token_quota_failed` (trạng thái `403`) cũng liên quan đến giới hạn này: yêu cầu tiếp theo có thể tốn nhiều hơn phần còn lại của khóa. Tăng giới hạn trong [Khóa API](https://console.flatkey.ai/keys), dùng khóa khác hoặc gửi `max_tokens` nhỏ hơn. Đừng thử lại.
+
 ---
 
 ### 403 Forbidden

@@ -36,10 +36,12 @@ A URL anônima `GET /v1/videos/{task_id}/content` é uma exceção. Trate-a como
 |---|---|---|
 | `/v1/chat/completions` | POST | Chat e geração de texto (compatível com OpenAI) |
 | `/v1/responses` | POST | API de Respostas OpenAI (multi-turno com estado) |
-| `/v1/embeddings` | POST | Embeddings de texto |
+| `/v1/messages` | POST | Geração de texto no formato Anthropic Messages |
+| `/v1/embeddings` | POST | Embeddings de texto (nenhum modelo disponível no momento) |
 | `/v1/images/generations` | POST | Geração de imagens |
-| `/v1/videos` | POST | Criar uma tarefa de geração de vídeo Seedance |
-| `/v1/videos/{task_id}` | GET | Recuperar status e resultado da tarefa Seedance |
+| `/v1/images/edits` | POST | Edição de imagens |
+| `/v1/videos` | POST | Criar uma tarefa de geração de vídeo |
+| `/v1/videos/{task_id}` | GET | Consultar o status e o resultado de uma tarefa de vídeo |
 | `/v1/videos/{task_id}/content` | GET | Baixar um vídeo concluído sem autenticação Bearer |
 | `/v1/models` | GET | Listar modelos disponíveis |
 

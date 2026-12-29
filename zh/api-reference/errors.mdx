@@ -70,6 +70,8 @@ Flatkey 会返回标准 HTTP 状态码，并在 JSON 错误响应体中说明问
 | `Insufficient user quota` | 余额已用完。请在 [账单](https://console.flatkey.ai/wallet?lng=zh) 中充值。 |
 | `This token has insufficient quota` | 密钥已达到自身的消费限额。请在 [API 密钥](https://console.flatkey.ai/keys?lng=zh) 中提高限额，或使用其他密钥。 |
 
+代码 `pre_consume_token_quota_failed`（状态码 `403`）也与此限额有关：下一个请求的费用可能超过密钥的剩余额度。请在 [API 密钥](https://console.flatkey.ai/keys?lng=zh) 中提高限额、使用其他密钥，或减小 `max_tokens`。不要重试。
+
 ---
 
 ### 403 Forbidden

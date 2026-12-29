@@ -1,7 +1,7 @@
 ---
-title: "Adicione Saldo à Sua Conta Flatkey e Ganhe Crédito Bônus"
+title: "Como pagar a API do Flatkey com Pix ou cartão"
 sidebarTitle: "Adicionar Saldo"
-description: "Adicione crédito pré-pago à sua conta Flatkey. Saiba mais sobre os planos de recarga, créditos bônus e como gerenciar seu saldo para acesso ininterrupto à API."
+description: "Pague a API do Flatkey com Pix, em reais e sem cartão internacional, ou com cartão. Veja os passos, o IOF, o bônus de cada recarga e como funciona o saldo pré-pago."
 ---
 
 O Flatkey usa saldo pré-pago. Você adiciona crédito à sua conta, e as requisições à API consomem esse crédito. Você não precisa de assinatura. Cada recarga desta página vem com crédito bônus, que entra no saldo na hora.
@@ -32,6 +32,45 @@ O Flatkey usa saldo pré-pago. Você adiciona crédito à sua conta, e as requis
     Pague com cartão, Pix, UPI ou Alipay. O Stripe processa o pagamento. O crédito e o bônus entram no saldo assim que o pagamento é confirmado.
   </Step>
 </Steps>
+
+## Pagar com Pix
+
+Você paga em reais, no app do seu banco, sem cartão internacional e sem assinatura.
+
+<Steps>
+  <Step title="Escolher o valor e o Pix">
+    Em **Faturas**, escolha o valor da recarga e, como forma de pagamento, **Pix**. No Brasil, com o console em português, ele já vem selecionado na primeira recarga. O preço em reais aparece antes do pagamento. Clique em **Continuar para o pagamento**.
+  </Step>
+  <Step title="Gerar o código Pix">
+    Informe seu nome completo e seu CPF ou CNPJ. O Brasil exige o CPF ou CNPJ em pagamentos a empresas no exterior. Depois, clique em **Gerar código Pix**.
+  </Step>
+  <Step title="Pagar no app do banco">
+    Escaneie o QR Code ou use o Pix Copia e Cola. O recebedor aparece como EBANX, parceira da Stripe no Pix. O app do banco soma ao valor 3,5% de IOF, o imposto sobre operações de câmbio.
+  </Step>
+  <Step title="Usar o saldo">
+    O crédito e o bônus entram assim que o pagamento é confirmado, e o saldo fica em dólares. Crie uma chave em **Chaves de API** e siga o [Início Rápido](/pt/quickstart).
+  </Step>
+</Steps>
+
+<Accordion title="Preciso de cartão internacional?">
+  Não. O Pix sai da sua conta no banco e não usa o limite do cartão.
+</Accordion>
+
+<Accordion title="Quanto é o IOF?">
+  3,5% do valor, somados pelo app do banco. O governo define essa alíquota e pode mudá-la.
+</Accordion>
+
+<Accordion title="Posso pagar com CNPJ?">
+  Sim. Informe o CNPJ no lugar do CPF.
+</Accordion>
+
+<Accordion title="O código Pix expirou. O que eu faço?">
+  Se você não pagou, nada foi cobrado. Volte a **Faturas** e gere um novo código.
+</Accordion>
+
+<Accordion title="A recarga automática funciona com Pix?">
+  Não. Ela usa um cartão salvo. Com Pix, você faz cada recarga manualmente.
+</Accordion>
 
 ## Como o crédito bônus funciona
 

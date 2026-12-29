@@ -1,16 +1,21 @@
 ---
 title: "Daftar Model — GET /v1/models"
 sidebarTitle: "Model"
-description: "Ambil semua model AI yang tersedia melalui akun Flatkey Anda dengan GET /v1/models. Mengembalikan ID model, penyedia, dan cap waktu dalam format yang kompatibel dengan OpenAI."
+description: "Ambil semua model AI yang dapat digunakan kunci API Flatkey Anda dengan GET /v1/models. Mengembalikan ID, tipe, endpoint yang didukung, dan panjang konteks dalam format yang kompatibel dengan OpenAI."
 ---
 
-Endpoint `/v1/models` mengembalikan daftar semua model yang tersedia melalui akun Flatkey Anda. Respons mengikuti format OpenAI API — ID model yang sama yang dikembalikan di sini dapat digunakan di `/v1/chat/completions`, `/v1/embeddings`, dan endpoint lainnya.
+Endpoint `/v1/models` mengembalikan semua model yang dapat digunakan kunci API Anda saat ini. Jika Anda membatasi kunci untuk model tertentu, daftar hanya berisi model tersebut. Gunakan `id` yang dikembalikan sebagai `model` dalam permintaan Anda.
+
+Respons mengikuti format OpenAI dan menambahkan tiga kolom untuk setiap model: `type`, `supported_endpoint_types`, dan `context_length`.
 
 ## Endpoint
 
 ```
 GET https://router.flatkey.ai/v1/models
+GET https://router.flatkey.ai/v1/models/{model}
 ```
+
+Alamat kedua mengembalikan satu model. Jika kunci Anda tidak dapat menggunakan model itu, jawabannya `404` dengan kode `model_not_found`.
 
 ## Permintaan
 
@@ -59,29 +64,55 @@ curl https://router.flatkey.ai/v1/models \
 ```
 </CodeGroup>
 
+### Menyaring daftar
+
+Endpoint ini mengabaikan parameter kueri. Saring hasilnya di kode Anda sendiri, misalnya berdasarkan `type`:
+
+<CodeGroup>
+```python python
+video_models = [model.id for model in client.models.list() if model.type == "video"]
+```
+```javascript node
+const videoModels = models.data.filter((model) => model.type === "video");
+```
+```bash curl
+curl -s https://router.flatkey.ai/v1/models \
+  -H "Authorization: Bearer $FLATKEY_API_KEY" \
+  | jq -r '.data[] | select(.type == "video") | .id'
+```
+</CodeGroup>
+
 ## Respons
 
 ```json
 {
+  "success": true,
   "object": "list",
   "data": [
     {
-      "id": "gpt-5.6-sol",
+      "id": "deepseek-v4-1-flash-1214",
       "object": "model",
-      "created": 1710000000,
-      "owned_by": "openai"
+      "created": 1626777600,
+      "owned_by": "DeepSeek",
+      "type": "text",
+      "supported_endpoint_types": ["anthropic", "openai"],
+      "context_length": 1000000
     },
     {
-      "id": "claude-sonnet-5",
+      "id": "gpt-image-2.6-flare",
       "object": "model",
-      "created": 1710000000,
-      "owned_by": "anthropic"
+      "created": 1626777600,
+      "owned_by": "OpenAI",
+      "type": "image",
+      "supported_endpoint_types": ["image-generation"]
     },
     {
-      "id": "gemini-3.6-flash",
+      "id": "grok-imagine-video",
       "object": "model",
-      "created": 1710000000,
-      "owned_by": "google"
+      "created": 1626777600,
+      "owned_by": "xAI",
+      "type": "video",
+      "supported_endpoint_types": ["openai-video"]
     }
   ]
 }
@@ -94,11 +125,28 @@ curl https://router.flatkey.ai/v1/models \
   <Expandable title="objek model">
     <ResponseField name="id" type="string">Pengenal model yang digunakan dalam permintaan.</ResponseField>
     <ResponseField name="object" type="string">Selalu `"model"`.</ResponseField>
-    <ResponseField name="created" type="integer">Cap waktu Unix saat model ditambahkan.</ResponseField>
-    <ResponseField name="owned_by" type="string">Penyedia: `"openai"`, `"anthropic"`, `"google"`, dll.</ResponseField>
+    <ResponseField name="created" type="integer">Angka yang sama untuk semua model. Kolom ini tidak menunjukkan kapan model ditambahkan.</ResponseField>
+    <ResponseField name="owned_by" type="string">Nama pembuat model untuk ditampilkan, misalnya `"DeepSeek"`. Nilainya juga bisa `"custom"`. Di kode Anda, gunakan `id`.</ResponseField>
+    <ResponseField name="type" type="string">`"text"`, `"image"`, `"video"`, atau `"audio"`.</ResponseField>
+    <ResponseField name="supported_endpoint_types" type="array">Format permintaan yang tercantum untuk model ini. Lihat tabel di bawah.</ResponseField>
+    <ResponseField name="context_length" type="integer">Jendela konteks dalam token. Hanya model teks yang memiliki kolom ini, dan hanya jika ukurannya diketahui.</ResponseField>
   </Expandable>
 </ResponseField>
 
+### Jenis endpoint
+
+| Nilai | Endpoint |
+|---|---|
+| `openai` | `/v1/chat/completions` |
+| `openai-response` | `/v1/responses` |
+| `anthropic` | `/v1/messages` |
+| `gemini` | `/v1beta/models/{model}:generateContent` |
+| `image-generation` | `/v1/images/generations` |
+| `openai-video`, `video` | `/v1/videos` |
+| `video-to-music` | `/v1/video-to-music` |
+
+Daftar ini bisa belum lengkap. Beberapa model teks hanya menampilkan `anthropic`, tetapi juga menerima `/v1/chat/completions`.
+
 <Tip>
-  Untuk informasi harga, data kesehatan, dan spesifikasi model terperinci, kunjungi [flatkey.ai/models](https://flatkey.ai/models) atau [Direktori Model](https://flatkey.ai/models).
+  Harga dan detail model ada di [Direktori Model](https://flatkey.ai/models). Program dapat membaca harga dalam format JSON, tanpa kunci API, dari `https://flatkey.ai/api/models/price-index`.
 </Tip>

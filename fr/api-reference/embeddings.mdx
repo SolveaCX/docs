@@ -1,10 +1,14 @@
 ---
 title: "Embeddings — POST /v1/embeddings"
 sidebarTitle: "Embeddings"
-description: "Générez des embeddings vectoriels pour du texte via POST /v1/embeddings. Prend en charge les entrées par lot et plusieurs modèles d'embedding pour la recherche sémantique, le clustering et la RAG."
+description: "POST /v1/embeddings suit le format d'OpenAI. Flatkey n'a aucun modèle d'embedding pour le moment. Découvrez comment créer une recherche sémantique et du RAG avec un modèle de texte."
 ---
 
 Le point de terminaison `/v1/embeddings` génère des embeddings vectoriels pour une entrée textuelle. Les embeddings représentent le sens sémantique du texte sous forme d'un tableau de flottants à haute dimension, permettant la recherche par similarité, le clustering et la génération augmentée par récupération (RAG). Le point de terminaison est compatible avec l'API Embeddings de OpenAI.
+
+<Warning>
+  Flatkey n'a aucun modèle d'embedding pour le moment : les requêtes vers ce point de terminaison retournent donc l'erreur `model_not_found`. Dès qu'un modèle sera disponible, il apparaîtra dans le [Répertoire des modèles](https://flatkey.ai/models) et dans [`GET /v1/models`](/fr/api-reference/models).
+</Warning>
 
 ## Point de terminaison
 
@@ -12,15 +16,15 @@ Le point de terminaison `/v1/embeddings` génère des embeddings vectoriels pour
 POST https://router.flatkey.ai/v1/embeddings
 ```
 
-## Modèles d'embedding pris en charge
+## Recherche sémantique et RAG aujourd'hui
 
-| Modèle | Dimensions | Fournisseur |
-|---|---|---|
-| `gemini-embedding-001` | 3072 | Google |
-| `text-embedding-3-small` | 1536 | OpenAI |
-| `text-embedding-3-large` | 3072 | OpenAI |
+Vous pouvez tout de même répondre à des questions sur vos propres documents avec Flatkey :
 
-Consultez le [Répertoire des modèles](https://flatkey.ai/models) pour connaître la disponibilité actuelle et les tarifs.
+1. Créez les embeddings avec un modèle ouvert sur votre propre ordinateur, par exemple avec Ollama ou Sentence Transformers.
+2. Trouvez les passages les plus proches de la question.
+3. Envoyez la question et ces passages à un modèle de texte avec [`/v1/chat/completions`](/fr/api-reference/chat-completions).
+
+Pour quelques documents courts, vous n'avez pas besoin d'embeddings. `deepseek-v4-1-flash-1214` lit jusqu'à un million de tokens en une requête : vous pouvez donc envoyer le texte complet. Vous payez chaque token envoyé.
 
 ## Requête
 
@@ -34,7 +38,7 @@ Consultez le [Répertoire des modèles](https://flatkey.ai/models) pour connaît
 ### Paramètres du corps
 
 <ParamField body="model" type="string" required>
-  Identifiant du modèle d'embedding. Exemple : `"gemini-embedding-001"`, `"text-embedding-3-small"`.
+  Identifiant d'un modèle d'embedding. Aucun n'est disponible pour le moment, les exemples utilisent donc `YOUR_EMBEDDING_MODEL`.
 </ParamField>
 
 <ParamField body="input" type="string | array" required>
@@ -63,7 +67,7 @@ client = OpenAI(
 
 # Single text
 response = client.embeddings.create(
-    model="gemini-embedding-001",
+    model="YOUR_EMBEDDING_MODEL",
     input="The quick brown fox jumps over the lazy dog",
 )
 
@@ -88,7 +92,7 @@ texts = [
 ]
 
 response = client.embeddings.create(
-    model="gemini-embedding-001",
+    model="YOUR_EMBEDDING_MODEL",
     input=texts,
 )
 
@@ -100,7 +104,7 @@ curl https://router.flatkey.ai/v1/embeddings \
   -H "Authorization: Bearer $FLATKEY_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gemini-embedding-001",
+    "model": "YOUR_EMBEDDING_MODEL",
     "input": "The quick brown fox jumps over the lazy dog"
   }'
 ```
@@ -118,7 +122,7 @@ curl https://router.flatkey.ai/v1/embeddings \
       "embedding": [0.0023064255, -0.009327292, ...]
     }
   ],
-  "model": "gemini-embedding-001",
+  "model": "YOUR_EMBEDDING_MODEL",
   "usage": {
     "prompt_tokens": 9,
     "total_tokens": 9
@@ -154,7 +158,7 @@ client = OpenAI(
 
 def embed(text):
     return client.embeddings.create(
-        model="gemini-embedding-001",
+        model="YOUR_EMBEDDING_MODEL",
         input=text,
     ).data[0].embedding
 
