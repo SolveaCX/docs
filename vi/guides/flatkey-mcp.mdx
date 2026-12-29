@@ -1,7 +1,7 @@
 ---
 title: "Tạo ảnh và video từ Claude, Grok Build (Cursor) hoặc Codex bằng máy chủ MCP của Flatkey"
 sidebarTitle: "Máy chủ MCP của Flatkey"
-description: "Kết nối Claude, Claude Code, Grok Build (trước đây là Cursor), Codex, VS Code, Gemini CLI hoặc DeepSeek Harness với máy chủ MCP của Flatkey. Đăng nhập bằng tài khoản Flatkey rồi tạo ảnh và video chỉ bằng một lời yêu cầu."
+description: "Kết nối Claude, Claude Code, Grok Build (trước đây là Cursor), Codex, VS Code, Gemini CLI, Hermes Agent hoặc DeepSeek Harness với máy chủ MCP của Flatkey. Đăng nhập bằng tài khoản Flatkey rồi tạo ảnh và video chỉ bằng một lời yêu cầu."
 ---
 
 Máy chủ MCP của Flatkey cung cấp cho mọi MCP client năm công cụ tạo ảnh và video. Bạn thêm một lần và đăng nhập bằng tài khoản Flatkey. Sau đó, bạn chỉ cần yêu cầu trợ lý tạo ảnh hoặc clip bằng ngôn ngữ thông thường. Bạn có thể kết nối qua URL mà không cần cài đặt gì, hoặc chạy máy chủ trên máy tính của mình với API key. Mã nguồn có trên [GitHub](https://github.com/flatkey-ai/flatkey-mcp).
@@ -88,6 +88,15 @@ Flatkey vận hành máy chủ tại `https://console.flatkey.ai/mcp`, nên bạ
 
     Sau đó nhập `/mcp auth flatkey` trong Gemini CLI và trả lời **Yes**.
   </Tab>
+  <Tab title="Hermes Agent">
+    ```bash
+    hermes mcp add flatkey --url https://console.flatkey.ai/mcp --auth oauth
+    ```
+
+    Hermes mở Flatkey trong trình duyệt để bạn đăng nhập. Sau đó quay lại terminal và nhấn Enter để bật tất cả công cụ. Khi cần đăng nhập lại, chạy `hermes mcp login flatkey`.
+
+    Nếu Hermes chạy trên máy chủ, hãy sao chép địa chỉ mà nó hiển thị, mở trên máy tính của bạn rồi đăng nhập. Sau đó trình duyệt báo lỗi kết nối, điều này là bình thường. Sao chép toàn bộ địa chỉ của trang đó và dán vào terminal.
+  </Tab>
   <Tab title="DeepSeek Harness">
     DeepSeek Harness kết nối thông qua plugin [dsh-flatkey-media](https://github.com/flatkey-ai/dsh-flatkey-media). Để cài đặt, bạn cần [pnpm](https://pnpm.io/installation) và [Git](https://git-scm.com/downloads).
 
@@ -162,6 +171,13 @@ Script, máy chủ và ứng dụng không hỗ trợ đăng nhập gửi API ke
     ```bash
     gemini extensions install https://github.com/flatkey-ai/flatkey-mcp
     ```
+  </Tab>
+  <Tab title="Hermes Agent">
+    ```bash
+    hermes mcp add flatkey --url https://console.flatkey.ai/mcp --auth header
+    ```
+
+    Nhấn Enter khi Hermes hỏi máy chủ có yêu cầu xác thực hay không. Dán key của bạn và xác nhận bằng Enter. Sau đó nhấn Enter thêm một lần nữa để bật tất cả công cụ. Hermes lưu key trong `~/.hermes/.env`.
   </Tab>
 </Tabs>
 

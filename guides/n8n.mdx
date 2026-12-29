@@ -142,6 +142,19 @@ In the **Custom Endpoint Chat Model**, **Extra Body** is a field of its own. Thi
 
 ## Make pictures and videos
 
+Choose one of three ways: start with a finished workflow, add our node, or send the requests yourself.
+
+### Start with a finished workflow
+
+[Create vertical product video ads from one photo](https://n8n.io/workflows/26659-create-vertical-product-video-ads-from-one-photo-with-deepseek-and-seedance/) is our free workflow in n8n's template library. You upload a photo of a product. DeepSeek suggests three to six short ads and shows the price of each one. Seedance then films only the ads you tick. The workflow uses n8n's own nodes, so there is nothing to install.
+
+1. Open the page and click **Use for free**.
+2. Create a **Bearer Auth** credential with your Flatkey key. Select it in all five steps that call Flatkey: **Upload the photo**, **Check the photo**, **Write the ideas**, **Film the ads** and **Look at the clips**.
+3. Open **Settings** in the workflow and set `daily_limit_usd`, the most it may spend in one day.
+4. Start the workflow, fill in the form and leave the page open.
+
+### Add the Flatkey node
+
 Our package [`@flatkey-ai/n8n-nodes-flatkey`](https://www.npmjs.com/package/@flatkey-ai/n8n-nodes-flatkey) adds a **Flatkey** node to n8n. The node makes pictures and videos. It waits until a video is finished and hands the file to the next node.
 
 1. Open **Settings > Community nodes** and click **Install**.

@@ -1,7 +1,7 @@
 ---
 title: "用 Flatkey MCP 服务器在 Claude、Grok Build（Cursor）或 Codex 里生成图片和视频"
 sidebarTitle: "Flatkey MCP 服务器"
-description: "把 Claude、Claude Code、Grok Build（原 Cursor）、Codex、VS Code、Gemini CLI 或 DeepSeek Harness 连接到 Flatkey MCP 服务器。用 Flatkey 账号登录，说一句话就能生成图片和视频。"
+description: "把 Claude、Claude Code、Grok Build（原 Cursor）、Codex、VS Code、Gemini CLI、Hermes Agent 或 DeepSeek Harness 连接到 Flatkey MCP 服务器。用 Flatkey 账号登录，说一句话就能生成图片和视频。"
 ---
 
 Flatkey MCP 服务器为任何 MCP 客户端提供五个图片和视频生成工具。添加一次并用 Flatkey 账号登录之后，用自然语言向助手要一张图或一段视频即可。你可以通过 URL 连接，无需安装任何东西，也可以用 API Key 在自己的电脑上运行它。源代码在 [GitHub](https://github.com/flatkey-ai/flatkey-mcp)。
@@ -88,6 +88,15 @@ Flatkey 在 `https://console.flatkey.ai/mcp` 托管这个服务器，无需安�
 
     然后在 Gemini CLI 里输入 `/mcp auth flatkey`，并回答 **Yes**。
   </Tab>
+  <Tab title="Hermes Agent">
+    ```bash
+    hermes mcp add flatkey --url https://console.flatkey.ai/mcp --auth oauth
+    ```
+
+    Hermes 会在浏览器里打开 Flatkey，让你登录。登录后回到终端，按回车键启用全部工具。以后要重新登录，运行 `hermes mcp login flatkey`。
+
+    如果 Hermes 运行在服务器上，就在自己的电脑上打开它显示的网址并登录。随后浏览器会显示连接错误，这是正常的。复制这个页面的完整网址，粘贴到终端里。
+  </Tab>
   <Tab title="DeepSeek Harness">
     DeepSeek Harness 通过 [dsh-flatkey-media](https://github.com/flatkey-ai/dsh-flatkey-media) 插件连接。安装它需要 [pnpm](https://pnpm.io/installation) 和 [Git](https://git-scm.com/downloads)。
 
@@ -162,6 +171,13 @@ Flatkey 会为你允许的每个应用单独创建一个 API Key，并以应用�
     ```bash
     gemini extensions install https://github.com/flatkey-ai/flatkey-mcp
     ```
+  </Tab>
+  <Tab title="Hermes Agent">
+    ```bash
+    hermes mcp add flatkey --url https://console.flatkey.ai/mcp --auth header
+    ```
+
+    Hermes 询问服务器是否需要身份验证时，按回车键。粘贴密钥并按回车键确认，再按一次回车键启用全部工具。Hermes 把密钥保存在 `~/.hermes/.env` 里。
   </Tab>
 </Tabs>
 

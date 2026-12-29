@@ -75,12 +75,12 @@ Replace `YOUR_KEY` with your key and paste all four lines into the terminal:
 
 ```bash
 hermes config set FLATKEY_API_KEY YOUR_KEY
-hermes plugins install flatkey-ai/hermes-flatkey
+hermes plugins install flatkey
 hermes config set model.provider flatkey
 hermes config set model.default deepseek-v4-1-flash-1214
 ```
 
-Flatkey makes this plugin, and its code is public on [GitHub](https://github.com/flatkey-ai/hermes-flatkey). With the plugin, `/model` lists the chat models of your key, and each model gets a thinking level that it accepts. Hermes also tells you when a key has reached its own credit limit.
+Flatkey makes this plugin. It is listed in the [Hermes marketplace](https://hermesagent.com/marketplace/flatkey), and its code is public on [GitHub](https://github.com/flatkey-ai/hermes-flatkey). With the plugin, `/model` lists the chat models of your key, and each model gets a thinking level that it accepts. Hermes also tells you when a key has reached its own credit limit.
 
 ## Step 2: Give it a small task
 
@@ -149,6 +149,22 @@ To send a picture, copy it, type `/paste` in the chat and press Enter. Then ask 
 </Warning>
 
 All models that can see are in [this list](/guides/picture-input#choose-a-model-that-can-see).
+
+## Make pictures and videos
+
+Hermes can also use the picture and video models of your Flatkey account. Connect it to the Flatkey MCP server:
+
+```bash
+hermes mcp add flatkey --url https://console.flatkey.ai/mcp --auth oauth
+```
+
+Hermes opens Flatkey in your browser so that you can sign in. Back in the terminal, press Enter to turn on all tools. Then ask in the chat, for example:
+
+```text
+Make a 9:16 picture of a red kite over the sea at sunset.
+```
+
+Every picture and every video costs credits. The [Flatkey MCP Server](/guides/flatkey-mcp) page lists the tools and their options. It also has the steps for a Hermes that runs on a server without a browser.
 
 ## What it costs
 

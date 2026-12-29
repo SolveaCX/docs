@@ -75,12 +75,12 @@ Troque `SUA_CHAVE` pela sua chave e cole as quatro linhas no terminal:
 
 ```bash
 hermes config set FLATKEY_API_KEY SUA_CHAVE
-hermes plugins install flatkey-ai/hermes-flatkey
+hermes plugins install flatkey
 hermes config set model.provider flatkey
 hermes config set model.default deepseek-v4-1-flash-1214
 ```
 
-O plugin é feito pelo Flatkey, e o código é público no [GitHub](https://github.com/flatkey-ai/hermes-flatkey). Com ele, `/model` mostra os modelos de chat da sua chave, e cada modelo recebe um nível de raciocínio que ele aceita. O Hermes também avisa quando a chave chegou ao próprio limite de crédito.
+O plugin é feito pelo Flatkey. Ele está no [marketplace do Hermes](https://hermesagent.com/marketplace/flatkey), e o código é público no [GitHub](https://github.com/flatkey-ai/hermes-flatkey). Com ele, `/model` mostra os modelos de chat da sua chave, e cada modelo recebe um nível de raciocínio que ele aceita. O Hermes também avisa quando a chave chegou ao próprio limite de crédito.
 
 ## Passo 2: Dê uma tarefa pequena
 
@@ -149,6 +149,22 @@ Para mandar uma imagem, copie a imagem, digite `/paste` na conversa e aperte Ent
 </Warning>
 
 Todos os modelos que enxergam estão [nesta lista](/pt/guides/picture-input#escolha-um-modelo-que-enxerga).
+
+## Faça imagens e vídeos
+
+O Hermes também pode usar os modelos de imagem e vídeo da sua conta Flatkey. Conecte o Hermes ao servidor MCP do Flatkey:
+
+```bash
+hermes mcp add flatkey --url https://console.flatkey.ai/mcp --auth oauth
+```
+
+O Hermes abre o Flatkey no navegador para você entrar na sua conta. De volta ao terminal, aperte Enter para ativar todas as ferramentas. Depois peça na conversa, por exemplo:
+
+```text
+Faça uma imagem 9:16 de uma pipa vermelha sobre o mar no pôr do sol.
+```
+
+Cada imagem e cada vídeo gasta créditos. A página [Servidor MCP da Flatkey](/pt/guides/flatkey-mcp) mostra as ferramentas e as opções. Ela também traz os passos para um Hermes que roda em um servidor sem navegador.
 
 ## Quanto custa
 
