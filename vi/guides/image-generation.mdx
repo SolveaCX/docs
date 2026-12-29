@@ -1,10 +1,10 @@
 ---
-title: "Tạo và Chỉnh Sửa Hình Ảnh với Mô Hình GPT và Gemini qua Flatkey"
+title: "Tạo và Chỉnh Sửa Hình Ảnh với Mô Hình GPT, Seedream và Gemini qua Flatkey"
 sidebarTitle: "Tạo & Chỉnh Sửa Hình Ảnh"
-description: "Tạo và chỉnh sửa hình ảnh qua Flatkey với gpt-image-2 và các mô hình hình ảnh Gemini, sử dụng API tương thích OpenAI Images hoặc API Gemini gốc."
+description: "Tạo và chỉnh sửa hình ảnh qua Flatkey với các mô hình GPT Image, Seedream, Grok Imagine và Gemini, sử dụng API tương thích OpenAI Images hoặc API Gemini gốc."
 ---
 
-Flatkey cung cấp hai họ API hình ảnh. Sử dụng các endpoint tương thích OpenAI `/v1/images/generations` và `/v1/images/edits` cho `gpt-image-2`. Sử dụng endpoint `generateContent` của Gemini gốc cho các mô hình hình ảnh Gemini.
+Flatkey cung cấp hai họ API hình ảnh. Sử dụng các endpoint tương thích OpenAI `/v1/images/generations` và `/v1/images/edits` cho các mô hình GPT Image và Grok Imagine. Các mô hình Seedream dùng `/v1/images/generations` cho cả việc tạo hình ảnh mới và chỉnh sửa. Sử dụng endpoint `generateContent` của Gemini gốc cho các mô hình hình ảnh Gemini.
 
 <Warning>
   Bạn không thể gọi các mô hình hình ảnh Gemini bằng OpenAI Images SDK, `/v1/images/generations`, hoặc `/v1/images/edits`. Hãy sử dụng các ví dụ API Gemini gốc trên trang này. Nếu không, yêu cầu có thể trả về `get_channel_failed`.
@@ -17,6 +17,11 @@ Flatkey cung cấp hai họ API hình ảnh. Sử dụng các endpoint tương t
 | `gpt-image-2.6-flare` | OpenAI Images API |
 | `gpt-image-2.6-sunburst` | OpenAI Images API |
 | `gpt-image-2` | OpenAI Images API |
+| `seedream-5-0-pro` | OpenAI Images API, chỉ `/v1/images/generations` |
+| `seedream-5-0` | OpenAI Images API, chỉ `/v1/images/generations` |
+| `seedream-5-0-flash` | OpenAI Images API, chỉ `/v1/images/generations` |
+| `seedream-4-5` | OpenAI Images API, chỉ `/v1/images/generations` |
+| `grok-imagine-image-2.0` | OpenAI Images API |
 | `gemini-nano-banana-3` | Native Gemini API |
 | `gemini-3-pro-image` | Native Gemini API |
 | `gemini-2.5-flash-image` | Native Gemini API |
@@ -26,6 +31,8 @@ Flatkey cung cấp hai họ API hình ảnh. Sử dụng các endpoint tương t
 Xem [Danh mục Mô hình](https://flatkey.ai/models) để có danh sách mô hình đầy đủ và giá hiện tại.
 
 OpenAI ngừng `gpt-image-2` vào ngày 10 tháng 2 năm 2027. Với dự án mới, hãy dùng `gpt-image-2.6-flare` với cùng yêu cầu.
+
+`grok-imagine-image-2.0` dùng `aspect_ratio`, ví dụ `16:9`, và `resolution`, `1k` hoặc `2k`, thay cho `size`. Mô hình này không hỗ trợ `mask`.
 
 ## Sử dụng gpt-image-2
 
@@ -89,7 +96,7 @@ curl https://router.flatkey.ai/v1/images/generations \
   }'
 ```
 
-Endpoint này trả về hình ảnh đã tạo trong `data[0].b64_json`; `gpt-image-2` không cung cấp URL hình ảnh được lưu trữ. Xem [tài liệu tham khảo Images API](/vi/api-reference/image-generation#tạo-một-hình-ảnh) để biết tất cả các trường.
+Endpoint này trả về hình ảnh đã tạo trong `data[0].b64_json`. Xem [tài liệu tham khảo Images API](/vi/api-reference/image-generation#tạo-hình-ảnh) để biết tất cả các trường.
 
 ### Chỉnh sửa hình ảnh bằng curl
 
@@ -104,7 +111,152 @@ curl https://router.flatkey.ai/v1/images/edits \
   -F "mask=@mask.png"
 ```
 
-`image` hỗ trợ PNG, JPEG và WebP. Bỏ qua `mask` để chỉnh sửa toàn bộ hình ảnh dựa trên prompt. Khi cung cấp mask, các vùng trong suốt của nó xác định các khu vực cần vẽ lại. Hình ảnh đã chỉnh sửa được trả về trong `data[0].b64_json`. Xem [tài liệu tham khảo API chỉnh sửa](/vi/api-reference/image-generation#chỉnh-sửa-một-hình-ảnh) để biết tất cả các trường.
+`image` hỗ trợ PNG, JPEG và WebP. Bỏ qua `mask` để chỉnh sửa toàn bộ hình ảnh dựa trên prompt. Khi cung cấp mask, các vùng trong suốt của nó xác định các khu vực cần vẽ lại. Hình ảnh đã chỉnh sửa được trả về trong `data[0].b64_json`. Xem [tài liệu tham khảo API chỉnh sửa](/vi/api-reference/image-generation#chỉnh-sửa-hình-ảnh) để biết tất cả các trường.
+
+### Nhận liên kết thay vì dữ liệu hình ảnh
+
+Các mô hình GPT Image trả về hình ảnh dưới dạng dữ liệu base64. Nếu công cụ của bạn làm việc tốt hơn với liên kết, hãy thêm `temp_url` vào yêu cầu:
+
+```bash
+curl https://router.flatkey.ai/v1/images/generations \
+  -H "Authorization: Bearer $FLATKEY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "gpt-image-2.6-flare",
+    "prompt": "A ceramic cup on a wooden table, soft morning light",
+    "size": "1024x1024",
+    "temp_url": true
+  }'
+```
+
+Liên kết nằm trong `data[0].url`. Khi chỉnh sửa, hãy thêm `-F "temp_url=true"`. Liên kết hoạt động trong 12 giờ mà không cần API key, vì vậy bất kỳ ai có liên kết đều có thể mở hình ảnh. Hãy lưu hình ảnh nếu bạn cần dùng lâu hơn. Nếu Flatkey không thể lưu trữ hình ảnh, phản hồi sẽ chứa `b64_json` thay cho liên kết.
+
+## Sử dụng các mô hình Seedream
+
+Các mô hình Seedream tạo hình ảnh lên đến 4096 x 4096 pixel, chỉnh sửa hình ảnh và nhận nhiều hình ảnh tham chiếu trong một yêu cầu. Với tất cả các tác vụ này, hãy gửi body JSON đến `/v1/images/generations`.
+
+| Mô hình | Tên kích thước | Số pixel (rộng x cao) | Hình ảnh tham chiếu |
+|---|---|---|---|
+| `seedream-5-0-pro` | `1K`, `1.5K`, `2K` | 921.600 đến 4.624.220 | Tối đa 10 |
+| `seedream-5-0` | `2K`, `3K`, `4K` | 3.686.400 đến 16.777.216 | Tối đa 14 |
+| `seedream-4-5` | `2K`, `4K` | 3.686.400 đến 16.777.216 | Tối đa 14 |
+| `seedream-5-0-flash` | Không có | [Xem bên dưới](#chọn-kích-thước) | Có |
+
+### Tạo hình ảnh với Seedream
+
+<CodeGroup>
+```python python
+import os
+
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.environ["FLATKEY_API_KEY"],
+    base_url="https://router.flatkey.ai/v1",
+)
+
+response = client.images.generate(
+    model="seedream-5-0",
+    prompt="A ceramic cup on a wooden table, soft morning light",
+    size="2K",
+    extra_body={"watermark": False},
+)
+
+print(response.data[0].url)
+```
+```javascript node
+import OpenAI from "openai";
+
+const client = new OpenAI({
+  apiKey: process.env.FLATKEY_API_KEY,
+  baseURL: "https://router.flatkey.ai/v1",
+});
+
+const response = await client.images.generate({
+  model: "seedream-5-0",
+  prompt: "A ceramic cup on a wooden table, soft morning light",
+  size: "2K",
+  watermark: false,
+});
+
+console.log(response.data[0].url);
+```
+```bash curl
+curl https://router.flatkey.ai/v1/images/generations \
+  -H "Authorization: Bearer $FLATKEY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "seedream-5-0",
+    "prompt": "A ceramic cup on a wooden table, soft morning light",
+    "size": "2K",
+    "watermark": false
+  }'
+```
+</CodeGroup>
+
+Liên kết đến hình ảnh nằm trong `data[0].url`. Liên kết hoạt động trong 12 giờ mà không cần API key. Để nhận dữ liệu base64, hãy đặt `response_format` thành `b64_json`. Nếu không có `watermark: false`, hình ảnh sẽ có dòng chữ "AI-generated" ở góc.
+
+### Chọn kích thước
+
+Tên kích thước như `2K` đặt độ phân giải, còn mô hình tự chọn tỷ lệ khung hình. Để cố định tỷ lệ, hãy gửi số pixel theo dạng rộng x cao, ví dụ `2560x1440`:
+
+| Tỷ lệ | Kích thước 2K |
+|---|---|
+| 1:1 | `2048x2048` |
+| 3:2 | `2496x1664` |
+| 2:3 | `1664x2496` |
+| 4:3 | `2304x1728` |
+| 3:4 | `1728x2304` |
+| 16:9 | `2560x1440` |
+| 9:16 | `1440x2560` |
+
+Với `4K`, hãy nhân đôi cả hai số. Với `1K`, hãy chia đôi cả hai số. `seedream-5-0` và `seedream-4-5` từ chối kích thước dưới 3.686.400 pixel, vì vậy `1024x1024` quá nhỏ đối với chúng. Cạnh dài tối đa gấp 16 lần cạnh ngắn. `seedream-5-0-flash` không có tên kích thước: hãy dùng một kích thước trong bảng hoặc bỏ qua `size`.
+
+### Chỉnh sửa hình ảnh hoặc dùng hình ảnh tham chiếu
+
+Đặt hình ảnh vào `image`, dưới dạng địa chỉ `https` công khai hoặc data URL, ví dụ `data:image/png;base64,...`. Với nhiều hình ảnh, hãy gửi một danh sách:
+
+```bash
+curl https://router.flatkey.ai/v1/images/generations \
+  -H "Authorization: Bearer $FLATKEY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "seedream-5-0",
+    "prompt": "Put the cup from the first image on the table in the second image",
+    "image": [
+      "https://example.com/cup.png",
+      "https://example.com/table.png"
+    ],
+    "size": "2K",
+    "watermark": false
+  }'
+```
+
+Các mô hình Seedream không dùng `/v1/images/edits` và không hỗ trợ `mask`.
+
+### Tạo một bộ hình ảnh
+
+`seedream-5-0` và `seedream-4-5` có thể tạo nhiều hình ảnh liên quan với nhau, ví dụ các cảnh của một câu chuyện. Đặt số lượng tối đa trong `max_images` và ghi trong prompt bạn muốn bao nhiêu hình ảnh:
+
+```bash
+curl https://router.flatkey.ai/v1/images/generations \
+  -H "Authorization: Bearer $FLATKEY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "seedream-5-0",
+    "prompt": "Three illustrations of the same orange cat in the same style: asleep on a sofa, watching birds at the window, playing with a ball of wool",
+    "size": "2K",
+    "sequential_image_generation": "auto",
+    "sequential_image_generation_options": { "max_images": 3 },
+    "watermark": false
+  }'
+```
+
+`max_images` có thể từ 1 đến 15. Tổng số hình ảnh tham chiếu và kết quả không được quá 15. Một bộ hình ảnh mất nhiều thời gian hơn một hình ảnh. Đặt `stream` thành `true` để nhận từng hình ảnh ngay khi hoàn thành. Các mô hình Seedream không hỗ trợ `n`.
+
+### Bạn trả tiền cho những gì
+
+Bạn trả tiền cho mỗi hình ảnh hoàn thành, vì vậy giá của một bộ bằng tổng giá các hình ảnh trong đó. Hình ảnh bị lỗi không tốn phí. Với `seedream-5-0-pro`, hình ảnh trên 2,61 megapixel có giá gấp đôi, và mỗi hình ảnh tham chiếu sau hình đầu tiên cộng thêm một khoản nhỏ. Giá có trong [Danh mục Mô hình](https://flatkey.ai/models).
 
 ## Sử dụng các mô hình hình ảnh Gemini
 
@@ -271,11 +423,20 @@ writeFileSync(`generated.${suffix}`, Buffer.from(image.data, "base64"));
 
 - Sử dụng `/v1/images/generations` để tạo với `gpt-image-2`.
 - Sử dụng `/v1/images/edits` để chỉnh sửa với `gpt-image-2`.
+- Sử dụng `/v1/images/generations` để tạo và chỉnh sửa với các mô hình Seedream.
 - Sử dụng `/v1beta/models/{model}:generateContent` cho các mô hình hình ảnh Gemini.
 
 ### Phản hồi Gemini không chứa hình ảnh
 
 Đảm bảo `generationConfig.responseModalities` chứa `"IMAGE"`. Ngoài ra, hãy kiểm tra phản hồi để tìm lỗi hoặc khối chặn an toàn.
+
+### Kích thước nằm ngoài độ phân giải được hỗ trợ
+
+Thông báo `size is outside the supported resolutions` có nghĩa là kích thước quá nhỏ, quá lớn hoặc quá hẹp đối với mô hình Seedream. Hãy dùng một kích thước trong phần [Chọn kích thước](#chọn-kích-thước).
+
+### Hình ảnh bị chặn
+
+Thông báo `image blocked by content moderation` với mã `prompt_blocked` có nghĩa là bước kiểm tra an toàn đã từ chối prompt hoặc hình ảnh. Hãy thay đổi prompt hoặc hình ảnh tham chiếu. Hình ảnh bị chặn không tốn phí.
 
 ## Viết prompt hiệu quả
 

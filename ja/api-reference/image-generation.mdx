@@ -4,10 +4,10 @@ sidebarTitle: "Images API"
 description: "OpenAI Images 互換の /v1/images/generations および /v1/images/edits エンドポイントを通じて画像を生成または編集します。"
 ---
 
-テキストプロンプトから画像を生成するには `/v1/images/generations` を、入力画像を編集するには `/v1/images/edits` を使用します。どちらのエンドポイントも OpenAI Images 互換のリクエスト形式を採用しています。利用可能な操作は、Flatkey サービスが公開しているモデルとチャンネルによって異なります。
+テキストプロンプトから画像を生成するには `/v1/images/generations` を、入力画像を編集するには `/v1/images/edits` を使用します。どちらのエンドポイントも OpenAI Images 互換のリクエスト形式を採用しています。すべてのモデルがすべてのフィールドに対応しているわけではありません。Seedream モデルは編集にも `/v1/images/generations` を使用します。
 
 <Warning>
-  Gemini の画像モデルはネイティブの Gemini `generateContent` エンドポイントを使用するため、これらの OpenAI Images エンドポイントから呼び出すことはできません。[Gemini 画像モデルガイド](/ja/guides/image-generation#gemini-画像モデルを使用する)をご覧ください。
+  Gemini の画像モデルはネイティブの Gemini `generateContent` エンドポイントを使用するため、これらの OpenAI Images エンドポイントから呼び出すことはできません。[Gemini 画像モデルガイド](/ja/guides/image-generation#gemini画像モデルを使用する)をご覧ください。
 </Warning>
 
 ## 画像を生成する
@@ -28,7 +28,7 @@ POST https://router.flatkey.ai/v1/images/generations
 ### JSON ボディパラメーター
 
 <ParamField body="model" type="string" required>
-  Flatkey サービスが公開している画像モデル ID。例: `"gpt-image-2"`。
+  画像モデル ID。例: `"gpt-image-2.6-flare"`、`"seedream-5-0"`。
 </ParamField>
 
 <ParamField body="prompt" type="string" required>
@@ -36,11 +36,11 @@ POST https://router.flatkey.ai/v1/images/generations
 </ParamField>
 
 <ParamField body="size" type="string">
-  出力サイズ。例: `"1024x1024"`。サポートされる値はモデルによって異なります。
+  出力サイズ。例: `"1024x1024"`。サポートされる値はモデルによって異なります。Seedream モデルについては[サイズを選ぶ](/ja/guides/image-generation#サイズを選ぶ)をご覧ください。Grok Imagine モデルでは代わりに `aspect_ratio` と `resolution` を使用します。
 </ParamField>
 
 <ParamField body="quality" type="string">
-  出力品質: `"low"`、`"medium"`、または `"high"`。省略した場合はアップストリームのデフォルトが使用されます。品質を上げるとレイテンシと使用量が増加します。
+  出力品質: `"low"`、`"medium"`、または `"high"`。省略した場合はモデルのデフォルトが使用されます。品質を上げるとレイテンシと使用量が増加します。Seedream モデルはこのフィールドを無視します。
 </ParamField>
 
 <ParamField body="background" type="string">
@@ -60,15 +60,51 @@ POST https://router.flatkey.ai/v1/images/generations
 </ParamField>
 
 <ParamField body="response_format" type="string">
-  `gpt-image-2` の結果は `data[].b64_json` で返されます。ホスト型の画像 URL は提供されず、`response_format: "url"` はサポートされていません。
+  GPT Image モデルは base64 データを `data[].b64_json` で返します。リンクを受け取るには `temp_url` を使用してください。Seedream と Grok Imagine のモデルでは `"url"` または `"b64_json"` を指定できます。省略した場合、Seedream モデルはリンクを返します。
+</ParamField>
+
+<ParamField body="temp_url" type="boolean">
+  GPT Image モデルのみ。`true` に設定すると、base64 データの代わりに `data[].url` でリンクを受け取れます。リンクは API キーなしで 12 時間有効です。Flatkey が画像を保管できなかった場合、レスポンスにはリンクの代わりに `b64_json` が含まれます。
 </ParamField>
 
 <ParamField body="n" type="integer">
-  リクエストする画像の枚数。`gpt-image-2` はアップストリームの画像ツールが `n` を受け付けないため、現在は1リクエストにつき1枚の画像を返します。複数の画像が必要な場合は、複数のリクエストを送信してください。
+  リクエストする画像の枚数。`gpt-image-2` は1リクエストにつき1枚の画像を返します。複数の画像が必要な場合は、複数のリクエストを送信してください。Grok Imagine モデルでは 1〜10 を指定できます。Seedream モデルは `n` をサポートしていません。代わりに `sequential_image_generation` を使用してください。
 </ParamField>
 
 <ParamField body="stream" type="boolean">
   SSE レスポンスを受け取るには `true` に設定します。同期レスポンスの場合は省略してください。
+</ParamField>
+
+### Seedream モデルのフィールド
+
+<ParamField body="image" type="string | array">
+  編集する画像または参照画像。公開されている `https` アドレスまたはデータ URL で指定します。`seedream-5-0-pro` は最大 10 枚、`seedream-5-0` と `seedream-4-5` は最大 14 枚です。
+</ParamField>
+
+<ParamField body="watermark" type="boolean">
+  `false` に設定すると、画像の隅に「AI-generated」という文字が入りません。
+</ParamField>
+
+<ParamField body="sequential_image_generation" type="string">
+  `"auto"` は互いに関連する一連の画像を作成し、`"disabled"` は1枚の画像を作成します。`seedream-5-0` と `seedream-4-5` のみ。
+</ParamField>
+
+<ParamField body="sequential_image_generation_options" type="object">
+  `max_images`（1〜15）は、作成する画像の最大枚数です。参照画像と結果の合計は 15 枚までです。
+</ParamField>
+
+<ParamField body="optimize_prompt_options" type="object">
+  `mode` は、モデルがプロンプトを書き換える方法を指定します（`"standard"` または `"fast"`）。`seedream-5-0` と `seedream-4-5` では `"standard"` のみ使用できます。
+</ParamField>
+
+### Grok Imagine モデルのフィールド
+
+<ParamField body="aspect_ratio" type="string">
+  画像の縦横比。例: `"1:1"`、`"16:9"`、`"9:16"`、`"auto"`。
+</ParamField>
+
+<ParamField body="resolution" type="string">
+  `"1k"` または `"2k"`。
 </ParamField>
 
 ### リクエスト例
@@ -133,7 +169,7 @@ curl https://router.flatkey.ai/v1/images/generations \
 
 ## 画像を編集する
 
-`/v1/images/edits` は入力画像と編集指示を `multipart/form-data` として受け付けます。
+`/v1/images/edits` は入力画像と編集指示を `multipart/form-data` として受け付けます。GPT Image と Grok Imagine のモデルで使用してください。Seedream モデルはこのエンドポイントを使用しません。画像を `image` に指定して `/v1/images/generations` に送信してください。
 
 ### エンドポイント
 
@@ -152,12 +188,13 @@ POST https://router.flatkey.ai/v1/images/edits
 
 | フィールド | 型 | 必須 | 説明 |
 |---|---|---|---|
-| `model` | string | Yes | Flatkey サービスが公開している画像モデル ID。例: `gpt-image-2`。 |
+| `model` | string | Yes | 画像モデル ID。例: `gpt-image-2.6-flare`。 |
 | `prompt` | string | Yes | 画像の編集方法を説明する指示。 |
 | `image` | file | Yes | PNG、JPEG、または WebP 形式の入力画像。複数の画像を指定する場合は `image[]` またはインデックス付きフィールド（`image[0]`、`image[1]` など）を使用してください。 |
-| `mask` | file | No | インペインティング用のマスク。透明な領域が再描画するリージョンを指定します。 |
+| `mask` | file | No | インペインティング用のマスク。透明な領域が再描画するリージョンを指定します。Grok Imagine モデルではサポートされていません。 |
 | `size` | string | No | 出力サイズ。サポートされる値はモデルによって異なります。 |
 | `quality` | string | No | 出力品質: `low`、`medium`、または `high`。 |
+| `temp_url` | boolean | No | GPT Image モデルのみ。`true` に設定すると、base64 データの代わりにリンクを受け取れます。 |
 | `stream` | boolean | No | SSE レスポンスを受け取るには `true` に設定します。 |
 
 ### リクエスト例
@@ -179,7 +216,7 @@ curl https://router.flatkey.ai/v1/images/edits \
 
 ## レスポンス
 
-同期の生成リクエストと編集リクエストは同じレスポンス形式を返します。Flatkey は画像を base64 データとして返します。`gpt-image-2` にはホスト型の画像 URL は提供されません。
+同期の生成リクエストと編集リクエストは同じレスポンス形式を返します。画像は、モデルとリクエストに応じて、`b64_json` の base64 データまたは `url` のリンクとして返されます。
 
 ```json
 {
@@ -189,6 +226,22 @@ curl https://router.flatkey.ai/v1/images/edits \
       "b64_json": "iVBORw0KGgoAAA...",
       "revised_prompt": "Add a small yellow five-pointed star in the center...",
       "url": ""
+    }
+  ]
+}
+```
+
+リンクを含むレスポンス:
+
+```json
+{
+  "created": 1710000000,
+  "data": [
+    {
+      "url": "https://img.flatkey.ai/...",
+      "size": "2048x2048",
+      "expiresAt": 1710043200,
+      "expiresIn": 43200
     }
   ]
 }
@@ -205,11 +258,14 @@ curl https://router.flatkey.ai/v1/images/edits \
   <Expandable title="画像オブジェクト">
     <ResponseField name="b64_json" type="string">Base64 エンコードされた画像データ。</ResponseField>
     <ResponseField name="revised_prompt" type="string">モデルが書き換えた後に実際に使用されたプロンプト。</ResponseField>
-    <ResponseField name="url" type="string">`gpt-image-2` では空です。ホスト型 URL は提供されません。</ResponseField>
+    <ResponseField name="url" type="string">画像へのリンク。画像が `b64_json` に入っている場合は空です。</ResponseField>
+    <ResponseField name="size" type="string">幅と高さ（ピクセル）。Seedream モデルのみ。</ResponseField>
+    <ResponseField name="expiresAt" type="integer">リンクが無効になる時刻の Unix タイムスタンプ。</ResponseField>
+    <ResponseField name="expiresIn" type="integer">リンクの有効期間（秒）。例: 12 時間の場合は `43200`。</ResponseField>
   </Expandable>
 </ResponseField>
 
-編集の場合、入力画像もモデルの使用量にカウントされるため、編集はテキストのみの画像生成よりも通常多くの使用量を消費します。
+GPT Image モデルでの編集の場合、入力画像もモデルの使用量にカウントされるため、編集はテキストのみの画像生成よりも通常多くの使用量を消費します。Seedream モデルでは、完成した画像ごとに料金がかかります。[課金の対象](/ja/guides/image-generation#課金の対象)をご覧ください。
 
 ## ストリーミング
 
@@ -219,6 +275,10 @@ curl https://router.flatkey.ai/v1/images/edits \
 |---|---|
 | `image_generation.completed` | 画像生成が完了しました。 |
 | `image_edit.completed` | 画像編集が完了しました。 |
+| `image_generation.partial_succeeded` | Seedream モデル: 1枚の画像が完成しました。`image_index` は 0 から始まる位置です。 |
+| `image_generation.partial_failed` | Seedream モデル: 1枚の画像の生成に失敗しました。 |
 | `[DONE]` | ストリームが終了しました。 |
 
-ストリーミングのサポートは、選択したモデルとチャンネルによって異なる場合があります。同期の高品質リクエストには、クライアントのタイムアウトを少なくとも 150 秒に設定してください。
+Seedream モデルでは、各画像が個別の `image_generation.partial_succeeded` イベントで届きます。最後の `image_generation.completed` イベントには使用量が含まれますが、画像は含まれません。
+
+すべてのモデルがストリーミングに対応しているわけではありません。同期の高品質リクエストには、クライアントのタイムアウトを少なくとも 150 秒に設定してください。一連の画像の作成には、さらに時間がかかることがあります。

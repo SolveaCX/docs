@@ -4,7 +4,7 @@ sidebarTitle: "图片 API"
 description: "使用兼容 OpenAI Images API 的 /v1/images/generations 和 /v1/images/edits 端点生成或编辑图片。"
 ---
 
-使用 `/v1/images/generations` 根据文本提示词生成图片，使用 `/v1/images/edits` 根据输入图片和提示词编辑图片。两个端点均采用兼容 OpenAI Images API 的请求格式；具体可用能力取决于 Flatkey 服务实际开放的模型和渠道。
+使用 `/v1/images/generations` 根据文本提示词生成图片，使用 `/v1/images/edits` 根据输入图片和提示词编辑图片。两个端点均采用兼容 OpenAI Images API 的请求格式；不同模型支持的参数不同。Seedream 模型编辑图片也使用 `/v1/images/generations`。
 
 <Warning>
   Gemini 图片模型使用 Gemini 原生 `generateContent` 端点，不能通过这些 OpenAI Images 端点调用。请参阅 [Gemini 图片模型操作手册](/zh/guides/image-generation#使用-gemini-图片模型)。
@@ -28,7 +28,7 @@ POST https://router.flatkey.ai/v1/images/generations
 ### JSON 请求体参数
 
 <ParamField body="model" type="string" required>
-  Flatkey 服务实际开放的图片模型 ID，例如 `"gpt-image-2"`。
+  图片模型 ID，例如 `"gpt-image-2.6-flare"` 或 `"seedream-5-0"`。
 </ParamField>
 
 <ParamField body="prompt" type="string" required>
@@ -36,11 +36,11 @@ POST https://router.flatkey.ai/v1/images/generations
 </ParamField>
 
 <ParamField body="size" type="string">
-  输出尺寸，例如 `"1024x1024"`。支持值取决于模型。
+  输出尺寸，例如 `"1024x1024"`。支持值取决于模型。Seedream 模型请参阅[选择尺寸](/zh/guides/image-generation#选择尺寸)。Grok Imagine 模型改用 `aspect_ratio` 和 `resolution`。
 </ParamField>
 
 <ParamField body="quality" type="string">
-  输出质量：`"low"`、`"medium"` 或 `"high"`。省略时使用上游默认值；质量越高，耗时和用量越大。
+  输出质量：`"low"`、`"medium"` 或 `"high"`。省略时使用模型默认值；质量越高，耗时和用量越大。Seedream 模型会忽略此参数。
 </ParamField>
 
 <ParamField body="background" type="string">
@@ -60,15 +60,51 @@ POST https://router.flatkey.ai/v1/images/generations
 </ParamField>
 
 <ParamField body="response_format" type="string">
-  `gpt-image-2` 的结果固定返回在 `data[].b64_json` 中，不提供托管图片 URL，也不支持 `response_format: "url"`。
+  GPT Image 模型在 `data[].b64_json` 中返回 Base64 数据；如需链接，请使用 `temp_url`。Seedream 和 Grok Imagine 模型支持 `"url"` 或 `"b64_json"`。省略时，Seedream 模型返回链接。
+</ParamField>
+
+<ParamField body="temp_url" type="boolean">
+  仅适用于 GPT Image 模型。设为 `true` 时，在 `data[].url` 中返回链接，而不是 Base64 数据。链接在 12 小时内有效，打开时不需要 API 密钥。如果 Flatkey 无法存储图片，响应中会返回 `b64_json` 而不是链接。
 </ParamField>
 
 <ParamField body="n" type="integer">
-  请求的图片数量。`gpt-image-2` 的上游图片工具目前不接受 `n`，因此每次请求固定返回一张图片；如需多张，请发起多次请求。
+  请求的图片数量。`gpt-image-2` 每次请求返回一张图片；如需多张，请发起多次请求。Grok Imagine 模型支持 1 到 10。Seedream 模型不支持 `n`，请改用 `sequential_image_generation`。
 </ParamField>
 
 <ParamField body="stream" type="boolean">
   设置为 `true` 时返回 SSE 流；省略时返回同步响应。
+</ParamField>
+
+### Seedream 模型的参数
+
+<ParamField body="image" type="string | array">
+  待编辑的图片或参考图，可以是公开的 `https` 地址或 data URL。`seedream-5-0-pro` 最多 10 张，`seedream-5-0` 和 `seedream-4-5` 最多 14 张。
+</ParamField>
+
+<ParamField body="watermark" type="boolean">
+  设为 `false` 时，图片角落不会带有“AI-generated”字样。
+</ParamField>
+
+<ParamField body="sequential_image_generation" type="string">
+  `"auto"` 生成一组相互关联的图片，`"disabled"` 生成单张图片。仅适用于 `seedream-5-0` 和 `seedream-4-5`。
+</ParamField>
+
+<ParamField body="sequential_image_generation_options" type="object">
+  `max_images`（1 到 15）是一组图片的最大数量。参考图和结果的总数不能超过 15 张。
+</ParamField>
+
+<ParamField body="optimize_prompt_options" type="object">
+  `mode` 决定模型如何改写提示词：`"standard"` 或 `"fast"`。`seedream-5-0` 和 `seedream-4-5` 仅支持 `"standard"`。
+</ParamField>
+
+### Grok Imagine 模型的参数
+
+<ParamField body="aspect_ratio" type="string">
+  图片比例，例如 `"1:1"`、`"16:9"`、`"9:16"` 或 `"auto"`。
+</ParamField>
+
+<ParamField body="resolution" type="string">
+  `"1k"` 或 `"2k"`。
 </ParamField>
 
 ### 请求示例
@@ -133,7 +169,7 @@ curl https://router.flatkey.ai/v1/images/generations \
 
 ## 编辑图片
 
-`/v1/images/edits` 使用 `multipart/form-data` 上传待编辑图片和编辑指令。
+`/v1/images/edits` 使用 `multipart/form-data` 上传待编辑图片和编辑指令。适用于 GPT Image 和 Grok Imagine 模型。Seedream 模型不使用此端点：请将图片放入 `image`，并发送到 `/v1/images/generations`。
 
 ### 端点
 
@@ -152,12 +188,13 @@ POST https://router.flatkey.ai/v1/images/edits
 
 | 参数 | 类型 | 必填 | 说明 |
 |---|---|---|---|
-| `model` | string | 是 | Flatkey 服务实际开放的图片模型 ID，例如 `gpt-image-2`。 |
+| `model` | string | 是 | 图片模型 ID，例如 `gpt-image-2.6-flare`。 |
 | `prompt` | string | 是 | 对图片的编辑指令。 |
 | `image` | file | 是 | 待编辑图片，支持 PNG、JPEG 和 WebP。多图可使用 `image[]` 或 `image[0]`、`image[1]`。 |
-| `mask` | file | 否 | 用于局部重绘的蒙版；透明区域是需要重绘的区域。 |
+| `mask` | file | 否 | 用于局部重绘的蒙版；透明区域是需要重绘的区域。Grok Imagine 模型不支持蒙版。 |
 | `size` | string | 否 | 输出尺寸，支持值取决于模型。 |
 | `quality` | string | 否 | 输出质量：`low`、`medium` 或 `high`。 |
+| `temp_url` | boolean | 否 | 仅适用于 GPT Image 模型。设为 `true` 时返回链接，而不是 Base64 数据。 |
 | `stream` | boolean | 否 | 设置为 `true` 时返回 SSE 流。 |
 
 ### 请求示例
@@ -179,7 +216,7 @@ curl https://router.flatkey.ai/v1/images/edits \
 
 ## 响应
 
-同步生成和编辑请求返回相同的响应结构。Flatkey 以 Base64 数据返回图片；`gpt-image-2` 不提供托管图片 URL。
+同步生成和编辑请求返回相同的响应结构。根据模型和请求，图片以 Base64 数据在 `b64_json` 中返回，或以链接在 `url` 中返回。
 
 ```json
 {
@@ -189,6 +226,22 @@ curl https://router.flatkey.ai/v1/images/edits \
       "b64_json": "iVBORw0KGgoAAA...",
       "revised_prompt": "Add a small yellow five-pointed star in the center...",
       "url": ""
+    }
+  ]
+}
+```
+
+返回链接的响应：
+
+```json
+{
+  "created": 1710000000,
+  "data": [
+    {
+      "url": "https://img.flatkey.ai/...",
+      "size": "2048x2048",
+      "expiresAt": 1710043200,
+      "expiresIn": 43200
     }
   ]
 }
@@ -205,11 +258,14 @@ curl https://router.flatkey.ai/v1/images/edits \
   <Expandable title="图片对象">
     <ResponseField name="b64_json" type="string">Base64 编码的图片数据。</ResponseField>
     <ResponseField name="revised_prompt" type="string">模型改写后实际使用的提示词。</ResponseField>
-    <ResponseField name="url" type="string">`gpt-image-2` 固定为空；本接口不提供托管 URL。</ResponseField>
+    <ResponseField name="url" type="string">图片链接。图片位于 `b64_json` 时为空。</ResponseField>
+    <ResponseField name="size" type="string">图片的宽度和高度（像素），仅 Seedream 模型返回。</ResponseField>
+    <ResponseField name="expiresAt" type="integer">链接失效时的 Unix 时间戳。</ResponseField>
+    <ResponseField name="expiresIn" type="integer">链接的有效时长（秒），例如 `43200` 表示 12 小时。</ResponseField>
   </Expandable>
 </ResponseField>
 
-编辑请求的输入图片也会计入模型用量，因此图片编辑通常比纯文本生成图片消耗更多用量。
+使用 GPT Image 模型编辑时，输入图片也会计入模型用量，因此图片编辑通常比纯文本生成图片消耗更多用量。Seedream 模型按完成的图片计费，请参阅[计费方式](/zh/guides/image-generation#计费方式)。
 
 ## 流式响应
 
@@ -219,6 +275,10 @@ curl https://router.flatkey.ai/v1/images/edits \
 |---|---|
 | `image_generation.completed` | 图片生成完成。 |
 | `image_edit.completed` | 图片编辑完成。 |
+| `image_generation.partial_succeeded` | Seedream 模型：一张图片已完成。`image_index` 是它的位置，从 0 开始。 |
+| `image_generation.partial_failed` | Seedream 模型：一张图片生成失败。 |
 | `[DONE]` | 响应流结束。 |
 
-流式支持情况取决于所选模型和渠道。对于同步的高质量请求，建议将客户端超时设置为至少 150 秒。
+使用 Seedream 模型时，每张图片都在单独的 `image_generation.partial_succeeded` 事件中返回。最后的 `image_generation.completed` 事件包含用量，但不包含图片。
+
+并非所有模型都支持流式响应。对于同步的高质量请求，建议将客户端超时设置为至少 150 秒。生成一组图片可能需要更长时间。

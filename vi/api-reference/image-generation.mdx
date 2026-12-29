@@ -4,10 +4,10 @@ sidebarTitle: "Images API"
 description: "Tạo hoặc chỉnh sửa hình ảnh thông qua các endpoint /v1/images/generations và /v1/images/edits tương thích với OpenAI Images."
 ---
 
-Sử dụng `/v1/images/generations` để tạo hình ảnh từ một đoạn văn bản mô tả và `/v1/images/edits` để chỉnh sửa hình ảnh đầu vào. Cả hai endpoint đều sử dụng định dạng request tương thích với OpenAI Images. Các thao tác khả dụng phụ thuộc vào model và kênh được cung cấp bởi dịch vụ Flatkey của bạn.
+Sử dụng `/v1/images/generations` để tạo hình ảnh từ một đoạn văn bản mô tả và `/v1/images/edits` để chỉnh sửa hình ảnh đầu vào. Cả hai endpoint đều sử dụng định dạng request tương thích với OpenAI Images. Không phải model nào cũng hỗ trợ mọi trường. Các model Seedream cũng dùng `/v1/images/generations` để chỉnh sửa.
 
 <Warning>
-  Các model hình ảnh Gemini sử dụng endpoint `generateContent` gốc của Gemini và không thể được gọi thông qua các endpoint OpenAI Images này. Xem [hướng dẫn model hình ảnh Gemini](/vi/guides/image-generation#sử-dụng-model-hình-ảnh-gemini).
+  Các model hình ảnh Gemini sử dụng endpoint `generateContent` gốc của Gemini và không thể được gọi thông qua các endpoint OpenAI Images này. Xem [hướng dẫn model hình ảnh Gemini](/vi/guides/image-generation#sử-dụng-các-mô-hình-hình-ảnh-gemini).
 </Warning>
 
 ## Tạo hình ảnh
@@ -28,7 +28,7 @@ POST https://router.flatkey.ai/v1/images/generations
 ### Các tham số body JSON
 
 <ParamField body="model" type="string" required>
-  ID model hình ảnh được cung cấp bởi dịch vụ Flatkey của bạn, chẳng hạn như `"gpt-image-2"`.
+  ID model hình ảnh, chẳng hạn như `"gpt-image-2.6-flare"` hoặc `"seedream-5-0"`.
 </ParamField>
 
 <ParamField body="prompt" type="string" required>
@@ -36,11 +36,11 @@ POST https://router.flatkey.ai/v1/images/generations
 </ParamField>
 
 <ParamField body="size" type="string">
-  Kích thước đầu ra, chẳng hạn như `"1024x1024"`. Các giá trị được hỗ trợ phụ thuộc vào model.
+  Kích thước đầu ra, chẳng hạn như `"1024x1024"`. Các giá trị được hỗ trợ phụ thuộc vào model. Với các model Seedream, xem [Chọn kích thước](/vi/guides/image-generation#chọn-kích-thước). Các model Grok Imagine dùng `aspect_ratio` và `resolution` thay thế.
 </ParamField>
 
 <ParamField body="quality" type="string">
-  Chất lượng đầu ra: `"low"`, `"medium"`, hoặc `"high"`. Nếu bỏ qua, giá trị mặc định từ upstream sẽ được sử dụng. Chất lượng cao hơn làm tăng độ trễ và mức sử dụng.
+  Chất lượng đầu ra: `"low"`, `"medium"`, hoặc `"high"`. Nếu bỏ qua, giá trị mặc định của model sẽ được sử dụng. Chất lượng cao hơn làm tăng độ trễ và mức sử dụng. Các model Seedream bỏ qua trường này.
 </ParamField>
 
 <ParamField body="background" type="string">
@@ -60,15 +60,51 @@ POST https://router.flatkey.ai/v1/images/generations
 </ParamField>
 
 <ParamField body="response_format" type="string">
-  Kết quả của `gpt-image-2` được trả về trong `data[].b64_json`. URL hình ảnh được lưu trữ không được cung cấp, và `response_format: "url"` không được hỗ trợ.
+  Các model GPT Image trả về dữ liệu base64 trong `data[].b64_json`; để nhận liên kết, hãy dùng `temp_url`. Các model Seedream và Grok Imagine chấp nhận `"url"` hoặc `"b64_json"`. Nếu không đặt trường này, các model Seedream trả về liên kết.
+</ParamField>
+
+<ParamField body="temp_url" type="boolean">
+  Chỉ dành cho các model GPT Image. Đặt thành `true` để nhận liên kết trong `data[].url` thay vì dữ liệu base64. Liên kết hoạt động trong 12 giờ mà không cần API key. Nếu Flatkey không thể lưu trữ hình ảnh, phản hồi sẽ chứa `b64_json` thay cho liên kết.
 </ParamField>
 
 <ParamField body="n" type="integer">
-  Số lượng hình ảnh được yêu cầu. `gpt-image-2` hiện chỉ trả về một hình ảnh mỗi request vì công cụ hình ảnh upstream của nó không chấp nhận `n`. Hãy gửi nhiều request nếu bạn cần nhiều hình ảnh.
+  Số lượng hình ảnh được yêu cầu. `gpt-image-2` trả về một hình ảnh mỗi request. Hãy gửi nhiều request nếu bạn cần nhiều hình ảnh. Các model Grok Imagine chấp nhận từ 1 đến 10. Các model Seedream không hỗ trợ `n`; hãy dùng `sequential_image_generation`.
 </ParamField>
 
 <ParamField body="stream" type="boolean">
   Đặt thành `true` để nhận phản hồi SSE. Bỏ qua để nhận phản hồi đồng bộ.
+</ParamField>
+
+### Các trường cho model Seedream
+
+<ParamField body="image" type="string | array">
+  Hình ảnh cần chỉnh sửa hoặc hình ảnh tham chiếu, dưới dạng địa chỉ `https` công khai hoặc data URL. `seedream-5-0-pro` nhận tối đa 10, `seedream-5-0` và `seedream-4-5` nhận tối đa 14.
+</ParamField>
+
+<ParamField body="watermark" type="boolean">
+  Đặt thành `false` để nhận hình ảnh không có dòng chữ "AI-generated" ở góc.
+</ParamField>
+
+<ParamField body="sequential_image_generation" type="string">
+  `"auto"` tạo một bộ hình ảnh liên quan với nhau. `"disabled"` tạo một hình ảnh. Chỉ dành cho `seedream-5-0` và `seedream-4-5`.
+</ParamField>
+
+<ParamField body="sequential_image_generation_options" type="object">
+  `max_images`, từ 1 đến 15, là số hình ảnh tối đa trong bộ. Tổng số hình ảnh tham chiếu và kết quả không được quá 15.
+</ParamField>
+
+<ParamField body="optimize_prompt_options" type="object">
+  `mode` đặt cách model viết lại prompt của bạn: `"standard"` hoặc `"fast"`. `seedream-5-0` và `seedream-4-5` chỉ chấp nhận `"standard"`.
+</ParamField>
+
+### Các trường cho model Grok Imagine
+
+<ParamField body="aspect_ratio" type="string">
+  Tỷ lệ khung hình, chẳng hạn như `"1:1"`, `"16:9"`, `"9:16"` hoặc `"auto"`.
+</ParamField>
+
+<ParamField body="resolution" type="string">
+  `"1k"` hoặc `"2k"`.
 </ParamField>
 
 ### Ví dụ request
@@ -133,7 +169,7 @@ curl https://router.flatkey.ai/v1/images/generations \
 
 ## Chỉnh sửa hình ảnh
 
-`/v1/images/edits` chấp nhận hình ảnh đầu vào và hướng dẫn chỉnh sửa dưới dạng `multipart/form-data`.
+`/v1/images/edits` chấp nhận hình ảnh đầu vào và hướng dẫn chỉnh sửa dưới dạng `multipart/form-data`. Dùng endpoint này với các model GPT Image và Grok Imagine. Các model Seedream không dùng endpoint này: hãy gửi hình ảnh trong `image` đến `/v1/images/generations`.
 
 ### Endpoint
 
@@ -152,12 +188,13 @@ POST https://router.flatkey.ai/v1/images/edits
 
 | Trường | Kiểu | Bắt buộc | Mô tả |
 |---|---|---|---|
-| `model` | string | Có | ID model hình ảnh được cung cấp bởi dịch vụ Flatkey của bạn, chẳng hạn như `gpt-image-2`. |
+| `model` | string | Có | ID model hình ảnh, chẳng hạn như `gpt-image-2.6-flare`. |
 | `prompt` | string | Có | Hướng dẫn mô tả cách chỉnh sửa hình ảnh. |
 | `image` | file | Có | Hình ảnh đầu vào ở định dạng PNG, JPEG, hoặc WebP. Đối với nhiều hình ảnh, sử dụng `image[]` hoặc các trường có chỉ số như `image[0]` và `image[1]`. |
-| `mask` | file | Không | Mặt nạ cho inpainting. Các vùng trong suốt xác định khu vực cần vẽ lại. |
+| `mask` | file | Không | Mặt nạ cho inpainting. Các vùng trong suốt xác định khu vực cần vẽ lại. Các model Grok Imagine không hỗ trợ mặt nạ. |
 | `size` | string | Không | Kích thước đầu ra. Các giá trị được hỗ trợ phụ thuộc vào model. |
 | `quality` | string | Không | Chất lượng đầu ra: `low`, `medium`, hoặc `high`. |
+| `temp_url` | boolean | Không | Chỉ dành cho các model GPT Image. Đặt thành `true` để nhận liên kết thay vì dữ liệu base64. |
 | `stream` | boolean | Không | Đặt thành `true` để nhận phản hồi SSE. |
 
 ### Ví dụ request
@@ -179,7 +216,7 @@ Trường `mask` là tùy chọn. Bỏ qua nó để chỉnh sửa toàn bộ h�
 
 ## Phản hồi
 
-Các request tạo và chỉnh sửa đồng bộ đều trả về cùng một cấu trúc phản hồi. Flatkey trả về hình ảnh dưới dạng dữ liệu base64; nó không cung cấp URL hình ảnh được lưu trữ cho `gpt-image-2`.
+Các request tạo và chỉnh sửa đồng bộ đều trả về cùng một cấu trúc phản hồi. Tùy theo model và request, hình ảnh được trả về dưới dạng dữ liệu base64 trong `b64_json` hoặc dưới dạng liên kết trong `url`.
 
 ```json
 {
@@ -189,6 +226,22 @@ Các request tạo và chỉnh sửa đồng bộ đều trả về cùng một 
       "b64_json": "iVBORw0KGgoAAA...",
       "revised_prompt": "Add a small yellow five-pointed star in the center...",
       "url": ""
+    }
+  ]
+}
+```
+
+Phản hồi có liên kết:
+
+```json
+{
+  "created": 1710000000,
+  "data": [
+    {
+      "url": "https://img.flatkey.ai/...",
+      "size": "2048x2048",
+      "expiresAt": 1710043200,
+      "expiresIn": 43200
     }
   ]
 }
@@ -205,11 +258,14 @@ Các request tạo và chỉnh sửa đồng bộ đều trả về cùng một 
   <Expandable title="đối tượng hình ảnh">
     <ResponseField name="b64_json" type="string">Dữ liệu hình ảnh được mã hóa Base64.</ResponseField>
     <ResponseField name="revised_prompt" type="string">Prompt thực tế được model sử dụng sau khi viết lại.</ResponseField>
-    <ResponseField name="url" type="string">Trống đối với `gpt-image-2`; URL được lưu trữ không được cung cấp.</ResponseField>
+    <ResponseField name="url" type="string">Liên kết đến hình ảnh. Trống nếu hình ảnh nằm trong `b64_json`.</ResponseField>
+    <ResponseField name="size" type="string">Chiều rộng và chiều cao tính bằng pixel. Chỉ có ở các model Seedream.</ResponseField>
+    <ResponseField name="expiresAt" type="integer">Dấu thời gian Unix khi liên kết ngừng hoạt động.</ResponseField>
+    <ResponseField name="expiresIn" type="integer">Thời hạn của liên kết tính bằng giây, ví dụ `43200` cho 12 giờ.</ResponseField>
   </Expandable>
 </ResponseField>
 
-Đối với các thao tác chỉnh sửa, hình ảnh đầu vào cũng được tính vào mức sử dụng model, vì vậy một lần chỉnh sửa thường tiêu tốn nhiều mức sử dụng hơn so với tạo hình ảnh chỉ từ văn bản.
+Đối với các thao tác chỉnh sửa bằng model GPT Image, hình ảnh đầu vào cũng được tính vào mức sử dụng model, vì vậy một lần chỉnh sửa thường tiêu tốn nhiều mức sử dụng hơn so với tạo hình ảnh chỉ từ văn bản. Với các model Seedream, bạn trả tiền cho mỗi hình ảnh hoàn thành; xem [Bạn trả tiền cho những gì](/vi/guides/image-generation#bạn-trả-tiền-cho-những-gì).
 
 ## Streaming
 
@@ -219,6 +275,10 @@ Các request tạo và chỉnh sửa đồng bộ đều trả về cùng một 
 |---|---|
 | `image_generation.completed` | Tạo hình ảnh đã hoàn thành. |
 | `image_edit.completed` | Chỉnh sửa hình ảnh đã hoàn thành. |
+| `image_generation.partial_succeeded` | Model Seedream: một hình ảnh đã sẵn sàng. `image_index` là vị trí của hình ảnh, bắt đầu từ 0. |
+| `image_generation.partial_failed` | Model Seedream: một hình ảnh bị lỗi. |
 | `[DONE]` | Luồng đã kết thúc. |
 
-Hỗ trợ streaming có thể phụ thuộc vào model và kênh được chọn. Đối với các request chất lượng cao đồng bộ, hãy cấu hình thời gian chờ client ít nhất 150 giây.
+Với các model Seedream, mỗi hình ảnh đến trong một sự kiện `image_generation.partial_succeeded` riêng. Sự kiện cuối cùng `image_generation.completed` chứa mức sử dụng nhưng không chứa hình ảnh.
+
+Không phải model nào cũng hỗ trợ streaming. Đối với các request chất lượng cao đồng bộ, hãy cấu hình thời gian chờ client ít nhất 150 giây. Một bộ hình ảnh có thể mất nhiều thời gian hơn.

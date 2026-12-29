@@ -4,7 +4,7 @@ sidebarTitle: "Images API"
 description: "Generate or edit images through the OpenAI Images-compatible /v1/images/generations and /v1/images/edits endpoints."
 ---
 
-Use `/v1/images/generations` to generate an image from a text prompt and `/v1/images/edits` to edit an input image. Both endpoints use OpenAI Images-compatible request shapes. Available operations depend on the model and channel exposed by your Flatkey service.
+Use `/v1/images/generations` to generate an image from a text prompt and `/v1/images/edits` to edit an input image. Both endpoints use OpenAI Images-compatible request shapes. Not every model supports every field. Seedream models use `/v1/images/generations` for edits too.
 
 <Warning>
   Gemini image models use the native Gemini `generateContent` endpoint and cannot be called through these OpenAI Images endpoints. See the [Gemini image model guide](/guides/image-generation#use-gemini-image-models).
@@ -28,7 +28,7 @@ POST https://router.flatkey.ai/v1/images/generations
 ### JSON body parameters
 
 <ParamField body="model" type="string" required>
-  Image model ID exposed by your Flatkey service, such as `"gpt-image-2"`.
+  Image model ID, such as `"gpt-image-2.6-flare"` or `"seedream-5-0"`.
 </ParamField>
 
 <ParamField body="prompt" type="string" required>
@@ -36,11 +36,11 @@ POST https://router.flatkey.ai/v1/images/generations
 </ParamField>
 
 <ParamField body="size" type="string">
-  Output dimensions, such as `"1024x1024"`. Supported values depend on the model.
+  Output dimensions, such as `"1024x1024"`. Supported values depend on the model. For Seedream models, see [Choose a size](/guides/image-generation#choose-a-size). Grok Imagine models use `aspect_ratio` and `resolution` instead.
 </ParamField>
 
 <ParamField body="quality" type="string">
-  Output quality: `"low"`, `"medium"`, or `"high"`. If omitted, the upstream default is used. Higher quality increases latency and usage.
+  Output quality: `"low"`, `"medium"`, or `"high"`. If omitted, the default of the model is used. Higher quality increases latency and usage. Seedream models ignore this field.
 </ParamField>
 
 <ParamField body="background" type="string">
@@ -60,15 +60,51 @@ POST https://router.flatkey.ai/v1/images/generations
 </ParamField>
 
 <ParamField body="response_format" type="string">
-  `gpt-image-2` results are returned in `data[].b64_json`. Hosted image URLs are not provided, and `response_format: "url"` is unsupported.
+  GPT Image models return base64 data in `data[].b64_json`; to receive a link, use `temp_url`. Seedream and Grok Imagine models accept `"url"` or `"b64_json"`. If you leave it out, Seedream models return a link.
+</ParamField>
+
+<ParamField body="temp_url" type="boolean">
+  GPT Image models only. Set to `true` to receive a link in `data[].url` instead of base64 data. The link works for 12 hours without an API key. If Flatkey can't store the image, the response contains `b64_json` instead.
 </ParamField>
 
 <ParamField body="n" type="integer">
-  Requested image count. `gpt-image-2` currently returns one image per request because its upstream image tool does not accept `n`. Send multiple requests if you need multiple images.
+  Requested image count. `gpt-image-2` returns one image per request. Send multiple requests if you need multiple images. Grok Imagine models accept 1 to 10. Seedream models don't support `n`; use `sequential_image_generation` instead.
 </ParamField>
 
 <ParamField body="stream" type="boolean">
   Set to `true` to receive an SSE response. Omit it for a synchronous response.
+</ParamField>
+
+### Fields for Seedream models
+
+<ParamField body="image" type="string | array">
+  Image to edit or reference images, as public `https` addresses or data URLs. `seedream-5-0-pro` accepts up to 10, `seedream-5-0` and `seedream-4-5` up to 14.
+</ParamField>
+
+<ParamField body="watermark" type="boolean">
+  Set to `false` to receive the image without the words "AI-generated" in a corner.
+</ParamField>
+
+<ParamField body="sequential_image_generation" type="string">
+  `"auto"` creates a set of related images. `"disabled"` creates one image. Only for `seedream-5-0` and `seedream-4-5`.
+</ParamField>
+
+<ParamField body="sequential_image_generation_options" type="object">
+  `max_images`, from 1 to 15, is the highest number of images in the set. References and results together can't be more than 15.
+</ParamField>
+
+<ParamField body="optimize_prompt_options" type="object">
+  `mode` sets how the model rewrites your prompt: `"standard"` or `"fast"`. `seedream-5-0` and `seedream-4-5` accept only `"standard"`.
+</ParamField>
+
+### Fields for Grok Imagine models
+
+<ParamField body="aspect_ratio" type="string">
+  Shape of the image, such as `"1:1"`, `"16:9"`, `"9:16"`, or `"auto"`.
+</ParamField>
+
+<ParamField body="resolution" type="string">
+  `"1k"` or `"2k"`.
 </ParamField>
 
 ### Example requests
@@ -133,7 +169,7 @@ curl https://router.flatkey.ai/v1/images/generations \
 
 ## Edit an image
 
-`/v1/images/edits` accepts an input image and editing instructions as `multipart/form-data`.
+`/v1/images/edits` accepts an input image and editing instructions as `multipart/form-data`. Use it with GPT Image and Grok Imagine models. Seedream models don't use this endpoint: send the image in `image` to `/v1/images/generations`.
 
 ### Endpoint
 
@@ -152,12 +188,13 @@ POST https://router.flatkey.ai/v1/images/edits
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `model` | string | Yes | Image model ID exposed by your Flatkey service, such as `gpt-image-2`. |
+| `model` | string | Yes | Image model ID, such as `gpt-image-2.6-flare`. |
 | `prompt` | string | Yes | Instructions describing how to edit the image. |
 | `image` | file | Yes | Input image in PNG, JPEG, or WebP format. For multiple images, use `image[]` or indexed fields such as `image[0]` and `image[1]`. |
-| `mask` | file | No | Mask for inpainting. Transparent areas identify the regions to redraw. |
+| `mask` | file | No | Mask for inpainting. Transparent areas identify the regions to redraw. Grok Imagine models don't support a mask. |
 | `size` | string | No | Output dimensions. Supported values depend on the model. |
 | `quality` | string | No | Output quality: `low`, `medium`, or `high`. |
+| `temp_url` | boolean | No | GPT Image models only. Set to `true` to receive a link instead of base64 data. |
 | `stream` | boolean | No | Set to `true` to receive an SSE response. |
 
 ### Example request
@@ -179,7 +216,7 @@ The `mask` field is optional. Omit it to edit the whole image based on the promp
 
 ## Response
 
-Synchronous generation and editing requests return the same response shape. Flatkey returns the image as base64 data; it does not provide a hosted image URL for `gpt-image-2`.
+Synchronous generation and editing requests return the same response shape. Depending on the model and the request, the image arrives as base64 data in `b64_json` or as a link in `url`.
 
 ```json
 {
@@ -189,6 +226,22 @@ Synchronous generation and editing requests return the same response shape. Flat
       "b64_json": "iVBORw0KGgoAAA...",
       "revised_prompt": "Add a small yellow five-pointed star in the center...",
       "url": ""
+    }
+  ]
+}
+```
+
+A response with a link:
+
+```json
+{
+  "created": 1710000000,
+  "data": [
+    {
+      "url": "https://img.flatkey.ai/...",
+      "size": "2048x2048",
+      "expiresAt": 1710043200,
+      "expiresIn": 43200
     }
   ]
 }
@@ -205,11 +258,14 @@ Synchronous generation and editing requests return the same response shape. Flat
   <Expandable title="image object">
     <ResponseField name="b64_json" type="string">Base64-encoded image data.</ResponseField>
     <ResponseField name="revised_prompt" type="string">The prompt actually used by the model after rewriting.</ResponseField>
-    <ResponseField name="url" type="string">Empty for `gpt-image-2`; hosted URLs are not provided.</ResponseField>
+    <ResponseField name="url" type="string">Link to the image. Empty if the image is in `b64_json`.</ResponseField>
+    <ResponseField name="size" type="string">Width and height in pixels. Only for Seedream models.</ResponseField>
+    <ResponseField name="expiresAt" type="integer">Unix timestamp of when the link stops working.</ResponseField>
+    <ResponseField name="expiresIn" type="integer">Lifetime of the link in seconds, for example `43200` for 12 hours.</ResponseField>
   </Expandable>
 </ResponseField>
 
-For edits, the input image also counts toward model usage, so an edit typically consumes more usage than text-only image generation.
+For edits with GPT Image models, the input image also counts toward model usage, so an edit typically consumes more usage than text-only image generation. With Seedream models, you pay for each finished image; see [What you pay for](/guides/image-generation#what-you-pay-for).
 
 ## Streaming
 
@@ -219,6 +275,10 @@ Set `stream` to `true` in a generation JSON body or add `-F "stream=true"` to an
 |---|---|
 | `image_generation.completed` | Image generation completed. |
 | `image_edit.completed` | Image editing completed. |
+| `image_generation.partial_succeeded` | Seedream models: one image is ready. `image_index` is its position, starting at 0. |
+| `image_generation.partial_failed` | Seedream models: one image failed. |
 | `[DONE]` | The stream has ended. |
 
-Streaming support can depend on the selected model and channel. For synchronous high-quality requests, configure a client timeout of at least 150 seconds.
+With Seedream models, each image arrives in its own `image_generation.partial_succeeded` event. The final `image_generation.completed` event contains the usage but no image.
+
+Not every model supports streaming. For synchronous high-quality requests, configure a client timeout of at least 150 seconds. A set of images can take longer.
