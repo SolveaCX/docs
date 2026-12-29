@@ -4,7 +4,7 @@ sidebarTitle: "Images API"
 description: "Generieren oder bearbeiten Sie Bilder über die mit OpenAI Images kompatiblen Endpunkte /v1/images/generations und /v1/images/edits."
 ---
 
-Verwenden Sie `/v1/images/generations`, um ein Bild aus einer Textbeschreibung zu generieren, und `/v1/images/edits`, um ein vorhandenes Bild zu bearbeiten. Beide Endpunkte verwenden mit OpenAI Images kompatible Anforderungsformate. Welche Operationen verfügbar sind, hängt vom Modell und dem von Ihrem Flatkey-Dienst bereitgestellten Kanal ab.
+Verwenden Sie `/v1/images/generations`, um ein Bild aus einer Textbeschreibung zu generieren, und `/v1/images/edits`, um ein vorhandenes Bild zu bearbeiten. Beide Endpunkte verwenden mit OpenAI Images kompatible Anforderungsformate. Nicht jedes Modell unterstützt jedes Feld. Seedream-Modelle verwenden `/v1/images/generations` auch für Bearbeitungen.
 
 <Warning>
   Gemini-Bildmodelle verwenden den nativen Gemini-Endpunkt `generateContent` und können nicht über diese OpenAI-Images-Endpunkte aufgerufen werden. Weitere Informationen finden Sie im [Leitfaden für Gemini-Bildmodelle](/de/guides/image-generation#gemini-bildmodelle-verwenden).
@@ -28,7 +28,7 @@ POST https://router.flatkey.ai/v1/images/generations
 ### JSON-Body-Parameter
 
 <ParamField body="model" type="string" required>
-  ID des Bildmodells, das von Ihrem Flatkey-Dienst bereitgestellt wird, z. B. `"gpt-image-2"`.
+  ID des Bildmodells, z. B. `"gpt-image-2.6-flare"` oder `"seedream-5-0"`.
 </ParamField>
 
 <ParamField body="prompt" type="string" required>
@@ -36,11 +36,11 @@ POST https://router.flatkey.ai/v1/images/generations
 </ParamField>
 
 <ParamField body="size" type="string">
-  Ausgabeabmessungen, z. B. `"1024x1024"`. Unterstützte Werte hängen vom Modell ab.
+  Ausgabeabmessungen, z. B. `"1024x1024"`. Unterstützte Werte hängen vom Modell ab. Für Seedream-Modelle siehe [Eine Größe wählen](/de/guides/image-generation#eine-größe-wählen). Grok-Imagine-Modelle verwenden stattdessen `aspect_ratio` und `resolution`.
 </ParamField>
 
 <ParamField body="quality" type="string">
-  Ausgabequalität: `"low"`, `"medium"` oder `"high"`. Wird dieser Parameter weggelassen, wird der Standard des vorgelagerten Dienstes verwendet. Höhere Qualität erhöht die Latenz und den Verbrauch.
+  Ausgabequalität: `"low"`, `"medium"` oder `"high"`. Wird dieser Parameter weggelassen, gilt der Standard des Modells. Höhere Qualität erhöht die Latenz und den Verbrauch. Seedream-Modelle ignorieren dieses Feld.
 </ParamField>
 
 <ParamField body="background" type="string">
@@ -60,15 +60,51 @@ POST https://router.flatkey.ai/v1/images/generations
 </ParamField>
 
 <ParamField body="response_format" type="string">
-  `gpt-image-2`-Ergebnisse werden in `data[].b64_json` zurückgegeben. Gehostete Bild-URLs werden nicht bereitgestellt, und `response_format: "url"` wird nicht unterstützt.
+  GPT-Image-Modelle geben Base64-Daten in `data[].b64_json` zurück; für einen Link verwenden Sie `temp_url`. Seedream- und Grok-Imagine-Modelle akzeptieren `"url"` oder `"b64_json"`. Ohne dieses Feld geben Seedream-Modelle einen Link zurück.
+</ParamField>
+
+<ParamField body="temp_url" type="boolean">
+  Nur für GPT-Image-Modelle. Setzen Sie den Wert auf `true`, um einen Link in `data[].url` statt Base64-Daten zu erhalten. Der Link funktioniert 12 Stunden lang ohne API-Schlüssel. Kann Flatkey das Bild nicht ablegen, enthält die Antwort statt des Links `b64_json`.
 </ParamField>
 
 <ParamField body="n" type="integer">
-  Gewünschte Anzahl von Bildern. `gpt-image-2` gibt derzeit ein Bild pro Anfrage zurück, da das vorgelagerte Bildwerkzeug `n` nicht akzeptiert. Senden Sie mehrere Anfragen, wenn Sie mehrere Bilder benötigen.
+  Gewünschte Anzahl von Bildern. `gpt-image-2` gibt ein Bild pro Anfrage zurück. Senden Sie mehrere Anfragen, wenn Sie mehrere Bilder benötigen. Grok-Imagine-Modelle akzeptieren 1 bis 10. Seedream-Modelle unterstützen `n` nicht; verwenden Sie stattdessen `sequential_image_generation`.
 </ParamField>
 
 <ParamField body="stream" type="boolean">
   Auf `true` setzen, um eine SSE-Antwort zu erhalten. Weglassen für eine synchrone Antwort.
+</ParamField>
+
+### Felder für Seedream-Modelle
+
+<ParamField body="image" type="string | array">
+  Zu bearbeitendes Bild oder Referenzbilder, als öffentliche `https`-Adressen oder Daten-URLs. `seedream-5-0-pro` akzeptiert bis zu 10, `seedream-5-0` und `seedream-4-5` bis zu 14.
+</ParamField>
+
+<ParamField body="watermark" type="boolean">
+  Setzen Sie den Wert auf `false`, um das Bild ohne die Wörter „AI-generated“ in einer Ecke zu erhalten.
+</ParamField>
+
+<ParamField body="sequential_image_generation" type="string">
+  `"auto"` erstellt eine Serie zusammengehöriger Bilder. `"disabled"` erstellt ein einzelnes Bild. Nur für `seedream-5-0` und `seedream-4-5`.
+</ParamField>
+
+<ParamField body="sequential_image_generation_options" type="object">
+  `max_images`, von 1 bis 15, ist die Höchstzahl der Bilder in der Serie. Referenzen und Ergebnisse dürfen zusammen nicht mehr als 15 sein.
+</ParamField>
+
+<ParamField body="optimize_prompt_options" type="object">
+  `mode` legt fest, wie das Modell Ihren Prompt umschreibt: `"standard"` oder `"fast"`. `seedream-5-0` und `seedream-4-5` akzeptieren nur `"standard"`.
+</ParamField>
+
+### Felder für Grok-Imagine-Modelle
+
+<ParamField body="aspect_ratio" type="string">
+  Format des Bildes, z. B. `"1:1"`, `"16:9"`, `"9:16"` oder `"auto"`.
+</ParamField>
+
+<ParamField body="resolution" type="string">
+  `"1k"` oder `"2k"`.
 </ParamField>
 
 ### Beispielanfragen
@@ -133,7 +169,7 @@ curl https://router.flatkey.ai/v1/images/generations \
 
 ## Bild bearbeiten
 
-`/v1/images/edits` akzeptiert ein Eingabebild und Bearbeitungsanweisungen als `multipart/form-data`.
+`/v1/images/edits` akzeptiert ein Eingabebild und Bearbeitungsanweisungen als `multipart/form-data`. Verwenden Sie diesen Endpunkt mit GPT-Image- und Grok-Imagine-Modellen. Seedream-Modelle verwenden ihn nicht: Senden Sie das Bild in `image` an `/v1/images/generations`.
 
 ### Endpunkt
 
@@ -152,12 +188,13 @@ POST https://router.flatkey.ai/v1/images/edits
 
 | Feld | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
-| `model` | string | Ja | ID des Bildmodells, das von Ihrem Flatkey-Dienst bereitgestellt wird, z. B. `gpt-image-2`. |
+| `model` | string | Ja | ID des Bildmodells, z. B. `gpt-image-2.6-flare`. |
 | `prompt` | string | Ja | Anweisungen, die beschreiben, wie das Bild bearbeitet werden soll. |
 | `image` | file | Ja | Eingabebild im PNG-, JPEG- oder WebP-Format. Für mehrere Bilder verwenden Sie `image[]` oder indizierte Felder wie `image[0]` und `image[1]`. |
-| `mask` | file | Nein | Maske für Inpainting. Transparente Bereiche kennzeichnen die Regionen, die neu gezeichnet werden sollen. |
+| `mask` | file | Nein | Maske für Inpainting. Transparente Bereiche kennzeichnen die Regionen, die neu gezeichnet werden sollen. Grok-Imagine-Modelle unterstützen keine Maske. |
 | `size` | string | Nein | Ausgabeabmessungen. Unterstützte Werte hängen vom Modell ab. |
 | `quality` | string | Nein | Ausgabequalität: `low`, `medium` oder `high`. |
+| `temp_url` | boolean | Nein | Nur für GPT-Image-Modelle. Setzen Sie den Wert auf `true`, um einen Link statt Base64-Daten zu erhalten. |
 | `stream` | boolean | Nein | Auf `true` setzen, um eine SSE-Antwort zu erhalten. |
 
 ### Beispielanfrage
@@ -179,7 +216,7 @@ Das Feld `mask` ist optional. Lassen Sie es weg, um das gesamte Bild anhand des 
 
 ## Antwort
 
-Synchrone Generierungs- und Bearbeitungsanfragen geben dasselbe Antwortformat zurück. Flatkey gibt das Bild als Base64-Daten zurück; für `gpt-image-2` wird keine gehostete Bild-URL bereitgestellt.
+Synchrone Generierungs- und Bearbeitungsanfragen geben dasselbe Antwortformat zurück. Je nach Modell und Anfrage kommt das Bild als Base64-Daten in `b64_json` oder als Link in `url`.
 
 ```json
 {
@@ -194,10 +231,26 @@ Synchrone Generierungs- und Bearbeitungsanfragen geben dasselbe Antwortformat zu
 }
 ```
 
+Eine Antwort mit Link:
+
+```json
+{
+  "created": 1710000000,
+  "data": [
+    {
+      "url": "https://img.flatkey.ai/...",
+      "size": "2048x2048",
+      "expiresAt": 1710043200,
+      "expiresIn": 43200
+    }
+  ]
+}
+```
+
 ### Antwortfelder
 
 <ResponseField name="created" type="integer">
-  Unix-Zeitstempel des Anfragezeitpunkts.
+  Unix-Zeitstempel, zu dem die Anfrage abgeschlossen wurde.
 </ResponseField>
 
 <ResponseField name="data" type="array">
@@ -205,11 +258,14 @@ Synchrone Generierungs- und Bearbeitungsanfragen geben dasselbe Antwortformat zu
   <Expandable title="Bildobjekt">
     <ResponseField name="b64_json" type="string">Base64-kodierte Bilddaten.</ResponseField>
     <ResponseField name="revised_prompt" type="string">Der vom Modell nach der Überarbeitung tatsächlich verwendete Prompt.</ResponseField>
-    <ResponseField name="url" type="string">Leer für `gpt-image-2`; gehostete URLs werden nicht bereitgestellt.</ResponseField>
+    <ResponseField name="url" type="string">Link zum Bild. Leer, wenn das Bild in `b64_json` steht.</ResponseField>
+    <ResponseField name="size" type="string">Breite und Höhe in Pixeln. Nur bei Seedream-Modellen.</ResponseField>
+    <ResponseField name="expiresAt" type="integer">Unix-Zeitstempel, ab dem der Link nicht mehr funktioniert.</ResponseField>
+    <ResponseField name="expiresIn" type="integer">Gültigkeitsdauer des Links in Sekunden, zum Beispiel `43200` für 12 Stunden.</ResponseField>
   </Expandable>
 </ResponseField>
 
-Bei Bearbeitungen wird auch das Eingabebild auf den Modellverbrauch angerechnet, sodass eine Bearbeitung typischerweise mehr Verbrauch verursacht als eine reine Textgenerierung.
+Bei Bearbeitungen mit GPT-Image-Modellen wird auch das Eingabebild auf den Modellverbrauch angerechnet, sodass eine Bearbeitung typischerweise mehr Verbrauch verursacht als eine reine Textgenerierung. Bei Seedream-Modellen bezahlen Sie jedes fertige Bild; siehe [Wofür Sie bezahlen](/de/guides/image-generation#wofür-sie-bezahlen).
 
 ## Streaming
 
@@ -219,6 +275,10 @@ Setzen Sie `stream` auf `true` im JSON-Body einer Generierungsanfrage oder füge
 |---|---|
 | `image_generation.completed` | Bildgenerierung abgeschlossen. |
 | `image_edit.completed` | Bildbearbeitung abgeschlossen. |
+| `image_generation.partial_succeeded` | Seedream-Modelle: Ein Bild ist fertig. `image_index` ist seine Position, beginnend bei 0. |
+| `image_generation.partial_failed` | Seedream-Modelle: Ein Bild ist fehlgeschlagen. |
 | `[DONE]` | Der Stream wurde beendet. |
 
-Die Streaming-Unterstützung kann vom ausgewählten Modell und Kanal abhängen. Für synchrone Anfragen mit hoher Qualität konfigurieren Sie ein Client-Timeout von mindestens 150 Sekunden.
+Bei Seedream-Modellen kommt jedes Bild in einem eigenen Ereignis `image_generation.partial_succeeded`. Das letzte Ereignis `image_generation.completed` enthält den Verbrauch, aber kein Bild.
+
+Nicht jedes Modell unterstützt Streaming. Für synchrone Anfragen mit hoher Qualität konfigurieren Sie ein Client-Timeout von mindestens 150 Sekunden. Eine Bilderserie kann länger dauern.

@@ -1,10 +1,10 @@
 ---
-title: "通过 Flatkey 使用 GPT 和 Gemini 模型生成和编辑图片"
+title: "通过 Flatkey 使用 GPT、Seedream 和 Gemini 模型生成和编辑图片"
 sidebarTitle: "图片生成与编辑"
-description: "通过 Flatkey 使用 gpt-image-2 和 Gemini 图片模型生成和编辑图片，包含兼容 OpenAI Images API 与 Gemini 原生 API 的示例。"
+description: "通过 Flatkey 使用 GPT Image、Seedream、Grok Imagine 和 Gemini 模型生成和编辑图片，包含兼容 OpenAI Images API 与 Gemini 原生 API 的示例。"
 ---
 
-Flatkey 提供两类图片 API。`gpt-image-2` 使用兼容 OpenAI Images API 的 `/v1/images/generations` 和 `/v1/images/edits` 端点；Gemini 图片模型使用 Gemini 原生 `generateContent` 端点。
+Flatkey 提供两类图片 API。GPT Image 和 Grok Imagine 模型使用兼容 OpenAI Images API 的 `/v1/images/generations` 和 `/v1/images/edits` 端点；Seedream 模型生成新图片和编辑图片都使用 `/v1/images/generations`；Gemini 图片模型使用 Gemini 原生 `generateContent` 端点。
 
 <Warning>
   Gemini 图片模型不能通过 OpenAI Images SDK、`/v1/images/generations` 或 `/v1/images/edits` 调用。请使用本页的 Gemini 原生 API 示例，否则可能收到 `get_channel_failed` 错误。
@@ -17,6 +17,11 @@ Flatkey 提供两类图片 API。`gpt-image-2` 使用兼容 OpenAI Images API �
 | `gpt-image-2.6-flare` | OpenAI Images API |
 | `gpt-image-2.6-sunburst` | OpenAI Images API |
 | `gpt-image-2` | OpenAI Images API |
+| `seedream-5-0-pro` | OpenAI Images API（仅 `/v1/images/generations`） |
+| `seedream-5-0` | OpenAI Images API（仅 `/v1/images/generations`） |
+| `seedream-5-0-flash` | OpenAI Images API（仅 `/v1/images/generations`） |
+| `seedream-4-5` | OpenAI Images API（仅 `/v1/images/generations`） |
+| `grok-imagine-image-2.0` | OpenAI Images API |
 | `gemini-nano-banana-3` | Gemini 原生 API |
 | `gemini-3-pro-image` | Gemini 原生 API |
 | `gemini-2.5-flash-image` | Gemini 原生 API |
@@ -26,6 +31,8 @@ Flatkey 提供两类图片 API。`gpt-image-2` 使用兼容 OpenAI Images API �
 完整模型列表和最新价格请参阅[模型目录](https://flatkey.ai/models)。
 
 OpenAI 将于 2027 年 2 月 10 日停用 `gpt-image-2`。新项目请改用 `gpt-image-2.6-flare`，请求格式相同。
+
+`grok-imagine-image-2.0` 使用 `aspect_ratio`（例如 `16:9`）和 `resolution`（`1k` 或 `2k`）代替 `size`，不支持 `mask`。
 
 ## 使用 gpt-image-2
 
@@ -89,7 +96,7 @@ curl https://router.flatkey.ai/v1/images/generations \
   }'
 ```
 
-该端点在 `data[0].b64_json` 中返回生成结果；`gpt-image-2` 不提供托管图片 URL。完整字段请参阅[图片 API 参考](/zh/api-reference/image-generation#生成图片)。
+该端点在 `data[0].b64_json` 中返回生成结果。完整字段请参阅[图片 API 参考](/zh/api-reference/image-generation#生成图片)。
 
 ### 使用 curl 编辑图片
 
@@ -105,6 +112,151 @@ curl https://router.flatkey.ai/v1/images/edits \
 ```
 
 `image` 支持 PNG、JPEG 和 WebP。省略 `mask` 时会根据提示词编辑整张图片；提供 `mask` 时，蒙版的透明区域是需要重绘的区域。编辑结果位于响应的 `data[0].b64_json` 中。完整字段请参阅[编辑图片 API 参考](/zh/api-reference/image-generation#编辑图片)。
+
+### 获取链接而不是图片数据
+
+GPT Image 模型以 Base64 数据返回图片。如果你的工具更适合使用链接，请在请求中添加 `temp_url`：
+
+```bash
+curl https://router.flatkey.ai/v1/images/generations \
+  -H "Authorization: Bearer $FLATKEY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "gpt-image-2.6-flare",
+    "prompt": "A ceramic cup on a wooden table, soft morning light",
+    "size": "1024x1024",
+    "temp_url": true
+  }'
+```
+
+链接位于 `data[0].url`。编辑图片时，请添加 `-F "temp_url=true"`。链接在 12 小时内有效，打开时不需要 API 密钥，因此任何拿到链接的人都能查看图片。如果需要保留更久，请保存图片。如果 Flatkey 无法存储图片，响应中会返回 `b64_json` 而不是链接。
+
+## 使用 Seedream 模型
+
+Seedream 模型可以生成最高 4096 x 4096 像素的图片、编辑图片，并在一次请求中接收多张参考图。以上任务都向 `/v1/images/generations` 发送 JSON 请求体。
+
+| 模型 | 尺寸名称 | 像素数（宽 x 高） | 参考图 |
+|---|---|---|---|
+| `seedream-5-0-pro` | `1K`, `1.5K`, `2K` | 921,600 至 4,624,220 | 最多 10 张 |
+| `seedream-5-0` | `2K`, `3K`, `4K` | 3,686,400 至 16,777,216 | 最多 14 张 |
+| `seedream-4-5` | `2K`, `4K` | 3,686,400 至 16,777,216 | 最多 14 张 |
+| `seedream-5-0-flash` | 无 | [见下文](#选择尺寸) | 支持 |
+
+### 使用 Seedream 生成图片
+
+<CodeGroup>
+```python python
+import os
+
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.environ["FLATKEY_API_KEY"],
+    base_url="https://router.flatkey.ai/v1",
+)
+
+response = client.images.generate(
+    model="seedream-5-0",
+    prompt="A ceramic cup on a wooden table, soft morning light",
+    size="2K",
+    extra_body={"watermark": False},
+)
+
+print(response.data[0].url)
+```
+```javascript node
+import OpenAI from "openai";
+
+const client = new OpenAI({
+  apiKey: process.env.FLATKEY_API_KEY,
+  baseURL: "https://router.flatkey.ai/v1",
+});
+
+const response = await client.images.generate({
+  model: "seedream-5-0",
+  prompt: "A ceramic cup on a wooden table, soft morning light",
+  size: "2K",
+  watermark: false,
+});
+
+console.log(response.data[0].url);
+```
+```bash curl
+curl https://router.flatkey.ai/v1/images/generations \
+  -H "Authorization: Bearer $FLATKEY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "seedream-5-0",
+    "prompt": "A ceramic cup on a wooden table, soft morning light",
+    "size": "2K",
+    "watermark": false
+  }'
+```
+</CodeGroup>
+
+图片链接位于 `data[0].url`，12 小时内有效，打开时不需要 API 密钥。如需 Base64 数据，请将 `response_format` 设为 `b64_json`。如果不设置 `watermark: false`，图片角落会带有“AI-generated”字样。
+
+### 选择尺寸
+
+`2K` 这样的尺寸名称决定分辨率，画面比例由模型选择。如需固定比例，请按“宽x高”发送像素值，例如 `2560x1440`：
+
+| 比例 | 2K 尺寸 |
+|---|---|
+| 1:1 | `2048x2048` |
+| 3:2 | `2496x1664` |
+| 2:3 | `1664x2496` |
+| 4:3 | `2304x1728` |
+| 3:4 | `1728x2304` |
+| 16:9 | `2560x1440` |
+| 9:16 | `1440x2560` |
+
+`4K` 将两个数字都乘以 2，`1K` 将两个数字都除以 2。`seedream-5-0` 和 `seedream-4-5` 不接受低于 3,686,400 像素的尺寸，因此 `1024x1024` 对它们来说太小。长边最多为短边的 16 倍。`seedream-5-0-flash` 没有尺寸名称：请使用表中的尺寸，或省略 `size`。
+
+### 编辑图片或使用参考图
+
+将图片放入 `image`，可以是公开的 `https` 地址，也可以是 data URL，例如 `data:image/png;base64,...`。多张图片请发送列表：
+
+```bash
+curl https://router.flatkey.ai/v1/images/generations \
+  -H "Authorization: Bearer $FLATKEY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "seedream-5-0",
+    "prompt": "Put the cup from the first image on the table in the second image",
+    "image": [
+      "https://example.com/cup.png",
+      "https://example.com/table.png"
+    ],
+    "size": "2K",
+    "watermark": false
+  }'
+```
+
+Seedream 模型不使用 `/v1/images/edits`，也不支持 `mask`。
+
+### 生成一组图片
+
+`seedream-5-0` 和 `seedream-4-5` 可以生成多张相互关联的图片，例如同一个故事的多个场景。在 `max_images` 中设置最大数量，并在提示词中说明需要几张图片：
+
+```bash
+curl https://router.flatkey.ai/v1/images/generations \
+  -H "Authorization: Bearer $FLATKEY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "seedream-5-0",
+    "prompt": "Three illustrations of the same orange cat in the same style: asleep on a sofa, watching birds at the window, playing with a ball of wool",
+    "size": "2K",
+    "sequential_image_generation": "auto",
+    "sequential_image_generation_options": { "max_images": 3 },
+    "watermark": false
+  }'
+```
+
+`max_images` 的取值范围为 1 到 15。参考图和结果的总数不能超过 15 张。生成一组图片比生成单张图片耗时更长。将 `stream` 设为 `true`，即可在每张图片完成后立即接收。Seedream 模型不支持 `n`。
+
+### 计费方式
+
+按完成的图片计费，因此一组图片的费用等于其中各张图片的费用之和。失败的图片不收费。使用 `seedream-5-0-pro` 时，超过 261 万像素的图片费用为两倍；从第二张参考图开始，每张会增加少量费用。价格请参阅[模型目录](https://flatkey.ai/models)。
 
 ## 使用 Gemini 图片模型
 
@@ -271,11 +423,20 @@ writeFileSync(`generated.${suffix}`, Buffer.from(image.data, "base64"));
 
 - `gpt-image-2` 生成图片使用 `/v1/images/generations`。
 - `gpt-image-2` 编辑图片使用 `/v1/images/edits`。
+- Seedream 模型生成和编辑图片都使用 `/v1/images/generations`。
 - Gemini 图片模型使用 `/v1beta/models/{model}:generateContent`。
 
 ### Gemini 响应中没有图片
 
 确认 `generationConfig.responseModalities` 包含 `"IMAGE"`，并检查响应中是否返回了错误或安全拦截信息。
+
+### 尺寸超出支持的分辨率
+
+`size is outside the supported resolutions` 表示该尺寸对 Seedream 模型来说太小、太大或过于狭长。请使用[选择尺寸](#选择尺寸)中的尺寸。
+
+### 图片被拦截
+
+`image blocked by content moderation`（代码 `prompt_blocked`）表示安全检查拒绝了提示词或图片。请修改提示词或更换参考图。被拦截的图片不收费。
 
 ## 编写有效的提示词
 

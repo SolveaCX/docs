@@ -1,10 +1,10 @@
 ---
-title: "FlatkeyでGPTおよびGeminiモデルを使って画像を生成・編集する"
+title: "FlatkeyでGPT、Seedream、Geminiモデルを使って画像を生成・編集する"
 sidebarTitle: "画像生成・編集"
-description: "OpenAI Images互換またはネイティブGemini APIを使用して、gpt-image-2およびGemini画像モデルでFlatkey経由で画像を生成・編集します。"
+description: "OpenAI Images互換APIまたはネイティブGemini APIを使用して、GPT Image、Seedream、Grok Imagine、GeminiのモデルでFlatkey経由で画像を生成・編集します。"
 ---
 
-Flatkeyは2つの画像APIファミリーを提供しています。`gpt-image-2`にはOpenAI互換の`/v1/images/generations`および`/v1/images/edits`エンドポイントを使用してください。Gemini画像モデルにはネイティブGeminiの`generateContent`エンドポイントを使用してください。
+Flatkeyは2つの画像APIファミリーを提供しています。GPT ImageとGrok ImagineのモデルにはOpenAI互換の`/v1/images/generations`および`/v1/images/edits`エンドポイントを使用してください。Seedreamモデルは、新しい画像の生成にも編集にも`/v1/images/generations`を使用します。Gemini画像モデルにはネイティブGeminiの`generateContent`エンドポイントを使用してください。
 
 <Warning>
   Gemini画像モデルをOpenAI Images SDK、`/v1/images/generations`、または`/v1/images/edits`で呼び出すことはできません。このページのネイティブGemini APIの例を使用してください。そうしないと、リクエストが`get_channel_failed`を返す可能性があります。
@@ -17,6 +17,11 @@ Flatkeyは2つの画像APIファミリーを提供しています。`gpt-image-2
 | `gpt-image-2.6-flare` | OpenAI Images API |
 | `gpt-image-2.6-sunburst` | OpenAI Images API |
 | `gpt-image-2` | OpenAI Images API |
+| `seedream-5-0-pro` | OpenAI Images API（`/v1/images/generations`のみ） |
+| `seedream-5-0` | OpenAI Images API（`/v1/images/generations`のみ） |
+| `seedream-5-0-flash` | OpenAI Images API（`/v1/images/generations`のみ） |
+| `seedream-4-5` | OpenAI Images API（`/v1/images/generations`のみ） |
+| `grok-imagine-image-2.0` | OpenAI Images API |
 | `gemini-nano-banana-3` | ネイティブGemini API |
 | `gemini-3-pro-image` | ネイティブGemini API |
 | `gemini-2.5-flash-image` | ネイティブGemini API |
@@ -26,6 +31,8 @@ Flatkeyは2つの画像APIファミリーを提供しています。`gpt-image-2
 完全なモデル一覧と最新の料金については[モデルディレクトリ](https://flatkey.ai/models)をご覧ください。
 
 OpenAIは2027年2月10日に`gpt-image-2`の提供を終了します。新しいプロジェクトでは、同じリクエストで`gpt-image-2.6-flare`を使用してください。
+
+`grok-imagine-image-2.0`では、`size`の代わりに`aspect_ratio`（例: `16:9`）と`resolution`（`1k`または`2k`）を使用します。`mask`はサポートされていません。
 
 ## gpt-image-2を使用する
 
@@ -89,7 +96,7 @@ curl https://router.flatkey.ai/v1/images/generations \
   }'
 ```
 
-このエンドポイントは生成された画像を`data[0].b64_json`で返します。`gpt-image-2`はホストされた画像URLを提供しません。すべてのフィールドについては[Images APIリファレンス](/ja/api-reference/image-generation#画像を生成する)を参照してください。
+このエンドポイントは生成された画像を`data[0].b64_json`で返します。すべてのフィールドについては[Images APIリファレンス](/ja/api-reference/image-generation#画像を生成する)を参照してください。
 
 ### curlで画像を編集する
 
@@ -105,6 +112,151 @@ curl https://router.flatkey.ai/v1/images/edits \
 ```
 
 `image`はPNG、JPEG、WebPをサポートしています。`mask`を省略すると、プロンプトに基づいて画像全体が編集されます。マスクが指定された場合、その透明な領域が再描画する領域を示します。編集された画像は`data[0].b64_json`で返されます。すべてのフィールドについては[編集APIリファレンス](/ja/api-reference/image-generation#画像を編集する)を参照してください。
+
+### 画像データの代わりにリンクを受け取る
+
+GPT Imageモデルは画像をbase64データで返します。リンクのほうが扱いやすいツールでは、リクエストに`temp_url`を追加してください。
+
+```bash
+curl https://router.flatkey.ai/v1/images/generations \
+  -H "Authorization: Bearer $FLATKEY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "gpt-image-2.6-flare",
+    "prompt": "A ceramic cup on a wooden table, soft morning light",
+    "size": "1024x1024",
+    "temp_url": true
+  }'
+```
+
+リンクは`data[0].url`に入ります。編集の場合は`-F "temp_url=true"`を追加してください。リンクはAPIキーなしで12時間有効なため、リンクを知っている人は誰でも画像を開けます。それ以降も必要な画像は保存してください。Flatkeyが画像を保管できなかった場合、レスポンスにはリンクの代わりに`b64_json`が含まれます。
+
+## Seedreamモデルを使用する
+
+Seedreamモデルは、最大4096 x 4096ピクセルの画像の生成と画像の編集ができ、1回のリクエストで複数の参照画像を受け付けます。いずれの場合も、JSONボディを`/v1/images/generations`に送信してください。
+
+| モデル | サイズ名 | ピクセル数（幅 x 高さ） | 参照画像 |
+|---|---|---|---|
+| `seedream-5-0-pro` | `1K`, `1.5K`, `2K` | 921,600〜4,624,220 | 最大10枚 |
+| `seedream-5-0` | `2K`, `3K`, `4K` | 3,686,400〜16,777,216 | 最大14枚 |
+| `seedream-4-5` | `2K`, `4K` | 3,686,400〜16,777,216 | 最大14枚 |
+| `seedream-5-0-flash` | なし | [下記参照](#サイズを選ぶ) | 可 |
+
+### Seedreamで画像を生成する
+
+<CodeGroup>
+```python python
+import os
+
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.environ["FLATKEY_API_KEY"],
+    base_url="https://router.flatkey.ai/v1",
+)
+
+response = client.images.generate(
+    model="seedream-5-0",
+    prompt="A ceramic cup on a wooden table, soft morning light",
+    size="2K",
+    extra_body={"watermark": False},
+)
+
+print(response.data[0].url)
+```
+```javascript node
+import OpenAI from "openai";
+
+const client = new OpenAI({
+  apiKey: process.env.FLATKEY_API_KEY,
+  baseURL: "https://router.flatkey.ai/v1",
+});
+
+const response = await client.images.generate({
+  model: "seedream-5-0",
+  prompt: "A ceramic cup on a wooden table, soft morning light",
+  size: "2K",
+  watermark: false,
+});
+
+console.log(response.data[0].url);
+```
+```bash curl
+curl https://router.flatkey.ai/v1/images/generations \
+  -H "Authorization: Bearer $FLATKEY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "seedream-5-0",
+    "prompt": "A ceramic cup on a wooden table, soft morning light",
+    "size": "2K",
+    "watermark": false
+  }'
+```
+</CodeGroup>
+
+画像へのリンクは`data[0].url`に入ります。リンクはAPIキーなしで12時間有効です。base64データで受け取るには、`response_format`を`b64_json`に設定してください。`watermark: false`を指定しない場合、画像の隅に「AI-generated」という文字が入ります。
+
+### サイズを選ぶ
+
+`2K`のようなサイズ名は解像度を決め、縦横比はモデルが選びます。縦横比を固定するには、`2560x1440`のように「幅x高さ」のピクセル数を送信してください。
+
+| 縦横比 | 2Kのサイズ |
+|---|---|
+| 1:1 | `2048x2048` |
+| 3:2 | `2496x1664` |
+| 2:3 | `1664x2496` |
+| 4:3 | `2304x1728` |
+| 3:4 | `1728x2304` |
+| 16:9 | `2560x1440` |
+| 9:16 | `1440x2560` |
+
+`4K`では両方の数字を2倍に、`1K`では半分にしてください。`seedream-5-0`と`seedream-4-5`は3,686,400ピクセル未満のサイズを受け付けないため、`1024x1024`は小さすぎます。長辺は短辺の16倍までです。`seedream-5-0-flash`にはサイズ名がありません。表のサイズを使うか、`size`を省略してください。
+
+### 画像を編集する、参照画像を使う
+
+`image`に画像を指定します。公開されている`https`アドレスか、`data:image/png;base64,...`のようなデータURLを使用できます。複数の画像を使う場合は、リストで送信してください。
+
+```bash
+curl https://router.flatkey.ai/v1/images/generations \
+  -H "Authorization: Bearer $FLATKEY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "seedream-5-0",
+    "prompt": "Put the cup from the first image on the table in the second image",
+    "image": [
+      "https://example.com/cup.png",
+      "https://example.com/table.png"
+    ],
+    "size": "2K",
+    "watermark": false
+  }'
+```
+
+Seedreamモデルは`/v1/images/edits`を使用せず、`mask`もサポートしていません。
+
+### 一連の画像を作成する
+
+`seedream-5-0`と`seedream-4-5`は、物語の場面のように互いに関連する複数の画像を作成できます。`max_images`に最大枚数を設定し、必要な枚数をプロンプトに書いてください。
+
+```bash
+curl https://router.flatkey.ai/v1/images/generations \
+  -H "Authorization: Bearer $FLATKEY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "seedream-5-0",
+    "prompt": "Three illustrations of the same orange cat in the same style: asleep on a sofa, watching birds at the window, playing with a ball of wool",
+    "size": "2K",
+    "sequential_image_generation": "auto",
+    "sequential_image_generation_options": { "max_images": 3 },
+    "watermark": false
+  }'
+```
+
+`max_images`には1〜15を指定できます。参照画像と結果の合計は15枚までです。一連の画像の作成には、1枚の画像より時間がかかります。`stream`を`true`に設定すると、各画像を完成し次第受け取れます。Seedreamモデルは`n`をサポートしていません。
+
+### 課金の対象
+
+完成した画像ごとに料金がかかります。一連の画像の料金は、含まれる画像の料金の合計です。失敗した画像に料金はかかりません。`seedream-5-0-pro`では、2.61メガピクセルを超える画像の料金は2倍になり、2枚目以降の参照画像ごとに少額が加算されます。料金は[モデルディレクトリ](https://flatkey.ai/models)をご覧ください。
 
 ## Gemini画像モデルを使用する
 
@@ -271,11 +423,20 @@ writeFileSync(`generated.${suffix}`, Buffer.from(image.data, "base64"));
 
 - `gpt-image-2`で生成するには`/v1/images/generations`を使用してください。
 - `gpt-image-2`で編集するには`/v1/images/edits`を使用してください。
+- Seedreamモデルで生成・編集するには`/v1/images/generations`を使用してください。
 - Gemini画像モデルには`/v1beta/models/{model}:generateContent`を使用してください。
 
 ### Geminiのレスポンスに画像が含まれない場合
 
 `generationConfig.responseModalities`に`"IMAGE"`が含まれていることを確認してください。また、レスポンスにエラーまたは安全ブロックがないか確認してください。
+
+### サイズがサポート範囲外と表示される場合
+
+`size is outside the supported resolutions`というメッセージは、サイズがSeedreamモデルには小さすぎる、大きすぎる、または細長すぎることを示します。[サイズを選ぶ](#サイズを選ぶ)の表にあるサイズを使用してください。
+
+### 画像がブロックされた場合
+
+`image blocked by content moderation`というメッセージ（コード`prompt_blocked`）は、安全性チェックがプロンプトまたは画像を拒否したことを示します。プロンプトまたは参照画像を変更してください。ブロックされた画像に料金はかかりません。
 
 ## 効果的なプロンプトを書く
 

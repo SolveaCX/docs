@@ -4,7 +4,7 @@ sidebarTitle: "Images API"
 description: "Buat atau edit gambar melalui endpoint /v1/images/generations dan /v1/images/edits yang kompatibel dengan OpenAI Images."
 ---
 
-Gunakan `/v1/images/generations` untuk membuat gambar dari prompt teks dan `/v1/images/edits` untuk mengedit gambar yang sudah ada. Kedua endpoint menggunakan format permintaan yang kompatibel dengan OpenAI Images. Operasi yang tersedia bergantung pada model dan channel yang diekspos oleh layanan Flatkey Anda.
+Gunakan `/v1/images/generations` untuk membuat gambar dari prompt teks dan `/v1/images/edits` untuk mengedit gambar yang sudah ada. Kedua endpoint menggunakan format permintaan yang kompatibel dengan OpenAI Images. Tidak semua model mendukung semua field. Model Seedream juga menggunakan `/v1/images/generations` untuk pengeditan.
 
 <Warning>
   Model gambar Gemini menggunakan endpoint `generateContent` native Gemini dan tidak dapat dipanggil melalui endpoint OpenAI Images ini. Lihat [panduan model gambar Gemini](/id/guides/image-generation#gunakan-model-gambar-gemini).
@@ -28,7 +28,7 @@ POST https://router.flatkey.ai/v1/images/generations
 ### Parameter body JSON
 
 <ParamField body="model" type="string" required>
-  ID model gambar yang diekspos oleh layanan Flatkey Anda, seperti `"gpt-image-2"`.
+  ID model gambar, seperti `"gpt-image-2.6-flare"` atau `"seedream-5-0"`.
 </ParamField>
 
 <ParamField body="prompt" type="string" required>
@@ -36,11 +36,11 @@ POST https://router.flatkey.ai/v1/images/generations
 </ParamField>
 
 <ParamField body="size" type="string">
-  Dimensi output, seperti `"1024x1024"`. Nilai yang didukung bergantung pada model.
+  Dimensi output, seperti `"1024x1024"`. Nilai yang didukung bergantung pada model. Untuk model Seedream, lihat [Pilih ukuran](/id/guides/image-generation#pilih-ukuran). Model Grok Imagine menggunakan `aspect_ratio` dan `resolution` sebagai gantinya.
 </ParamField>
 
 <ParamField body="quality" type="string">
-  Kualitas output: `"low"`, `"medium"`, atau `"high"`. Jika dihilangkan, default upstream yang digunakan. Kualitas lebih tinggi meningkatkan latensi dan penggunaan.
+  Kualitas output: `"low"`, `"medium"`, atau `"high"`. Jika dihilangkan, default model yang digunakan. Kualitas lebih tinggi meningkatkan latensi dan penggunaan. Model Seedream mengabaikan field ini.
 </ParamField>
 
 <ParamField body="background" type="string">
@@ -60,15 +60,51 @@ POST https://router.flatkey.ai/v1/images/generations
 </ParamField>
 
 <ParamField body="response_format" type="string">
-  Hasil `gpt-image-2` dikembalikan dalam `data[].b64_json`. URL gambar yang dihosting tidak disediakan, dan `response_format: "url"` tidak didukung.
+  Model GPT Image mengembalikan data base64 dalam `data[].b64_json`; untuk menerima tautan, gunakan `temp_url`. Model Seedream dan Grok Imagine menerima `"url"` atau `"b64_json"`. Jika field ini dihilangkan, model Seedream mengembalikan tautan.
+</ParamField>
+
+<ParamField body="temp_url" type="boolean">
+  Hanya untuk model GPT Image. Atur ke `true` untuk menerima tautan di `data[].url`, bukan data base64. Tautan berfungsi selama 12 jam tanpa kunci API. Jika Flatkey tidak dapat menyimpan gambar, respons berisi `b64_json` sebagai pengganti tautan.
 </ParamField>
 
 <ParamField body="n" type="integer">
-  Jumlah gambar yang diminta. `gpt-image-2` saat ini mengembalikan satu gambar per permintaan karena alat gambar upstream-nya tidak menerima `n`. Kirim beberapa permintaan jika Anda membutuhkan beberapa gambar.
+  Jumlah gambar yang diminta. `gpt-image-2` mengembalikan satu gambar per permintaan. Kirim beberapa permintaan jika Anda membutuhkan beberapa gambar. Model Grok Imagine menerima 1 sampai 10. Model Seedream tidak mendukung `n`; gunakan `sequential_image_generation`.
 </ParamField>
 
 <ParamField body="stream" type="boolean">
   Atur ke `true` untuk menerima respons SSE. Hilangkan untuk respons sinkron.
+</ParamField>
+
+### Field untuk model Seedream
+
+<ParamField body="image" type="string | array">
+  Gambar yang akan diedit atau gambar referensi, sebagai alamat `https` publik atau data URL. `seedream-5-0-pro` menerima hingga 10, `seedream-5-0` dan `seedream-4-5` hingga 14.
+</ParamField>
+
+<ParamField body="watermark" type="boolean">
+  Atur ke `false` untuk menerima gambar tanpa tulisan "AI-generated" di sudut.
+</ParamField>
+
+<ParamField body="sequential_image_generation" type="string">
+  `"auto"` membuat serangkaian gambar yang saling berkaitan. `"disabled"` membuat satu gambar. Hanya untuk `seedream-5-0` dan `seedream-4-5`.
+</ParamField>
+
+<ParamField body="sequential_image_generation_options" type="object">
+  `max_images`, dari 1 sampai 15, adalah jumlah maksimum gambar dalam rangkaian. Jumlah referensi dan hasil tidak boleh lebih dari 15.
+</ParamField>
+
+<ParamField body="optimize_prompt_options" type="object">
+  `mode` menentukan cara model menulis ulang prompt Anda: `"standard"` atau `"fast"`. `seedream-5-0` dan `seedream-4-5` hanya menerima `"standard"`.
+</ParamField>
+
+### Field untuk model Grok Imagine
+
+<ParamField body="aspect_ratio" type="string">
+  Bentuk gambar, seperti `"1:1"`, `"16:9"`, `"9:16"`, atau `"auto"`.
+</ParamField>
+
+<ParamField body="resolution" type="string">
+  `"1k"` atau `"2k"`.
 </ParamField>
 
 ### Contoh permintaan
@@ -133,7 +169,7 @@ curl https://router.flatkey.ai/v1/images/generations \
 
 ## Edit gambar
 
-`/v1/images/edits` menerima gambar input dan instruksi pengeditan sebagai `multipart/form-data`.
+`/v1/images/edits` menerima gambar input dan instruksi pengeditan sebagai `multipart/form-data`. Gunakan endpoint ini dengan model GPT Image dan Grok Imagine. Model Seedream tidak menggunakan endpoint ini: kirim gambar dalam `image` ke `/v1/images/generations`.
 
 ### Endpoint
 
@@ -152,12 +188,13 @@ POST https://router.flatkey.ai/v1/images/edits
 
 | Field | Tipe | Wajib | Deskripsi |
 |---|---|---|---|
-| `model` | string | Ya | ID model gambar yang diekspos oleh layanan Flatkey Anda, seperti `gpt-image-2`. |
+| `model` | string | Ya | ID model gambar, seperti `gpt-image-2.6-flare`. |
 | `prompt` | string | Ya | Instruksi yang mendeskripsikan cara mengedit gambar. |
 | `image` | file | Ya | Gambar input dalam format PNG, JPEG, atau WebP. Untuk beberapa gambar, gunakan `image[]` atau field berindeks seperti `image[0]` dan `image[1]`. |
-| `mask` | file | Tidak | Mask untuk inpainting. Area transparan menentukan wilayah yang akan digambar ulang. |
+| `mask` | file | Tidak | Mask untuk inpainting. Area transparan menentukan wilayah yang akan digambar ulang. Model Grok Imagine tidak mendukung mask. |
 | `size` | string | Tidak | Dimensi output. Nilai yang didukung bergantung pada model. |
 | `quality` | string | Tidak | Kualitas output: `low`, `medium`, atau `high`. |
+| `temp_url` | boolean | Tidak | Hanya untuk model GPT Image. Atur ke `true` untuk menerima tautan, bukan data base64. |
 | `stream` | boolean | Tidak | Atur ke `true` untuk menerima respons SSE. |
 
 ### Contoh permintaan
@@ -179,7 +216,7 @@ Field `mask` bersifat opsional. Hilangkan untuk mengedit seluruh gambar berdasar
 
 ## Respons
 
-Permintaan pembuatan dan pengeditan sinkron mengembalikan bentuk respons yang sama. Flatkey mengembalikan gambar sebagai data base64; layanan ini tidak menyediakan URL gambar yang dihosting untuk `gpt-image-2`.
+Permintaan pembuatan dan pengeditan sinkron mengembalikan bentuk respons yang sama. Bergantung pada model dan permintaan, gambar dikembalikan sebagai data base64 dalam `b64_json` atau sebagai tautan dalam `url`.
 
 ```json
 {
@@ -189,6 +226,22 @@ Permintaan pembuatan dan pengeditan sinkron mengembalikan bentuk respons yang sa
       "b64_json": "iVBORw0KGgoAAA...",
       "revised_prompt": "Add a small yellow five-pointed star in the center...",
       "url": ""
+    }
+  ]
+}
+```
+
+Respons dengan tautan:
+
+```json
+{
+  "created": 1710000000,
+  "data": [
+    {
+      "url": "https://img.flatkey.ai/...",
+      "size": "2048x2048",
+      "expiresAt": 1710043200,
+      "expiresIn": 43200
     }
   ]
 }
@@ -205,11 +258,14 @@ Permintaan pembuatan dan pengeditan sinkron mengembalikan bentuk respons yang sa
   <Expandable title="objek gambar">
     <ResponseField name="b64_json" type="string">Data gambar yang dikodekan dalam Base64.</ResponseField>
     <ResponseField name="revised_prompt" type="string">Prompt yang sebenarnya digunakan oleh model setelah penulisan ulang.</ResponseField>
-    <ResponseField name="url" type="string">Kosong untuk `gpt-image-2`; URL yang dihosting tidak disediakan.</ResponseField>
+    <ResponseField name="url" type="string">Tautan ke gambar. Kosong jika gambar ada di `b64_json`.</ResponseField>
+    <ResponseField name="size" type="string">Lebar dan tinggi dalam piksel. Hanya pada model Seedream.</ResponseField>
+    <ResponseField name="expiresAt" type="integer">Timestamp Unix saat tautan berhenti berfungsi.</ResponseField>
+    <ResponseField name="expiresIn" type="integer">Masa berlaku tautan dalam detik, misalnya `43200` untuk 12 jam.</ResponseField>
   </Expandable>
 </ResponseField>
 
-Untuk pengeditan, gambar input juga dihitung dalam penggunaan model, sehingga pengeditan biasanya mengonsumsi lebih banyak penggunaan dibandingkan pembuatan gambar berbasis teks saja.
+Untuk pengeditan dengan model GPT Image, gambar input juga dihitung dalam penggunaan model, sehingga pengeditan biasanya mengonsumsi lebih banyak penggunaan dibandingkan pembuatan gambar berbasis teks saja. Dengan model Seedream, Anda membayar setiap gambar yang selesai; lihat [Apa yang Anda bayar](/id/guides/image-generation#apa-yang-anda-bayar).
 
 ## Streaming
 
@@ -219,6 +275,10 @@ Atur `stream` ke `true` dalam body JSON pembuatan atau tambahkan `-F "stream=tru
 |---|---|
 | `image_generation.completed` | Pembuatan gambar selesai. |
 | `image_edit.completed` | Pengeditan gambar selesai. |
+| `image_generation.partial_succeeded` | Model Seedream: satu gambar sudah siap. `image_index` adalah posisinya, dimulai dari 0. |
+| `image_generation.partial_failed` | Model Seedream: satu gambar gagal. |
 | `[DONE]` | Stream telah berakhir. |
 
-Dukungan streaming dapat bergantung pada model dan channel yang dipilih. Untuk permintaan berkualitas tinggi yang sinkron, konfigurasikan batas waktu klien minimal 150 detik.
+Dengan model Seedream, setiap gambar tiba dalam event `image_generation.partial_succeeded` tersendiri. Event terakhir `image_generation.completed` berisi penggunaan, tetapi tidak berisi gambar.
+
+Tidak semua model mendukung streaming. Untuk permintaan berkualitas tinggi yang sinkron, konfigurasikan batas waktu klien minimal 150 detik. Serangkaian gambar bisa membutuhkan waktu lebih lama.

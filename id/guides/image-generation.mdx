@@ -1,10 +1,10 @@
 ---
-title: "Buat dan Edit Gambar dengan Model GPT dan Gemini melalui Flatkey"
+title: "Buat dan Edit Gambar dengan Model GPT, Seedream, dan Gemini melalui Flatkey"
 sidebarTitle: "Pembuatan & Pengeditan Gambar"
-description: "Buat dan edit gambar melalui Flatkey dengan gpt-image-2 dan model gambar Gemini, menggunakan API kompatibel OpenAI Images atau API Gemini native."
+description: "Buat dan edit gambar melalui Flatkey dengan model GPT Image, Seedream, Grok Imagine, dan Gemini, menggunakan API kompatibel OpenAI Images atau API Gemini native."
 ---
 
-Flatkey menyediakan dua keluarga API gambar. Gunakan endpoint `/v1/images/generations` dan `/v1/images/edits` yang kompatibel dengan OpenAI untuk `gpt-image-2`. Gunakan endpoint `generateContent` Gemini native untuk model gambar Gemini.
+Flatkey menyediakan dua keluarga API gambar. Gunakan endpoint `/v1/images/generations` dan `/v1/images/edits` yang kompatibel dengan OpenAI untuk model GPT Image dan Grok Imagine. Model Seedream menggunakan `/v1/images/generations` untuk gambar baru dan untuk pengeditan. Gunakan endpoint `generateContent` Gemini native untuk model gambar Gemini.
 
 <Warning>
   Anda tidak dapat memanggil model gambar Gemini dengan OpenAI Images SDK, `/v1/images/generations`, atau `/v1/images/edits`. Gunakan contoh API Gemini native di halaman ini. Jika tidak, permintaan mungkin mengembalikan `get_channel_failed`.
@@ -17,6 +17,11 @@ Flatkey menyediakan dua keluarga API gambar. Gunakan endpoint `/v1/images/genera
 | `gpt-image-2.6-flare` | OpenAI Images API |
 | `gpt-image-2.6-sunburst` | OpenAI Images API |
 | `gpt-image-2` | OpenAI Images API |
+| `seedream-5-0-pro` | OpenAI Images API, hanya `/v1/images/generations` |
+| `seedream-5-0` | OpenAI Images API, hanya `/v1/images/generations` |
+| `seedream-5-0-flash` | OpenAI Images API, hanya `/v1/images/generations` |
+| `seedream-4-5` | OpenAI Images API, hanya `/v1/images/generations` |
+| `grok-imagine-image-2.0` | OpenAI Images API |
 | `gemini-nano-banana-3` | Native Gemini API |
 | `gemini-3-pro-image` | Native Gemini API |
 | `gemini-2.5-flash-image` | Native Gemini API |
@@ -26,6 +31,8 @@ Flatkey menyediakan dua keluarga API gambar. Gunakan endpoint `/v1/images/genera
 Lihat [Direktori Model](https://flatkey.ai/models) untuk daftar model lengkap dan harga terkini.
 
 OpenAI menonaktifkan `gpt-image-2` pada 10 Februari 2027. Untuk proyek baru, gunakan `gpt-image-2.6-flare` dengan permintaan yang sama.
+
+`grok-imagine-image-2.0` menggunakan `aspect_ratio`, misalnya `16:9`, dan `resolution`, `1k` atau `2k`, sebagai pengganti `size`. Model ini tidak mendukung `mask`.
 
 ## Gunakan gpt-image-2
 
@@ -89,7 +96,7 @@ curl https://router.flatkey.ai/v1/images/generations \
   }'
 ```
 
-Endpoint ini mengembalikan gambar yang dihasilkan dalam `data[0].b64_json`; `gpt-image-2` tidak menyediakan URL gambar yang dihosting. Lihat [referensi Images API](/id/api-reference/image-generation#buat-sebuah-gambar) untuk semua field.
+Endpoint ini mengembalikan gambar yang dihasilkan dalam `data[0].b64_json`. Lihat [referensi Images API](/id/api-reference/image-generation#buat-gambar) untuk semua field.
 
 ### Edit gambar dengan curl
 
@@ -104,7 +111,152 @@ curl https://router.flatkey.ai/v1/images/edits \
   -F "mask=@mask.png"
 ```
 
-`image` mendukung PNG, JPEG, dan WebP. Hilangkan `mask` untuk mengedit seluruh gambar berdasarkan prompt. Ketika mask diberikan, area transparannya menentukan wilayah yang akan digambar ulang. Gambar yang telah diedit dikembalikan dalam `data[0].b64_json`. Lihat [referensi API edit](/id/api-reference/image-generation#edit-sebuah-gambar) untuk semua field.
+`image` mendukung PNG, JPEG, dan WebP. Hilangkan `mask` untuk mengedit seluruh gambar berdasarkan prompt. Ketika mask diberikan, area transparannya menentukan wilayah yang akan digambar ulang. Gambar yang telah diedit dikembalikan dalam `data[0].b64_json`. Lihat [referensi API edit](/id/api-reference/image-generation#edit-gambar) untuk semua field.
+
+### Dapatkan tautan, bukan data gambar
+
+Model GPT Image mengembalikan gambar sebagai data base64. Jika alat Anda lebih mudah bekerja dengan tautan, tambahkan `temp_url` ke permintaan:
+
+```bash
+curl https://router.flatkey.ai/v1/images/generations \
+  -H "Authorization: Bearer $FLATKEY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "gpt-image-2.6-flare",
+    "prompt": "A ceramic cup on a wooden table, soft morning light",
+    "size": "1024x1024",
+    "temp_url": true
+  }'
+```
+
+Tautan ada di `data[0].url`. Untuk pengeditan, tambahkan `-F "temp_url=true"`. Tautan berfungsi selama 12 jam tanpa kunci API, jadi siapa pun yang memilikinya dapat membuka gambar. Simpan gambar jika Anda membutuhkannya lebih lama. Jika Flatkey tidak dapat menyimpan gambar, respons berisi `b64_json` sebagai pengganti tautan.
+
+## Gunakan model Seedream
+
+Model Seedream membuat gambar hingga 4096 x 4096 piksel, mengedit gambar, dan menerima beberapa gambar referensi dalam satu permintaan. Untuk semua tugas ini, kirim body JSON ke `/v1/images/generations`.
+
+| Model | Nama ukuran | Piksel (lebar x tinggi) | Gambar referensi |
+|---|---|---|---|
+| `seedream-5-0-pro` | `1K`, `1.5K`, `2K` | 921.600 hingga 4.624.220 | Hingga 10 |
+| `seedream-5-0` | `2K`, `3K`, `4K` | 3.686.400 hingga 16.777.216 | Hingga 14 |
+| `seedream-4-5` | `2K`, `4K` | 3.686.400 hingga 16.777.216 | Hingga 14 |
+| `seedream-5-0-flash` | Tidak ada | [Lihat di bawah](#pilih-ukuran) | Ya |
+
+### Buat gambar dengan Seedream
+
+<CodeGroup>
+```python python
+import os
+
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.environ["FLATKEY_API_KEY"],
+    base_url="https://router.flatkey.ai/v1",
+)
+
+response = client.images.generate(
+    model="seedream-5-0",
+    prompt="A ceramic cup on a wooden table, soft morning light",
+    size="2K",
+    extra_body={"watermark": False},
+)
+
+print(response.data[0].url)
+```
+```javascript node
+import OpenAI from "openai";
+
+const client = new OpenAI({
+  apiKey: process.env.FLATKEY_API_KEY,
+  baseURL: "https://router.flatkey.ai/v1",
+});
+
+const response = await client.images.generate({
+  model: "seedream-5-0",
+  prompt: "A ceramic cup on a wooden table, soft morning light",
+  size: "2K",
+  watermark: false,
+});
+
+console.log(response.data[0].url);
+```
+```bash curl
+curl https://router.flatkey.ai/v1/images/generations \
+  -H "Authorization: Bearer $FLATKEY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "seedream-5-0",
+    "prompt": "A ceramic cup on a wooden table, soft morning light",
+    "size": "2K",
+    "watermark": false
+  }'
+```
+</CodeGroup>
+
+Tautan ke gambar ada di `data[0].url`. Tautan berfungsi selama 12 jam tanpa kunci API. Untuk menerima data base64, atur `response_format` ke `b64_json`. Tanpa `watermark: false`, gambar memuat tulisan "AI-generated" di sudut.
+
+### Pilih ukuran
+
+Nama ukuran seperti `2K` menentukan resolusi, dan model memilih bentuknya. Untuk bentuk tetap, kirim piksel sebagai lebar x tinggi, misalnya `2560x1440`:
+
+| Bentuk | Ukuran 2K |
+|---|---|
+| 1:1 | `2048x2048` |
+| 3:2 | `2496x1664` |
+| 2:3 | `1664x2496` |
+| 4:3 | `2304x1728` |
+| 3:4 | `1728x2304` |
+| 16:9 | `2560x1440` |
+| 9:16 | `1440x2560` |
+
+Untuk `4K`, kalikan kedua angka dengan dua. Untuk `1K`, bagi kedua angka dengan dua. `seedream-5-0` dan `seedream-4-5` menolak ukuran di bawah 3.686.400 piksel, jadi `1024x1024` terlalu kecil untuk keduanya. Sisi panjang maksimal 16 kali sisi pendek. `seedream-5-0-flash` tidak memiliki nama ukuran: gunakan ukuran dari tabel atau hilangkan `size`.
+
+### Edit gambar atau gunakan referensi
+
+Masukkan gambar ke `image`, sebagai alamat `https` publik atau sebagai data URL, misalnya `data:image/png;base64,...`. Untuk beberapa gambar, kirim daftar:
+
+```bash
+curl https://router.flatkey.ai/v1/images/generations \
+  -H "Authorization: Bearer $FLATKEY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "seedream-5-0",
+    "prompt": "Put the cup from the first image on the table in the second image",
+    "image": [
+      "https://example.com/cup.png",
+      "https://example.com/table.png"
+    ],
+    "size": "2K",
+    "watermark": false
+  }'
+```
+
+Model Seedream tidak menggunakan `/v1/images/edits` dan tidak mendukung `mask`.
+
+### Buat serangkaian gambar
+
+`seedream-5-0` dan `seedream-4-5` dapat membuat beberapa gambar yang saling berkaitan, misalnya adegan-adegan dalam sebuah cerita. Atur jumlah maksimum di `max_images` dan tulis di prompt berapa gambar yang Anda inginkan:
+
+```bash
+curl https://router.flatkey.ai/v1/images/generations \
+  -H "Authorization: Bearer $FLATKEY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "seedream-5-0",
+    "prompt": "Three illustrations of the same orange cat in the same style: asleep on a sofa, watching birds at the window, playing with a ball of wool",
+    "size": "2K",
+    "sequential_image_generation": "auto",
+    "sequential_image_generation_options": { "max_images": 3 },
+    "watermark": false
+  }'
+```
+
+`max_images` bisa 1 sampai 15. Jumlah referensi dan hasil tidak boleh lebih dari 15. Serangkaian gambar membutuhkan waktu lebih lama daripada satu gambar. Atur `stream` ke `true` untuk menerima setiap gambar segera setelah selesai. Model Seedream tidak mendukung `n`.
+
+### Apa yang Anda bayar
+
+Anda membayar setiap gambar yang selesai, jadi biaya serangkaian gambar sama dengan jumlah biaya gambar di dalamnya. Gambar yang gagal tidak dikenai biaya. Dengan `seedream-5-0-pro`, gambar di atas 2,61 megapiksel berharga dua kali lipat, dan setiap gambar referensi setelah yang pertama menambah sedikit biaya. Harga ada di [Direktori Model](https://flatkey.ai/models).
 
 ## Gunakan model gambar Gemini
 
@@ -271,11 +423,20 @@ Pastikan endpoint sesuai dengan modelnya:
 
 - Gunakan `/v1/images/generations` untuk membuat gambar dengan `gpt-image-2`.
 - Gunakan `/v1/images/edits` untuk mengedit dengan `gpt-image-2`.
+- Gunakan `/v1/images/generations` untuk membuat dan mengedit gambar dengan model Seedream.
 - Gunakan `/v1beta/models/{model}:generateContent` untuk model gambar Gemini.
 
 ### Respons Gemini tidak mengandung gambar
 
 Pastikan `generationConfig.responseModalities` berisi `"IMAGE"`. Periksa juga respons untuk kesalahan atau pemblokiran keamanan.
+
+### Ukuran di luar resolusi yang didukung
+
+Pesan `size is outside the supported resolutions` berarti ukuran terlalu kecil, terlalu besar, atau terlalu sempit untuk model Seedream. Gunakan ukuran dari [Pilih ukuran](#pilih-ukuran).
+
+### Gambar diblokir
+
+Pesan `image blocked by content moderation` dengan kode `prompt_blocked` berarti pemeriksaan keamanan menolak prompt atau gambar. Ubah prompt atau gambar referensi. Gambar yang diblokir tidak dikenai biaya.
 
 ## Tulis prompt yang efektif
 
