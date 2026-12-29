@@ -1,16 +1,21 @@
 ---
 title: "列出模型 — GET /v1/models"
 sidebarTitle: "模型"
-description: "使用 GET /v1/models 获取 Flatkey 账号可用的全部 AI 模型。以兼容 OpenAI 的格式返回模型 ID、供应商和时间戳。"
+description: "使用 GET /v1/models 获取 Flatkey API 密钥可用的全部 AI 模型。以兼容 OpenAI 的格式返回模型 ID、类型、支持的端点和上下文长度。"
 ---
 
-`/v1/models` 端点返回 Flatkey 账号可用的所有模型。响应遵循 OpenAI API 格式，返回的模型 ID 可以直接用于 `/v1/chat/completions`、`/v1/embeddings` 和其他端点。
+`/v1/models` 端点返回你的 API 密钥当前可用的所有模型。如果密钥仅限部分模型，列表中只会出现这些模型。请将返回的 `id` 作为请求中的 `model` 使用。
+
+响应遵循 OpenAI 格式，并为每个模型增加三个字段：`type`、`supported_endpoint_types` 和 `context_length`。
 
 ## 端点
 
 ```
 GET https://router.flatkey.ai/v1/models
+GET https://router.flatkey.ai/v1/models/{model}
 ```
+
+第二个地址只返回一个模型。如果你的密钥无法使用该模型，会返回 `404`，代码为 `model_not_found`。
 
 ## 请求
 
@@ -59,29 +64,55 @@ curl https://router.flatkey.ai/v1/models \
 ```
 </CodeGroup>
 
+### 筛选列表
+
+此端点会忽略查询参数。请在自己的代码中筛选结果，例如按 `type` 筛选：
+
+<CodeGroup>
+```python python
+video_models = [model.id for model in client.models.list() if model.type == "video"]
+```
+```javascript node
+const videoModels = models.data.filter((model) => model.type === "video");
+```
+```bash curl
+curl -s https://router.flatkey.ai/v1/models \
+  -H "Authorization: Bearer $FLATKEY_API_KEY" \
+  | jq -r '.data[] | select(.type == "video") | .id'
+```
+</CodeGroup>
+
 ## 响应
 
 ```json
 {
+  "success": true,
   "object": "list",
   "data": [
     {
-      "id": "gpt-5.6-sol",
+      "id": "deepseek-v4-1-flash-1214",
       "object": "model",
-      "created": 1710000000,
-      "owned_by": "openai"
+      "created": 1626777600,
+      "owned_by": "DeepSeek",
+      "type": "text",
+      "supported_endpoint_types": ["anthropic", "openai"],
+      "context_length": 1000000
     },
     {
-      "id": "claude-sonnet-5",
+      "id": "gpt-image-2.6-flare",
       "object": "model",
-      "created": 1710000000,
-      "owned_by": "anthropic"
+      "created": 1626777600,
+      "owned_by": "OpenAI",
+      "type": "image",
+      "supported_endpoint_types": ["image-generation"]
     },
     {
-      "id": "gemini-3.6-flash",
+      "id": "grok-imagine-video",
       "object": "model",
-      "created": 1710000000,
-      "owned_by": "google"
+      "created": 1626777600,
+      "owned_by": "xAI",
+      "type": "video",
+      "supported_endpoint_types": ["openai-video"]
     }
   ]
 }
@@ -94,11 +125,28 @@ curl https://router.flatkey.ai/v1/models \
   <Expandable title="模型对象">
     <ResponseField name="id" type="string">在请求中使用的模型标识符。</ResponseField>
     <ResponseField name="object" type="string">始终为 `"model"`。</ResponseField>
-    <ResponseField name="created" type="integer">添加模型时的 Unix 时间戳。</ResponseField>
-    <ResponseField name="owned_by" type="string">供应商，例如 `"openai"`、`"anthropic"`、`"google"`。</ResponseField>
+    <ResponseField name="created" type="integer">所有模型的值都相同，不代表模型的添加时间。</ResponseField>
+    <ResponseField name="owned_by" type="string">用于显示的模型厂商名称，例如 `"DeepSeek"`，也可能是 `"custom"`。在代码中请使用 `id`。</ResponseField>
+    <ResponseField name="type" type="string">`"text"`、`"image"`、`"video"` 或 `"audio"`。</ResponseField>
+    <ResponseField name="supported_endpoint_types" type="array">该模型列出的请求格式，见下表。</ResponseField>
+    <ResponseField name="context_length" type="integer">上下文窗口大小（token 数）。只有文本模型才有此字段，并且仅在大小已知时返回。</ResponseField>
   </Expandable>
 </ResponseField>
 
+### 端点类型
+
+| 值 | 端点 |
+|---|---|
+| `openai` | `/v1/chat/completions` |
+| `openai-response` | `/v1/responses` |
+| `anthropic` | `/v1/messages` |
+| `gemini` | `/v1beta/models/{model}:generateContent` |
+| `image-generation` | `/v1/images/generations` |
+| `openai-video`, `video` | `/v1/videos` |
+| `video-to-music` | `/v1/video-to-music` |
+
+此列表可能不完整。部分文本模型只显示 `anthropic`，但也支持 `/v1/chat/completions`。
+
 <Tip>
-  如需查看价格、健康状态和详细模型规格，请访问 [flatkey.ai/models](https://flatkey.ai/models) 或[模型目录](https://flatkey.ai/models)。
+  价格和模型详情请参阅[模型目录](https://flatkey.ai/models)。程序可以从 `https://flatkey.ai/api/models/price-index` 读取 JSON 格式的价格，无需 API 密钥。
 </Tip>

@@ -70,6 +70,8 @@ Für diese Anfrage ist kein Guthaben mehr da. Der Status ist `402` oder `403`, p
 | `Insufficient user quota` | Ihr Guthaben ist aufgebraucht. Laden Sie es unter [Billing](https://console.flatkey.ai/wallet) auf. |
 | `This token has insufficient quota` | Der Schlüssel hat sein eigenes Ausgabenlimit erreicht. Erhöhen Sie es unter [API Keys](https://console.flatkey.ai/keys) oder verwenden Sie einen anderen Schlüssel. |
 
+Der Code `pre_consume_token_quota_failed` (Status `403`) betrifft dasselbe Limit: Die nächste Anfrage könnte mehr kosten, als der Schlüssel noch übrig hat. Erhöhen Sie das Limit unter [API Keys](https://console.flatkey.ai/keys), verwenden Sie einen anderen Schlüssel oder senden Sie ein kleineres `max_tokens`. Wiederholen Sie die Anfrage nicht.
+
 ---
 
 ### 403 Forbidden

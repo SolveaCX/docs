@@ -70,6 +70,8 @@ Flatkey возвращает стандартные HTTP-коды состоян
 | `Insufficient user quota` | Баланс исчерпан. Пополните его в разделе [Счета](https://console.flatkey.ai/wallet). |
 | `This token has insufficient quota` | Ключ достиг собственного лимита расходов. Увеличьте лимит в разделе [Ключи API](https://console.flatkey.ai/keys) или используйте другой ключ. |
 
+Код `pre_consume_token_quota_failed` (статус `403`) относится к тому же лимиту: следующий запрос может стоить больше, чем осталось у ключа. Увеличьте лимит в разделе [Ключи API](https://console.flatkey.ai/keys), используйте другой ключ или уменьшите `max_tokens`. Не повторяйте запрос.
+
 ---
 
 ### 403 Forbidden

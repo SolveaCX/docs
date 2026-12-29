@@ -36,10 +36,12 @@ API キーは[コンソール](https://console.flatkey.ai/keys)で生成して�
 |---|---|---|
 | `/v1/chat/completions` | POST | チャットおよびテキスト生成（OpenAI 互換） |
 | `/v1/responses` | POST | OpenAI Responses API（ステートフルなマルチターン） |
-| `/v1/embeddings` | POST | テキスト埋め込み |
+| `/v1/messages` | POST | Anthropic Messages 形式のテキスト生成 |
+| `/v1/embeddings` | POST | テキスト埋め込み（現在利用できるモデルはありません） |
 | `/v1/images/generations` | POST | 画像生成 |
-| `/v1/videos` | POST | Seedance 動画生成タスクの作成 |
-| `/v1/videos/{task_id}` | GET | Seedance タスクのステータスと結果の取得 |
+| `/v1/images/edits` | POST | 画像編集 |
+| `/v1/videos` | POST | 動画生成タスクの作成 |
+| `/v1/videos/{task_id}` | GET | 動画タスクのステータスと結果の取得 |
 | `/v1/videos/{task_id}/content` | GET | Bearer 認証なしで完了済み動画をダウンロード |
 | `/v1/models` | GET | 利用可能なモデルの一覧取得 |
 

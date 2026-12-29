@@ -1,10 +1,14 @@
 ---
 title: "Embeddings — POST /v1/embeddings"
 sidebarTitle: "Embeddings"
-description: "Tạo vector embeddings cho văn bản bằng POST /v1/embeddings. Hỗ trợ đầu vào theo lô và nhiều mô hình embedding cho tìm kiếm ngữ nghĩa, phân cụm và RAG."
+description: "POST /v1/embeddings theo định dạng của OpenAI. Hiện tại Flatkey chưa có mô hình embedding. Tìm hiểu cách xây dựng tìm kiếm ngữ nghĩa và RAG bằng mô hình văn bản."
 ---
 
 Endpoint `/v1/embeddings` tạo vector embeddings cho đầu vào văn bản. Embeddings biểu diễn ý nghĩa ngữ nghĩa của văn bản dưới dạng mảng float nhiều chiều, cho phép tìm kiếm theo độ tương đồng, phân cụm và retrieval-augmented generation (RAG). Endpoint này tương thích với OpenAI Embeddings API.
+
+<Warning>
+  Hiện tại Flatkey chưa có mô hình embedding, nên yêu cầu đến endpoint này trả về lỗi `model_not_found`. Khi có, mô hình sẽ xuất hiện trong [Danh mục mô hình](https://flatkey.ai/models) và trong [`GET /v1/models`](/vi/api-reference/models).
+</Warning>
 
 ## Endpoint
 
@@ -12,15 +16,15 @@ Endpoint `/v1/embeddings` tạo vector embeddings cho đầu vào văn bản. Em
 POST https://router.flatkey.ai/v1/embeddings
 ```
 
-## Các mô hình embedding được hỗ trợ
+## Tìm kiếm ngữ nghĩa và RAG ngay hôm nay
 
-| Mô hình | Số chiều | Nhà cung cấp |
-|---|---|---|
-| `gemini-embedding-001` | 3072 | Google |
-| `text-embedding-3-small` | 1536 | OpenAI |
-| `text-embedding-3-large` | 3072 | OpenAI |
+Bạn vẫn có thể trả lời câu hỏi về tài liệu của mình với Flatkey:
 
-Xem [Danh mục mô hình](https://flatkey.ai/models) để biết tình trạng sẵn có và giá cả hiện tại.
+1. Tạo embedding bằng một mô hình mở trên máy tính của bạn, ví dụ với Ollama hoặc Sentence Transformers.
+2. Tìm các đoạn gần với câu hỏi nhất.
+3. Gửi câu hỏi và các đoạn này đến một mô hình văn bản qua [`/v1/chat/completions`](/vi/api-reference/chat-completions).
+
+Với vài tài liệu ngắn, bạn không cần embedding. `deepseek-v4-1-flash-1214` đọc được tối đa 1.000.000 token trong một yêu cầu, nên bạn có thể gửi toàn bộ văn bản. Bạn trả tiền cho từng token đã gửi.
 
 ## Yêu cầu
 
@@ -34,7 +38,7 @@ Xem [Danh mục mô hình](https://flatkey.ai/models) để biết tình trạng
 ### Tham số body
 
 <ParamField body="model" type="string" required>
-  ID mô hình embedding. Ví dụ: `"gemini-embedding-001"`, `"text-embedding-3-small"`.
+  ID của một mô hình embedding. Hiện chưa có mô hình nào, nên các ví dụ dùng `YOUR_EMBEDDING_MODEL`.
 </ParamField>
 
 <ParamField body="input" type="string | array" required>
@@ -63,7 +67,7 @@ client = OpenAI(
 
 # Single text
 response = client.embeddings.create(
-    model="gemini-embedding-001",
+    model="YOUR_EMBEDDING_MODEL",
     input="The quick brown fox jumps over the lazy dog",
 )
 
@@ -88,7 +92,7 @@ texts = [
 ]
 
 response = client.embeddings.create(
-    model="gemini-embedding-001",
+    model="YOUR_EMBEDDING_MODEL",
     input=texts,
 )
 
@@ -100,7 +104,7 @@ curl https://router.flatkey.ai/v1/embeddings \
   -H "Authorization: Bearer $FLATKEY_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gemini-embedding-001",
+    "model": "YOUR_EMBEDDING_MODEL",
     "input": "The quick brown fox jumps over the lazy dog"
   }'
 ```
@@ -118,7 +122,7 @@ curl https://router.flatkey.ai/v1/embeddings \
       "embedding": [0.0023064255, -0.009327292, ...]
     }
   ],
-  "model": "gemini-embedding-001",
+  "model": "YOUR_EMBEDDING_MODEL",
   "usage": {
     "prompt_tokens": 9,
     "total_tokens": 9
@@ -154,7 +158,7 @@ client = OpenAI(
 
 def embed(text):
     return client.embeddings.create(
-        model="gemini-embedding-001",
+        model="YOUR_EMBEDDING_MODEL",
         input=text,
     ).data[0].embedding
 

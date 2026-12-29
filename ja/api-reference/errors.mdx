@@ -70,6 +70,8 @@ Flatkey は標準的な HTTP ステータスコードと、何が問題だった
 | `Insufficient user quota` | 残高を使い切りました。[請求書](https://console.flatkey.ai/wallet) でチャージしてください。 |
 | `This token has insufficient quota` | キー自体の利用上限に達しました。[APIキー](https://console.flatkey.ai/keys) で上限を引き上げるか、別のキーを使ってください。 |
 
+コード `pre_consume_token_quota_failed`（ステータス `403`）も同じ上限に関するものです。次のリクエストの費用が、キーの残りの上限を超える可能性があります。[APIキー](https://console.flatkey.ai/keys) で上限を引き上げるか、別のキーを使うか、`max_tokens` を小さくしてください。リトライはしないでください。
+
 ---
 
 ### 403 Forbidden

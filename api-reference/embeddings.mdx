@@ -1,10 +1,14 @@
 ---
 title: "Embeddings — POST /v1/embeddings"
 sidebarTitle: "Embeddings"
-description: "Generate vector embeddings for text using POST /v1/embeddings. Supports batch input and multiple embedding models for semantic search, clustering, and RAG."
+description: "POST /v1/embeddings follows the OpenAI format. Flatkey has no embedding model right now. Learn how to build semantic search and RAG with a text model."
 ---
 
 The `/v1/embeddings` endpoint generates vector embeddings for text input. Embeddings represent the semantic meaning of text as a high-dimensional float array, enabling similarity search, clustering, and retrieval-augmented generation (RAG). The endpoint is compatible with the OpenAI Embeddings API.
+
+<Warning>
+  Flatkey has no embedding model right now, so requests to this endpoint return the error `model_not_found`. As soon as there is one, it appears in the [Model Directory](https://flatkey.ai/models) and in [`GET /v1/models`](/api-reference/models).
+</Warning>
 
 ## Endpoint
 
@@ -12,15 +16,15 @@ The `/v1/embeddings` endpoint generates vector embeddings for text input. Embedd
 POST https://router.flatkey.ai/v1/embeddings
 ```
 
-## Supported embedding models
+## Semantic search and RAG today
 
-| Model | Dimensions | Provider |
-|---|---|---|
-| `gemini-embedding-001` | 3072 | Google |
-| `text-embedding-3-small` | 1536 | OpenAI |
-| `text-embedding-3-large` | 3072 | OpenAI |
+You can still answer questions about your own documents with Flatkey:
 
-See the [Model Directory](https://flatkey.ai/models) for current availability and pricing.
+1. Create the embeddings with an open model on your own computer, for example with Ollama or Sentence Transformers.
+2. Find the passages that are closest to the question.
+3. Send the question and these passages to a text model with [`/v1/chat/completions`](/api-reference/chat-completions).
+
+For a few short documents you don't need embeddings. `deepseek-v4-1-flash-1214` reads up to 1,000,000 tokens in one request, so you can send the full text. You pay for every token you send.
 
 ## Request
 
@@ -34,7 +38,7 @@ See the [Model Directory](https://flatkey.ai/models) for current availability an
 ### Body parameters
 
 <ParamField body="model" type="string" required>
-  Embedding model ID. Example: `"gemini-embedding-001"`, `"text-embedding-3-small"`.
+  ID of an embedding model. None is available right now, so the examples use `YOUR_EMBEDDING_MODEL`.
 </ParamField>
 
 <ParamField body="input" type="string | array" required>
@@ -63,7 +67,7 @@ client = OpenAI(
 
 # Single text
 response = client.embeddings.create(
-    model="gemini-embedding-001",
+    model="YOUR_EMBEDDING_MODEL",
     input="The quick brown fox jumps over the lazy dog",
 )
 
@@ -88,7 +92,7 @@ texts = [
 ]
 
 response = client.embeddings.create(
-    model="gemini-embedding-001",
+    model="YOUR_EMBEDDING_MODEL",
     input=texts,
 )
 
@@ -100,7 +104,7 @@ curl https://router.flatkey.ai/v1/embeddings \
   -H "Authorization: Bearer $FLATKEY_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gemini-embedding-001",
+    "model": "YOUR_EMBEDDING_MODEL",
     "input": "The quick brown fox jumps over the lazy dog"
   }'
 ```
@@ -118,7 +122,7 @@ curl https://router.flatkey.ai/v1/embeddings \
       "embedding": [0.0023064255, -0.009327292, ...]
     }
   ],
-  "model": "gemini-embedding-001",
+  "model": "YOUR_EMBEDDING_MODEL",
   "usage": {
     "prompt_tokens": 9,
     "total_tokens": 9
@@ -154,7 +158,7 @@ client = OpenAI(
 
 def embed(text):
     return client.embeddings.create(
-        model="gemini-embedding-001",
+        model="YOUR_EMBEDDING_MODEL",
         input=text,
     ).data[0].embedding
 

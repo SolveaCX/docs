@@ -1,10 +1,14 @@
 ---
 title: "Embeddings — POST /v1/embeddings"
 sidebarTitle: "Embeddings"
-description: "POST /v1/embeddings を使用してテキストのベクトル埋め込みを生成します。バッチ入力と複数の埋め込みモデルに対応し、セマンティック検索、クラスタリング、RAG に活用できます。"
+description: "POST /v1/embeddings は OpenAI 形式に準拠しています。現在、Flatkey に埋め込みモデルはありません。テキストモデルでセマンティック検索と RAG を実現する方法を紹介します。"
 ---
 
 `/v1/embeddings` エンドポイントは、テキスト入力のベクトル埋め込みを生成します。埋め込みはテキストの意味を高次元の浮動小数点配列として表現し、類似検索、クラスタリング、検索拡張生成（RAG）を可能にします。このエンドポイントは OpenAI Embeddings API と互換性があります。
+
+<Warning>
+  現在、Flatkey に埋め込みモデルはないため、このエンドポイントへのリクエストはエラー `model_not_found` を返します。利用できるようになると、[モデルディレクトリ](https://flatkey.ai/models)と [`GET /v1/models`](/ja/api-reference/models) に表示されます。
+</Warning>
 
 ## エンドポイント
 
@@ -12,15 +16,15 @@ description: "POST /v1/embeddings を使用してテキストのベクトル埋�
 POST https://router.flatkey.ai/v1/embeddings
 ```
 
-## サポートされている埋め込みモデル
+## 今すぐできるセマンティック検索と RAG
 
-| モデル | 次元数 | プロバイダー |
-|---|---|---|
-| `gemini-embedding-001` | 3072 | Google |
-| `text-embedding-3-small` | 1536 | OpenAI |
-| `text-embedding-3-large` | 3072 | OpenAI |
+自分のドキュメントに関する質問には、Flatkey で次のように答えられます。
 
-現在の提供状況と料金については、[モデルディレクトリ](https://flatkey.ai/models)をご覧ください。
+1. Ollama や Sentence Transformers などを使い、自分のコンピューターのオープンモデルで埋め込みを作成します。
+2. 質問に最も近い文章を探します。
+3. 質問とその文章を [`/v1/chat/completions`](/ja/api-reference/chat-completions) でテキストモデルに送信します。
+
+短いドキュメントが数件だけなら、埋め込みは不要です。`deepseek-v4-1-flash-1214` は 1 回のリクエストで最大 1,000,000 トークンを読み取れるため、全文をそのまま送信できます。送信したトークンはすべて課金されます。
 
 ## リクエスト
 
@@ -34,7 +38,7 @@ POST https://router.flatkey.ai/v1/embeddings
 ### ボディパラメーター
 
 <ParamField body="model" type="string" required>
-  埋め込みモデルの ID。例：`"gemini-embedding-001"`、`"text-embedding-3-small"`。
+  埋め込みモデルの ID。現在利用できるモデルがないため、例では `YOUR_EMBEDDING_MODEL` を使用しています。
 </ParamField>
 
 <ParamField body="input" type="string | array" required>
@@ -63,7 +67,7 @@ client = OpenAI(
 
 # Single text
 response = client.embeddings.create(
-    model="gemini-embedding-001",
+    model="YOUR_EMBEDDING_MODEL",
     input="The quick brown fox jumps over the lazy dog",
 )
 
@@ -88,7 +92,7 @@ texts = [
 ]
 
 response = client.embeddings.create(
-    model="gemini-embedding-001",
+    model="YOUR_EMBEDDING_MODEL",
     input=texts,
 )
 
@@ -100,7 +104,7 @@ curl https://router.flatkey.ai/v1/embeddings \
   -H "Authorization: Bearer $FLATKEY_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gemini-embedding-001",
+    "model": "YOUR_EMBEDDING_MODEL",
     "input": "The quick brown fox jumps over the lazy dog"
   }'
 ```
@@ -118,7 +122,7 @@ curl https://router.flatkey.ai/v1/embeddings \
       "embedding": [0.0023064255, -0.009327292, ...]
     }
   ],
-  "model": "gemini-embedding-001",
+  "model": "YOUR_EMBEDDING_MODEL",
   "usage": {
     "prompt_tokens": 9,
     "total_tokens": 9
@@ -154,7 +158,7 @@ client = OpenAI(
 
 def embed(text):
     return client.embeddings.create(
-        model="gemini-embedding-001",
+        model="YOUR_EMBEDDING_MODEL",
         input=text,
     ).data[0].embedding
 

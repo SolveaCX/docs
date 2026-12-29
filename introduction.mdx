@@ -25,13 +25,13 @@ Connect GPT, Claude, Gemini, DeepSeek, and more with one OpenAI-compatible API k
     Top up once, consume as you go. No subscriptions, no surprise invoices.
   </Card>
   <Card title="Full API compatibility" icon="plug">
-    OpenAI-compatible endpoints: chat completions, responses, embeddings, image generation, and models list.
+    OpenAI-compatible endpoints: chat completions, responses, image generation, video generation, and models list.
   </Card>
 </CardGroup>
 
 ## Supported providers
 
-Flatkey routes to official APIs from every major AI vendor:
+Flatkey offers models from these makers:
 
 | Provider | Example models |
 |---|---|
@@ -51,7 +51,7 @@ Flatkey sits between your application and AI providers. When you send a request:
 
 1. Your client calls `https://router.flatkey.ai/v1` with your Flatkey API key.
 2. Flatkey authenticates the request and deducts the cost from your prepaid balance.
-3. The request is forwarded to the official provider API (OpenAI, Anthropic, etc.).
+3. Flatkey sends the request to the model you chose.
 4. The response is returned directly to your client — no transformation of the content.
 
 Review Flatkey's current privacy terms and those of your selected provider for data handling requirements. Contact [support@flatkey.ai](mailto:support@flatkey.ai) to confirm retention periods or discuss a security review.

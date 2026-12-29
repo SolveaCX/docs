@@ -36,10 +36,12 @@ Authorization: Bearer sk-your-api-key
 |---|---|---|
 | `/v1/chat/completions` | POST | Чат и генерация текста (совместимо с OpenAI) |
 | `/v1/responses` | POST | OpenAI Responses API (многоходовые диалоги с сохранением состояния) |
-| `/v1/embeddings` | POST | Текстовые эмбеддинги |
+| `/v1/messages` | POST | Генерация текста в формате Anthropic Messages |
+| `/v1/embeddings` | POST | Текстовые эмбеддинги (сейчас нет доступной модели) |
 | `/v1/images/generations` | POST | Генерация изображений |
-| `/v1/videos` | POST | Создание задачи генерации видео Seedance |
-| `/v1/videos/{task_id}` | GET | Получение статуса и результата задачи Seedance |
+| `/v1/images/edits` | POST | Редактирование изображений |
+| `/v1/videos` | POST | Создание задачи генерации видео |
+| `/v1/videos/{task_id}` | GET | Получение статуса и результата задачи генерации видео |
 | `/v1/videos/{task_id}/content` | GET | Скачивание готового видео без Bearer-аутентификации |
 | `/v1/models` | GET | Список доступных моделей |
 

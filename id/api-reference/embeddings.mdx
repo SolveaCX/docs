@@ -1,10 +1,14 @@
 ---
 title: "Embeddings — POST /v1/embeddings"
 sidebarTitle: "Embeddings"
-description: "Hasilkan embedding vektor untuk teks menggunakan POST /v1/embeddings. Mendukung input batch dan beberapa model embedding untuk pencarian semantik, pengelompokan, dan RAG."
+description: "POST /v1/embeddings mengikuti format OpenAI. Saat ini Flatkey tidak memiliki model embedding. Pelajari cara membangun pencarian semantik dan RAG dengan model teks."
 ---
 
 Endpoint `/v1/embeddings` menghasilkan embedding vektor untuk input teks. Embedding merepresentasikan makna semantik teks sebagai array float berdimensi tinggi, yang memungkinkan pencarian kemiripan, pengelompokan, dan retrieval-augmented generation (RAG). Endpoint ini kompatibel dengan OpenAI Embeddings API.
+
+<Warning>
+  Saat ini Flatkey tidak memiliki model embedding, jadi permintaan ke endpoint ini mengembalikan kesalahan `model_not_found`. Begitu tersedia, modelnya muncul di [Direktori Model](https://flatkey.ai/models) dan di [`GET /v1/models`](/id/api-reference/models).
+</Warning>
 
 ## Endpoint
 
@@ -12,15 +16,15 @@ Endpoint `/v1/embeddings` menghasilkan embedding vektor untuk input teks. Embedd
 POST https://router.flatkey.ai/v1/embeddings
 ```
 
-## Model embedding yang didukung
+## Pencarian semantik dan RAG saat ini
 
-| Model | Dimensi | Penyedia |
-|---|---|---|
-| `gemini-embedding-001` | 3072 | Google |
-| `text-embedding-3-small` | 1536 | OpenAI |
-| `text-embedding-3-large` | 3072 | OpenAI |
+Anda tetap dapat menjawab pertanyaan tentang dokumen Anda sendiri dengan Flatkey:
 
-Lihat [Direktori Model](https://flatkey.ai/models) untuk ketersediaan dan harga terkini.
+1. Buat embedding dengan model terbuka di komputer Anda sendiri, misalnya dengan Ollama atau Sentence Transformers.
+2. Cari bagian yang paling dekat dengan pertanyaan.
+3. Kirim pertanyaan dan bagian tersebut ke model teks dengan [`/v1/chat/completions`](/id/api-reference/chat-completions).
+
+Untuk beberapa dokumen pendek, Anda tidak memerlukan embedding. `deepseek-v4-1-flash-1214` membaca hingga 1.000.000 token dalam satu permintaan, jadi Anda dapat mengirim teks lengkapnya. Anda membayar setiap token yang dikirim.
 
 ## Permintaan
 
@@ -34,7 +38,7 @@ Lihat [Direktori Model](https://flatkey.ai/models) untuk ketersediaan dan harga 
 ### Parameter body
 
 <ParamField body="model" type="string" required>
-  ID model embedding. Contoh: `"gemini-embedding-001"`, `"text-embedding-3-small"`.
+  ID model embedding. Saat ini belum ada yang tersedia, jadi contoh memakai `YOUR_EMBEDDING_MODEL`.
 </ParamField>
 
 <ParamField body="input" type="string | array" required>
@@ -63,7 +67,7 @@ client = OpenAI(
 
 # Single text
 response = client.embeddings.create(
-    model="gemini-embedding-001",
+    model="YOUR_EMBEDDING_MODEL",
     input="The quick brown fox jumps over the lazy dog",
 )
 
@@ -88,7 +92,7 @@ texts = [
 ]
 
 response = client.embeddings.create(
-    model="gemini-embedding-001",
+    model="YOUR_EMBEDDING_MODEL",
     input=texts,
 )
 
@@ -100,7 +104,7 @@ curl https://router.flatkey.ai/v1/embeddings \
   -H "Authorization: Bearer $FLATKEY_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gemini-embedding-001",
+    "model": "YOUR_EMBEDDING_MODEL",
     "input": "The quick brown fox jumps over the lazy dog"
   }'
 ```
@@ -118,7 +122,7 @@ curl https://router.flatkey.ai/v1/embeddings \
       "embedding": [0.0023064255, -0.009327292, ...]
     }
   ],
-  "model": "gemini-embedding-001",
+  "model": "YOUR_EMBEDDING_MODEL",
   "usage": {
     "prompt_tokens": 9,
     "total_tokens": 9
@@ -154,7 +158,7 @@ client = OpenAI(
 
 def embed(text):
     return client.embeddings.create(
-        model="gemini-embedding-001",
+        model="YOUR_EMBEDDING_MODEL",
         input=text,
     ).data[0].embedding
 

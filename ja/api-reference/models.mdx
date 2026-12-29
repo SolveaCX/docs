@@ -1,16 +1,21 @@
 ---
 title: "モデル一覧 — GET /v1/models"
 sidebarTitle: "モデル"
-description: "GET /v1/models を使用して、Flatkey アカウントで利用可能なすべての AI モデルを取得します。OpenAI 互換フォーマットでモデル ID、プロバイダー、タイムスタンプを返します。"
+description: "GET /v1/models を使用して、Flatkey の API キーで利用できるすべての AI モデルを取得します。モデル ID、種類、対応エンドポイント、コンテキスト長を OpenAI 互換フォーマットで返します。"
 ---
 
-`/v1/models` エンドポイントは、Flatkey アカウントで利用可能なすべてのモデルの一覧を返します。レスポンスは OpenAI API フォーマットに準拠しており、ここで返されるモデル ID は `/v1/chat/completions`、`/v1/embeddings`、およびその他のエンドポイントでそのまま使用できます。
+`/v1/models` エンドポイントは、API キーで現在利用できるすべてのモデルを返します。キーで使えるモデルを制限している場合、一覧にはそのモデルだけが表示されます。返された `id` をリクエストの `model` に指定してください。
+
+レスポンスは OpenAI フォーマットに準拠し、各モデルに `type`、`supported_endpoint_types`、`context_length` の 3 つのフィールドを追加しています。
 
 ## エンドポイント
 
 ```
 GET https://router.flatkey.ai/v1/models
+GET https://router.flatkey.ai/v1/models/{model}
 ```
+
+2 番目のアドレスは 1 つのモデルだけを返します。キーでそのモデルを使えない場合は、コード `model_not_found` の `404` が返されます。
 
 ## リクエスト
 
@@ -59,29 +64,55 @@ curl https://router.flatkey.ai/v1/models \
 ```
 </CodeGroup>
 
+### 一覧を絞り込む
+
+このエンドポイントはクエリパラメーターを無視します。たとえば `type` を使って、自分のコードで結果を絞り込んでください。
+
+<CodeGroup>
+```python python
+video_models = [model.id for model in client.models.list() if model.type == "video"]
+```
+```javascript node
+const videoModels = models.data.filter((model) => model.type === "video");
+```
+```bash curl
+curl -s https://router.flatkey.ai/v1/models \
+  -H "Authorization: Bearer $FLATKEY_API_KEY" \
+  | jq -r '.data[] | select(.type == "video") | .id'
+```
+</CodeGroup>
+
 ## レスポンス
 
 ```json
 {
+  "success": true,
   "object": "list",
   "data": [
     {
-      "id": "gpt-5.6-sol",
+      "id": "deepseek-v4-1-flash-1214",
       "object": "model",
-      "created": 1710000000,
-      "owned_by": "openai"
+      "created": 1626777600,
+      "owned_by": "DeepSeek",
+      "type": "text",
+      "supported_endpoint_types": ["anthropic", "openai"],
+      "context_length": 1000000
     },
     {
-      "id": "claude-sonnet-5",
+      "id": "gpt-image-2.6-flare",
       "object": "model",
-      "created": 1710000000,
-      "owned_by": "anthropic"
+      "created": 1626777600,
+      "owned_by": "OpenAI",
+      "type": "image",
+      "supported_endpoint_types": ["image-generation"]
     },
     {
-      "id": "gemini-3.6-flash",
+      "id": "grok-imagine-video",
       "object": "model",
-      "created": 1710000000,
-      "owned_by": "google"
+      "created": 1626777600,
+      "owned_by": "xAI",
+      "type": "video",
+      "supported_endpoint_types": ["openai-video"]
     }
   ]
 }
@@ -94,11 +125,28 @@ curl https://router.flatkey.ai/v1/models \
   <Expandable title="モデルオブジェクト">
     <ResponseField name="id" type="string">リクエストで使用するモデル識別子。</ResponseField>
     <ResponseField name="object" type="string">常に `"model"`。</ResponseField>
-    <ResponseField name="created" type="integer">モデルが追加された日時の Unix タイムスタンプ。</ResponseField>
-    <ResponseField name="owned_by" type="string">プロバイダー: `"openai"`、`"anthropic"`、`"google"` など。</ResponseField>
+    <ResponseField name="created" type="integer">すべてのモデルで同じ値です。モデルが追加された日時を示すものではありません。</ResponseField>
+    <ResponseField name="owned_by" type="string">表示用の開発元の名前です（例：`"DeepSeek"`）。`"custom"` の場合もあります。コードでは `id` を使用してください。</ResponseField>
+    <ResponseField name="type" type="string">`"text"`、`"image"`、`"video"`、`"audio"` のいずれか。</ResponseField>
+    <ResponseField name="supported_endpoint_types" type="array">モデルが登録されているリクエスト形式です。下の表を参照してください。</ResponseField>
+    <ResponseField name="context_length" type="integer">コンテキストウィンドウのトークン数です。テキストモデルのうち、サイズが分かっているものにだけ付きます。</ResponseField>
   </Expandable>
 </ResponseField>
 
+### エンドポイントの種類
+
+| 値 | エンドポイント |
+|---|---|
+| `openai` | `/v1/chat/completions` |
+| `openai-response` | `/v1/responses` |
+| `anthropic` | `/v1/messages` |
+| `gemini` | `/v1beta/models/{model}:generateContent` |
+| `image-generation` | `/v1/images/generations` |
+| `openai-video`, `video` | `/v1/videos` |
+| `video-to-music` | `/v1/video-to-music` |
+
+この一覧は完全ではない場合があります。`anthropic` だけが表示されるテキストモデルでも、`/v1/chat/completions` を使えるものがあります。
+
 <Tip>
-  料金、ヘルスデータ、および詳細なモデル仕様については、[flatkey.ai/models](https://flatkey.ai/models) または [モデルディレクトリ](https://flatkey.ai/models) をご覧ください。
+  料金とモデルの詳細は[モデルディレクトリ](https://flatkey.ai/models)をご覧ください。プログラムからは、API キーなしで `https://flatkey.ai/api/models/price-index` から料金を JSON で取得できます。
 </Tip>

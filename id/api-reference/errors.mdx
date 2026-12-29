@@ -70,6 +70,8 @@ Tidak ada kredit tersisa untuk permintaan ini. Statusnya `402` atau `403`, jadi 
 | `Insufficient user quota` | Saldo Anda habis. Isi ulang di [Billing](https://console.flatkey.ai/wallet). |
 | `This token has insufficient quota` | Kunci sudah mencapai batas pengeluarannya sendiri. Naikkan batasnya di [API Keys](https://console.flatkey.ai/keys), atau gunakan kunci lain. |
 
+Kode `pre_consume_token_quota_failed` (status `403`) juga tentang batas ini: permintaan berikutnya bisa lebih mahal daripada sisa batas kunci. Naikkan batasnya di [API Keys](https://console.flatkey.ai/keys), gunakan kunci lain, atau kirim `max_tokens` yang lebih kecil. Jangan coba lagi.
+
 ---
 
 ### 403 Forbidden

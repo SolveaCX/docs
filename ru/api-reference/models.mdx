@@ -1,16 +1,21 @@
 ---
 title: "Список моделей — GET /v1/models"
 sidebarTitle: "Модели"
-description: "Получите все модели ИИ, доступные через ваш аккаунт Flatkey, с помощью GET /v1/models. Возвращает идентификаторы моделей, провайдеров и временные метки в формате, совместимом с OpenAI."
+description: "Получите все модели ИИ, которые доступны вашему API-ключу Flatkey, с помощью GET /v1/models. Возвращает идентификаторы, типы, поддерживаемые эндпоинты и длину контекста в формате, совместимом с OpenAI."
 ---
 
-Эндпоинт `/v1/models` возвращает список всех моделей, доступных через ваш аккаунт Flatkey. Ответ соответствует формату OpenAI API — те же идентификаторы моделей, возвращаемые здесь, можно использовать в `/v1/chat/completions`, `/v1/embeddings` и других эндпоинтах.
+Эндпоинт `/v1/models` возвращает все модели, которые ваш API-ключ может использовать сейчас. Если ключ ограничен определёнными моделями, в списке будут только они. Указывайте полученный `id` в поле `model` своих запросов.
+
+Ответ соответствует формату OpenAI и добавляет к каждой модели три поля: `type`, `supported_endpoint_types` и `context_length`.
 
 ## Эндпоинт
 
 ```
 GET https://router.flatkey.ai/v1/models
+GET https://router.flatkey.ai/v1/models/{model}
 ```
+
+Второй адрес возвращает одну модель. Если ваш ключ не может использовать эту модель, придёт ответ `404` с кодом `model_not_found`.
 
 ## Запрос
 
@@ -59,29 +64,55 @@ curl https://router.flatkey.ai/v1/models \
 ```
 </CodeGroup>
 
+### Фильтрация списка
+
+Эндпоинт игнорирует параметры запроса. Фильтруйте ответ в своём коде, например по полю `type`:
+
+<CodeGroup>
+```python python
+video_models = [model.id for model in client.models.list() if model.type == "video"]
+```
+```javascript node
+const videoModels = models.data.filter((model) => model.type === "video");
+```
+```bash curl
+curl -s https://router.flatkey.ai/v1/models \
+  -H "Authorization: Bearer $FLATKEY_API_KEY" \
+  | jq -r '.data[] | select(.type == "video") | .id'
+```
+</CodeGroup>
+
 ## Ответ
 
 ```json
 {
+  "success": true,
   "object": "list",
   "data": [
     {
-      "id": "gpt-5.6-sol",
+      "id": "deepseek-v4-1-flash-1214",
       "object": "model",
-      "created": 1710000000,
-      "owned_by": "openai"
+      "created": 1626777600,
+      "owned_by": "DeepSeek",
+      "type": "text",
+      "supported_endpoint_types": ["anthropic", "openai"],
+      "context_length": 1000000
     },
     {
-      "id": "claude-sonnet-5",
+      "id": "gpt-image-2.6-flare",
       "object": "model",
-      "created": 1710000000,
-      "owned_by": "anthropic"
+      "created": 1626777600,
+      "owned_by": "OpenAI",
+      "type": "image",
+      "supported_endpoint_types": ["image-generation"]
     },
     {
-      "id": "gemini-3.6-flash",
+      "id": "grok-imagine-video",
       "object": "model",
-      "created": 1710000000,
-      "owned_by": "google"
+      "created": 1626777600,
+      "owned_by": "xAI",
+      "type": "video",
+      "supported_endpoint_types": ["openai-video"]
     }
   ]
 }
@@ -94,11 +125,28 @@ curl https://router.flatkey.ai/v1/models \
   <Expandable title="объект модели">
     <ResponseField name="id" type="string">Идентификатор модели для использования в запросах.</ResponseField>
     <ResponseField name="object" type="string">Всегда `"model"`.</ResponseField>
-    <ResponseField name="created" type="integer">Unix-временная метка добавления модели.</ResponseField>
-    <ResponseField name="owned_by" type="string">Провайдер: `"openai"`, `"anthropic"`, `"google"` и т.д.</ResponseField>
+    <ResponseField name="created" type="integer">Одно и то же число у всех моделей. Оно не показывает, когда модель была добавлена.</ResponseField>
+    <ResponseField name="owned_by" type="string">Название разработчика модели для отображения, например `"DeepSeek"`. Значение может быть и `"custom"`. В коде используйте `id`.</ResponseField>
+    <ResponseField name="type" type="string">`"text"`, `"image"`, `"video"` или `"audio"`.</ResponseField>
+    <ResponseField name="supported_endpoint_types" type="array">Форматы запросов, с которыми модель указана в списке. См. таблицу ниже.</ResponseField>
+    <ResponseField name="context_length" type="integer">Размер контекстного окна в токенах. Это поле есть только у текстовых моделей и только если размер известен.</ResponseField>
   </Expandable>
 </ResponseField>
 
+### Типы эндпоинтов
+
+| Значение | Эндпоинт |
+|---|---|
+| `openai` | `/v1/chat/completions` |
+| `openai-response` | `/v1/responses` |
+| `anthropic` | `/v1/messages` |
+| `gemini` | `/v1beta/models/{model}:generateContent` |
+| `image-generation` | `/v1/images/generations` |
+| `openai-video`, `video` | `/v1/videos` |
+| `video-to-music` | `/v1/video-to-music` |
+
+Список может быть неполным. У некоторых текстовых моделей указан только `anthropic`, но они принимают и `/v1/chat/completions`.
+
 <Tip>
-  Для получения информации о ценах, состоянии работоспособности и подробных спецификациях моделей посетите [flatkey.ai/models](https://flatkey.ai/models) или [Каталог моделей](https://flatkey.ai/models).
+  Цены и сведения о моделях есть в [Каталоге моделей](https://flatkey.ai/models). Программы могут получать цены в формате JSON без API-ключа по адресу `https://flatkey.ai/api/models/price-index`.
 </Tip>

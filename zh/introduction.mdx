@@ -25,13 +25,13 @@ description: "查阅接入指南、SDK 示例和 API 参考，开始使用 Flatk
     充值后按实际用量扣费，无订阅，也没有意外账单。
   </Card>
   <Card title="完整 API 兼容性" icon="plug">
-    支持兼容 OpenAI 的 Chat Completions、Responses、Embeddings、图像生成和模型列表端点。
+    支持兼容 OpenAI 的 Chat Completions、Responses、图像生成、视频生成和模型列表端点。
   </Card>
 </CardGroup>
 
 ## 支持的提供商
 
-Flatkey 路由到各主要 AI 厂商的官方 API：
+Flatkey 提供以下厂商的模型：
 
 | 提供商 | 示例模型 |
 |---|---|
@@ -51,7 +51,7 @@ Flatkey 位于你的应用与 AI 提供商之间。发送请求时：
 
 1. 客户端使用 Flatkey API 密钥调用 `https://router.flatkey.ai/v1`。
 2. Flatkey 验证请求，并从预付费余额中扣除费用。
-3. 请求被转发到官方提供商 API（OpenAI、Anthropic 等）。
+3. Flatkey 将请求发送给你选择的模型。
 4. 响应直接返回客户端，不会转换内容。
 
 请查看 Flatkey 和所选提供商的现行隐私条款，了解数据处理要求。如需确认数据保留期限或开展安全评估，请联系 [support@flatkey.ai](mailto:support@flatkey.ai)。

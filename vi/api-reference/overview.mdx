@@ -36,10 +36,12 @@ URL `GET /v1/videos/{task_id}/content` ẩn danh là một ngoại lệ. Hãy co
 |---|---|---|
 | `/v1/chat/completions` | POST | Chat và tạo văn bản (tương thích OpenAI) |
 | `/v1/responses` | POST | OpenAI Responses API (đa lượt có trạng thái) |
-| `/v1/embeddings` | POST | Nhúng văn bản |
+| `/v1/messages` | POST | Tạo văn bản theo định dạng Anthropic Messages |
+| `/v1/embeddings` | POST | Nhúng văn bản (hiện chưa có mô hình) |
 | `/v1/images/generations` | POST | Tạo hình ảnh |
-| `/v1/videos` | POST | Tạo task tạo video Seedance |
-| `/v1/videos/{task_id}` | GET | Truy xuất trạng thái và kết quả task Seedance |
+| `/v1/images/edits` | POST | Chỉnh sửa hình ảnh |
+| `/v1/videos` | POST | Tạo task tạo video |
+| `/v1/videos/{task_id}` | GET | Truy xuất trạng thái và kết quả của task video |
 | `/v1/videos/{task_id}/content` | GET | Tải xuống video đã hoàn thành mà không cần xác thực Bearer |
 | `/v1/models` | GET | Liệt kê các mô hình khả dụng |
 

@@ -1,16 +1,21 @@
 ---
 title: "List Models — GET /v1/models"
 sidebarTitle: "Models"
-description: "Retrieve all AI models available through your Flatkey account with GET /v1/models. Returns model IDs, providers, and timestamps in OpenAI-compatible format."
+description: "Retrieve every AI model your Flatkey API key can use with GET /v1/models. Returns model IDs, types, supported endpoints, and context lengths in an OpenAI-compatible format."
 ---
 
-The `/v1/models` endpoint returns a list of all models available through your Flatkey account. The response follows the OpenAI API format — the same model IDs returned here can be used in `/v1/chat/completions`, `/v1/embeddings`, and other endpoints.
+The `/v1/models` endpoint returns every model that your API key can use right now. If you limited the key to certain models, the list contains only those. Use the returned `id` as `model` in your requests.
+
+The response follows the OpenAI format and adds three fields to each model: `type`, `supported_endpoint_types`, and `context_length`.
 
 ## Endpoint
 
 ```
 GET https://router.flatkey.ai/v1/models
+GET https://router.flatkey.ai/v1/models/{model}
 ```
+
+The second address returns a single model. If your key can't use that model, the answer is `404` with the code `model_not_found`.
 
 ## Request
 
@@ -59,29 +64,55 @@ curl https://router.flatkey.ai/v1/models \
 ```
 </CodeGroup>
 
+### Filter the list
+
+The endpoint ignores query parameters. Filter the answer in your own code, for example by `type`:
+
+<CodeGroup>
+```python python
+video_models = [model.id for model in client.models.list() if model.type == "video"]
+```
+```javascript node
+const videoModels = models.data.filter((model) => model.type === "video");
+```
+```bash curl
+curl -s https://router.flatkey.ai/v1/models \
+  -H "Authorization: Bearer $FLATKEY_API_KEY" \
+  | jq -r '.data[] | select(.type == "video") | .id'
+```
+</CodeGroup>
+
 ## Response
 
 ```json
 {
+  "success": true,
   "object": "list",
   "data": [
     {
-      "id": "gpt-5.6-sol",
+      "id": "deepseek-v4-1-flash-1214",
       "object": "model",
-      "created": 1710000000,
-      "owned_by": "openai"
+      "created": 1626777600,
+      "owned_by": "DeepSeek",
+      "type": "text",
+      "supported_endpoint_types": ["anthropic", "openai"],
+      "context_length": 1000000
     },
     {
-      "id": "claude-sonnet-5",
+      "id": "gpt-image-2.6-flare",
       "object": "model",
-      "created": 1710000000,
-      "owned_by": "anthropic"
+      "created": 1626777600,
+      "owned_by": "OpenAI",
+      "type": "image",
+      "supported_endpoint_types": ["image-generation"]
     },
     {
-      "id": "gemini-3.6-flash",
+      "id": "grok-imagine-video",
       "object": "model",
-      "created": 1710000000,
-      "owned_by": "google"
+      "created": 1626777600,
+      "owned_by": "xAI",
+      "type": "video",
+      "supported_endpoint_types": ["openai-video"]
     }
   ]
 }
@@ -94,11 +125,28 @@ curl https://router.flatkey.ai/v1/models \
   <Expandable title="model object">
     <ResponseField name="id" type="string">The model identifier to use in requests.</ResponseField>
     <ResponseField name="object" type="string">Always `"model"`.</ResponseField>
-    <ResponseField name="created" type="integer">Unix timestamp when the model was added.</ResponseField>
-    <ResponseField name="owned_by" type="string">The provider: `"openai"`, `"anthropic"`, `"google"`, etc.</ResponseField>
+    <ResponseField name="created" type="integer">The same number for every model. It doesn't say when a model was added.</ResponseField>
+    <ResponseField name="owned_by" type="string">The maker's name for display, for example `"DeepSeek"`. It can also be `"custom"`. Use `id` in your code.</ResponseField>
+    <ResponseField name="type" type="string">`"text"`, `"image"`, `"video"`, or `"audio"`.</ResponseField>
+    <ResponseField name="supported_endpoint_types" type="array">The request formats the model is listed for. See the table below.</ResponseField>
+    <ResponseField name="context_length" type="integer">Context window in tokens. Only text models have this field, and only when the size is known.</ResponseField>
   </Expandable>
 </ResponseField>
 
+### Endpoint types
+
+| Value | Endpoint |
+|---|---|
+| `openai` | `/v1/chat/completions` |
+| `openai-response` | `/v1/responses` |
+| `anthropic` | `/v1/messages` |
+| `gemini` | `/v1beta/models/{model}:generateContent` |
+| `image-generation` | `/v1/images/generations` |
+| `openai-video`, `video` | `/v1/videos` |
+| `video-to-music` | `/v1/video-to-music` |
+
+The list can be incomplete. Some text models show only `anthropic` but also accept `/v1/chat/completions`.
+
 <Tip>
-  For pricing, health data, and detailed model specifications, visit [flatkey.ai/models](https://flatkey.ai/models) or the [Model Directory](https://flatkey.ai/models).
+  Prices and model details are in the [Model Directory](https://flatkey.ai/models). Programs can read the prices as JSON, without an API key, from `https://flatkey.ai/api/models/price-index`.
 </Tip>

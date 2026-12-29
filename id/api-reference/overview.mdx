@@ -36,10 +36,12 @@ URL `GET /v1/videos/{task_id}/content` yang bersifat anonim adalah pengecualian.
 |---|---|---|
 | `/v1/chat/completions` | POST | Obrolan dan pembuatan teks (kompatibel dengan OpenAI) |
 | `/v1/responses` | POST | OpenAI Responses API (multi-giliran stateful) |
-| `/v1/embeddings` | POST | Embedding teks |
+| `/v1/messages` | POST | Pembuatan teks dalam format Anthropic Messages |
+| `/v1/embeddings` | POST | Embedding teks (saat ini tidak ada model yang tersedia) |
 | `/v1/images/generations` | POST | Pembuatan gambar |
-| `/v1/videos` | POST | Buat tugas pembuatan video Seedance |
-| `/v1/videos/{task_id}` | GET | Ambil status dan hasil tugas Seedance |
+| `/v1/images/edits` | POST | Penyuntingan gambar |
+| `/v1/videos` | POST | Buat tugas pembuatan video |
+| `/v1/videos/{task_id}` | GET | Ambil status dan hasil tugas video |
 | `/v1/videos/{task_id}/content` | GET | Unduh video yang telah selesai tanpa autentikasi Bearer |
 | `/v1/models` | GET | Daftar model yang tersedia |
 

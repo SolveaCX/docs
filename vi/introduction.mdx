@@ -25,13 +25,13 @@ Kết nối GPT, Claude, Gemini, DeepSeek và các mô hình khác bằng một 
     Nạp tiền một lần, sử dụng theo nhu cầu. Không có gói đăng ký, không có hóa đơn bất ngờ.
   </Card>
   <Card title="Tương thích API hoàn toàn" icon="plug">
-    Các endpoint tương thích OpenAI: chat completions, responses, embeddings, tạo ảnh và danh sách mô hình.
+    Các endpoint tương thích OpenAI: chat completions, responses, tạo ảnh, tạo video và danh sách mô hình.
   </Card>
 </CardGroup>
 
 ## Các nhà cung cấp được hỗ trợ
 
-Flatkey định tuyến tới các API chính thức từ tất cả các nhà cung cấp AI lớn:
+Flatkey cung cấp mô hình của các nhà phát triển sau:
 
 | Nhà cung cấp | Các mô hình tiêu biểu |
 |---|---|
@@ -51,7 +51,7 @@ Flatkey nằm giữa ứng dụng của bạn và các nhà cung cấp AI. Khi b
 
 1. Client của bạn gọi `https://router.flatkey.ai/v1` với khóa API Flatkey của bạn.
 2. Flatkey xác thực yêu cầu và trừ chi phí từ số dư trả trước của bạn.
-3. Yêu cầu được chuyển tiếp đến API chính thức của nhà cung cấp (OpenAI, Anthropic, v.v.).
+3. Flatkey gửi yêu cầu đến mô hình bạn đã chọn.
 4. Phản hồi được trả về trực tiếp cho client của bạn — không có sự biến đổi nội dung.
 
 Xem các điều khoản quyền riêng tư hiện hành của Flatkey và nhà cung cấp đã chọn để biết yêu cầu xử lý dữ liệu. Liên hệ [support@flatkey.ai](mailto:support@flatkey.ai) để xác nhận thời hạn lưu giữ hoặc yêu cầu đánh giá bảo mật.

@@ -70,6 +70,8 @@ Não há crédito para esta requisição. O status é `402` ou `403`, então con
 | `Insufficient user quota` | Seu saldo acabou. Recarregue em [Faturas](https://console.flatkey.ai/wallet). |
 | `This token has insufficient quota` | A chave atingiu o próprio limite de gasto. Aumente o limite em [Chaves de API](https://console.flatkey.ai/keys) ou use outra chave. |
 
+O código `pre_consume_token_quota_failed` (status `403`) trata do mesmo limite: a próxima requisição pode custar mais do que resta na chave. Aumente o limite em [Chaves de API](https://console.flatkey.ai/keys), use outra chave ou envie um `max_tokens` menor. Não tente de novo.
+
 ---
 
 ### 403 Forbidden
