@@ -104,6 +104,8 @@ for chunk in stream:
 
 Each chunk carries a partial `delta` instead of a complete message.
 
+Without `stream`, the whole answer arrives at the end, and a long one can take more than a minute. While the model works, Flatkey sends blank lines to keep the connection open. JSON parsers skip them. If the call fails after the first blank line, the status is already `200`, so check the body for `error`.
+
 ## Call your own functions
 
 Pass tool definitions and the model decides when to invoke them:
@@ -188,6 +190,10 @@ That model is not routable right now. Pick another id from `/v1/models`. Retryin
 **The response stops mid-sentence**
 
 `finish_reason` is `length`. Raise `max_tokens`.
+
+**The connection closes before a long answer arrives**
+
+Your program stops waiting after a fixed time. Raise that limit. With `stream: true`, the answer starts to arrive much sooner.
 
 **Tool calls never fire**
 
