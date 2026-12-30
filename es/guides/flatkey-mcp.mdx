@@ -4,7 +4,7 @@ sidebarTitle: "Servidor MCP de Flatkey"
 description: "Conecta Claude, Claude Code, Grok Build (antes Cursor), Codex, VS Code, Gemini CLI, Hermes Agent o DeepSeek Harness al servidor MCP de Flatkey. Inicia sesión con tu cuenta de Flatkey y genera imágenes y video con solo pedirlo."
 ---
 
-El servidor MCP de Flatkey ofrece a cualquier cliente MCP cinco herramientas para generar imágenes y video. Lo añades una vez e inicias sesión con tu cuenta de Flatkey. Después le pides a tu asistente una imagen o un clip con tus propias palabras. Conéctate por URL sin instalar nada, o ejecuta el servidor en tu computadora con una clave de API. El código fuente está en [GitHub](https://github.com/flatkey-ai/flatkey-mcp).
+Flatkey es una plataforma de infraestructura de IA, con una sola cuenta para modelos de imagen, video y texto. Con el servidor MCP de Flatkey, cualquier cliente MCP crea imágenes con Nano Banana 3 o GPT Image y videos con Seedance, Kling o Wan. Lo añades una vez e inicias sesión con tu cuenta de Flatkey. Después le pides a tu asistente una imagen o un clip con tus propias palabras. Conéctate por URL sin instalar nada, o ejecuta el servidor en tu computadora con una clave de API. El código fuente está en [GitHub](https://github.com/flatkey-ai/flatkey-mcp).
 
 <CardGroup cols={2}>
   <Card title="Sin terminal" icon="plug">
@@ -183,7 +183,7 @@ Los scripts, los servidores y las aplicaciones sin inicio de sesión envían una
 
 ## Ejecuta el servidor en tu computadora
 
-Elige esta forma si quieres que tu asistente lea imágenes de tu computadora o guarde allí los resultados. Ofrece las mismas cinco herramientas y necesita Node.js y una clave de API.
+Elige esta forma si quieres que tu asistente lea imágenes de tu computadora o guarde allí los resultados. Ofrece las mismas herramientas, menos `get_image`, porque el servidor local espera hasta que la imagen está lista. Necesitas Node.js y una clave de API.
 
 <Tabs>
   <Tab title="Claude Code">
@@ -257,6 +257,7 @@ Para comprobar la conexión sin gastar créditos, pídele que liste tus modelos 
 | Herramienta | Qué hace | Gasta créditos |
 | --- | --- | --- |
 | `generate_image` | Texto a imagen. Pasa `reference_images` para editar o cambiar el estilo | Sí |
+| `get_image` | Consulta una imagen que aún se está generando y devuelve el resultado. Solo en el endpoint alojado | No |
 | `generate_video` | Texto a video, imagen a video, primer y último fotograma, videos de referencia | Sí |
 | `get_video` | Consulta un video que aún se está renderizando y devuelve el resultado | No |
 | `list_models` | Lista los ids de modelo que tu clave puede usar, filtrados por `image`, `video`, `audio` o `text` | No |
@@ -272,9 +273,14 @@ Para comprobar la conexión sin gastar créditos, pídele que liste tus modelos 
 | `size` | Por ejemplo, `1024x1024` o `1536x1024`. `seedream-5-0` y `seedream-4-5` necesitan uno mayor, como `2048x2048`. No disponible en los modelos de imagen Gemini |
 | `n`, `quality` | Número de imágenes, de 1 a 4, y calidad `low`, `medium` o `high`. No disponibles en los modelos de imagen Gemini y Seedream |
 | `output_format` | `png`, `jpeg`, `webp` o `gif`. No disponible en los modelos de imagen Gemini. `gif` crea una animación, solo con modelos de imagen GPT |
+| `wait_seconds` | Cuántos segundos esperar la imagen terminada, hasta 50. Por defecto 45. Solo en el endpoint alojado |
 | `save_to` | Archivo o carpeta donde guardar el resultado. Solo servidor local |
 
 Para conocer los modelos y sus API, consulta [Generación de imágenes](/es/guides/image-generation).
+
+### Si una imagen tarda más
+
+La mayoría de las imágenes están listas en una sola llamada. En el endpoint alojado, si la imagen no está lista después de `wait_seconds` segundos, `generate_image` devuelve un id de tarea que empieza por `image_`. Después, tu asistente llama a `get_image` con ese id hasta que el estado es `completed`. Pagas la imagen una sola vez y puedes recuperarla durante 12 horas.
 
 ### Opciones de video
 
@@ -365,7 +371,8 @@ Los videos de referencia tienen un costo adicional: Seedance, Wan 3.0, HappyWan 
 | `The model ... does not exist or you do not have access to it` o `No available channel for model ...` | El nombre está mal escrito o el modelo no se puede usar en este momento. Pide al asistente que llame a `list_models` y elija otro |
 | `Invalid resolution for ...` | Usa uno de los valores que indica el mensaje, u omite `resolution` |
 | Créditos insuficientes | Consulta tu saldo con `get_credits` y recarga en la [consola de Flatkey](https://console.flatkey.ai) |
-| El video no llega | Pide al asistente que llame a `get_video` con el id de tarea que recibió |
+| El video o la imagen no llega | Pide al asistente que llame a `get_video`, o a `get_image` si es una imagen, con el id de tarea que recibió |
+| Tu aplicación no muestra `get_image` | Con el servidor local es normal. Con el endpoint alojado, tu aplicación aún usa una lista de herramientas anterior: vuelve a conectar Flatkey en su configuración de MCP. Mientras tanto, `get_video` también acepta el id de tarea de una imagen |
 | El cliente no muestra las herramientas | Confirma que tienes Node.js 20 o posterior con `node --version` y reinicia el cliente |
 | Las herramientas siguen sin aparecer en Claude Desktop | Sustituye `npx` en `command` por la ruta completa que muestra `which npx`, y luego cierra y vuelve a abrir Claude |
 | Claude dice `You already have a connector with this URL` | Elimina el conector antiguo de Flatkey y vuelve a añadirlo con **OAuth** como método de inicio de sesión |

@@ -4,7 +4,7 @@ sidebarTitle: "Máy chủ MCP của Flatkey"
 description: "Kết nối Claude, Claude Code, Grok Build (trước đây là Cursor), Codex, VS Code, Gemini CLI, Hermes Agent hoặc DeepSeek Harness với máy chủ MCP của Flatkey. Đăng nhập bằng tài khoản Flatkey rồi tạo ảnh và video chỉ bằng một lời yêu cầu."
 ---
 
-Máy chủ MCP của Flatkey cung cấp cho mọi MCP client năm công cụ tạo ảnh và video. Bạn thêm một lần và đăng nhập bằng tài khoản Flatkey. Sau đó, bạn chỉ cần yêu cầu trợ lý tạo ảnh hoặc clip bằng ngôn ngữ thông thường. Bạn có thể kết nối qua URL mà không cần cài đặt gì, hoặc chạy máy chủ trên máy tính của mình với API key. Mã nguồn có trên [GitHub](https://github.com/flatkey-ai/flatkey-mcp).
+Flatkey là nền tảng hạ tầng AI, một tài khoản dùng được các model ảnh, video và văn bản. Với máy chủ MCP của Flatkey, mọi MCP client đều có thể tạo ảnh bằng Nano Banana 3 hoặc GPT Image và tạo video bằng Seedance, Kling hoặc Wan. Bạn thêm một lần và đăng nhập bằng tài khoản Flatkey. Sau đó, bạn chỉ cần yêu cầu trợ lý tạo ảnh hoặc clip bằng ngôn ngữ thông thường. Bạn có thể kết nối qua URL mà không cần cài đặt gì, hoặc chạy máy chủ trên máy tính của mình với API key. Mã nguồn có trên [GitHub](https://github.com/flatkey-ai/flatkey-mcp).
 
 <CardGroup cols={2}>
   <Card title="Không cần terminal" icon="plug">
@@ -183,7 +183,7 @@ Script, máy chủ và ứng dụng không hỗ trợ đăng nhập gửi API ke
 
 ## Chạy máy chủ trên máy tính của bạn
 
-Chọn cách này nếu trợ lý cần đọc tệp ảnh trên máy tính của bạn hoặc lưu kết quả vào đó. Cách này có cùng năm công cụ, cần Node.js và một API key.
+Chọn cách này nếu trợ lý cần đọc tệp ảnh trên máy tính của bạn hoặc lưu kết quả vào đó. Cách này có cùng các công cụ, trừ `get_image`, vì máy chủ cục bộ chờ đến khi ảnh hoàn tất. Bạn cần Node.js và một API key.
 
 <Tabs>
   <Tab title="Claude Code">
@@ -257,6 +257,7 @@ Trợ lý sẽ gọi `generate_image` và trả lời kèm URL của ảnh. Nế
 | Công cụ | Chức năng | Tốn credit |
 | --- | --- | --- |
 | `generate_image` | Tạo ảnh từ văn bản. Truyền `reference_images` để chỉnh sửa hoặc đổi phong cách | Có |
+| `get_image` | Kiểm tra ảnh đang được tạo và trả về kết quả. Chỉ có trên endpoint lưu trữ sẵn | Không |
 | `generate_video` | Văn bản thành video, ảnh thành video, khung hình đầu và cuối, video tham chiếu | Có |
 | `get_video` | Kiểm tra video đang render và trả về kết quả | Không |
 | `list_models` | Liệt kê các model id mà key của bạn dùng được, lọc theo `image`, `video`, `audio` hoặc `text` | Không |
@@ -272,9 +273,14 @@ Trợ lý sẽ gọi `generate_image` và trả lời kèm URL của ảnh. Nế
 | `size` | Ví dụ `1024x1024` hoặc `1536x1024`. `seedream-5-0` và `seedream-4-5` cần kích thước lớn hơn như `2048x2048`. Không dùng cho các model ảnh Gemini |
 | `n`, `quality` | Số lượng ảnh, từ 1 đến 4, và chất lượng `low`, `medium` hoặc `high`. Không dùng cho các model ảnh Gemini và Seedream |
 | `output_format` | `png`, `jpeg`, `webp` hoặc `gif`. Không dùng cho các model ảnh Gemini. `gif` tạo ảnh động, chỉ với các model ảnh GPT |
+| `wait_seconds` | Số giây chờ ảnh hoàn tất, tối đa 50. Mặc định là 45. Chỉ dành cho endpoint lưu trữ sẵn |
 | `save_to` | Tệp hoặc thư mục để lưu kết quả. Chỉ dành cho máy chủ cục bộ |
 
 Xem các model và API của chúng tại [Tạo ảnh](/vi/guides/image-generation).
+
+### Khi ảnh mất nhiều thời gian hơn
+
+Phần lớn ảnh hoàn tất trong một lần gọi. Trên endpoint lưu trữ sẵn, nếu ảnh chưa xong sau `wait_seconds` giây, `generate_image` trả về task id bắt đầu bằng `image_`. Sau đó trợ lý dùng id này để gọi `get_image` cho đến khi trạng thái là `completed`. Mỗi ảnh chỉ tính tiền một lần, và bạn có thể lấy ảnh trong vòng 12 giờ.
 
 ### Tùy chọn cho video
 
@@ -365,7 +371,8 @@ Video tham chiếu được tính thêm phí: Seedance, Wan 3.0, HappyWan và `M
 | `The model ... does not exist or you do not have access to it` hoặc `No available channel for model ...` | Tên model bị gõ sai, hoặc model hiện không dùng được. Yêu cầu trợ lý gọi `list_models` và chọn model khác |
 | `Invalid resolution for ...` | Dùng một trong các giá trị mà thông báo liệt kê, hoặc bỏ `resolution` |
 | Không đủ credit | Xem số dư bằng `get_credits`, rồi nạp thêm tại [Flatkey Console](https://console.flatkey.ai) |
-| Video mãi không về | Yêu cầu trợ lý gọi `get_video` với task id đã nhận |
+| Video hoặc ảnh mãi không về | Yêu cầu trợ lý gọi `get_video`, hoặc `get_image` nếu là ảnh, với task id đã nhận |
+| Ứng dụng của bạn không hiện `get_image` | Với máy chủ cục bộ, điều này là bình thường. Với endpoint lưu trữ sẵn, ứng dụng vẫn đang dùng danh sách công cụ cũ: hãy kết nối lại Flatkey trong phần cài đặt MCP của ứng dụng. Trong lúc đó, `get_video` cũng nhận task id của ảnh |
 | Client không hiện các công cụ | Dùng `node --version` để xác nhận Node.js 20 trở lên, rồi khởi động lại client |
 | Các công cụ vẫn không hiện trong Claude Desktop | Thay `npx` trong `command` bằng đường dẫn đầy đủ mà `which npx` in ra, rồi thoát và mở lại Claude |
 | Claude báo `You already have a connector with this URL` | Xóa connector Flatkey cũ, rồi thêm lại với **OAuth** làm phương thức đăng nhập |

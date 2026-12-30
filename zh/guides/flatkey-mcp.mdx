@@ -4,7 +4,7 @@ sidebarTitle: "Flatkey MCP 服务器"
 description: "把 Claude、Claude Code、Grok Build（原 Cursor）、Codex、VS Code、Gemini CLI、Hermes Agent 或 DeepSeek Harness 连接到 Flatkey MCP 服务器。用 Flatkey 账号登录，说一句话就能生成图片和视频。"
 ---
 
-Flatkey MCP 服务器为任何 MCP 客户端提供五个图片和视频生成工具。添加一次并用 Flatkey 账号登录之后，用自然语言向助手要一张图或一段视频即可。你可以通过 URL 连接，无需安装任何东西，也可以用 API Key 在自己的电脑上运行它。源代码在 [GitHub](https://github.com/flatkey-ai/flatkey-mcp)。
+Flatkey 是 AI 基础设施平台，一个账号即可使用图片、视频和文本模型。通过它的 MCP 服务器，任何 MCP 客户端都能用 Nano Banana 3 或 GPT Image 生成图片，用 Seedance、Kling 或 Wan 生成视频。添加一次并用 Flatkey 账号登录之后，用自然语言向助手要一张图或一段视频即可。你可以通过 URL 连接，无需安装任何东西，也可以用 API Key 在自己的电脑上运行它。源代码在 [GitHub](https://github.com/flatkey-ai/flatkey-mcp)。
 
 <CardGroup cols={2}>
   <Card title="不需要终端" icon="plug">
@@ -183,7 +183,7 @@ Flatkey 会为你允许的每个应用单独创建一个 API Key，并以应用�
 
 ## 在自己的电脑上运行服务器
 
-如果希望助手读取电脑上的图片文件，或把结果保存到电脑，请选择这种方式。它提供同样的五个工具，需要 Node.js 和 API Key。
+如果希望助手读取电脑上的图片文件，或把结果保存到电脑，请选择这种方式。它提供同样的工具，只是没有 `get_image`，因为本地服务器会一直等到图片完成。你需要 Node.js 和 API Key。
 
 <Tabs>
   <Tab title="Claude Code">
@@ -257,6 +257,7 @@ Flatkey 会为你允许的每个应用单独创建一个 API Key，并以应用�
 | 工具 | 作用 | 是否消耗额度 |
 | --- | --- | --- |
 | `generate_image` | 文生图。传入 `reference_images` 可以编辑或改变风格 | 是 |
+| `get_image` | 查询仍在生成中的图片并返回结果。仅托管端点提供 | 否 |
 | `generate_video` | 文生视频、图生视频、首尾帧、参考视频 | 是 |
 | `get_video` | 查询仍在生成中的视频并返回结果 | 否 |
 | `list_models` | 列出你的 Key 可用的模型 ID，可按 `image`、`video`、`audio`、`text` 筛选 | 否 |
@@ -272,9 +273,14 @@ Flatkey 会为你允许的每个应用单独创建一个 API Key，并以应用�
 | `size` | 例如 `1024x1024` 或 `1536x1024`。`seedream-5-0` 和 `seedream-4-5` 需要更大的尺寸，例如 `2048x2048`。Gemini 图片模型不支持 |
 | `n`, `quality` | 图片数量（1 到 4）和质量（`low`、`medium` 或 `high`）。Gemini 和 Seedream 图片模型不支持 |
 | `output_format` | `png`、`jpeg`、`webp` 或 `gif`。Gemini 图片模型不支持。`gif` 会生成动图，仅 GPT 图片模型支持 |
+| `wait_seconds` | 等待图片完成的秒数，最多 50，默认 45。仅托管端点支持 |
 | `save_to` | 保存结果的文件或文件夹。仅本地服务器支持 |
 
 模型及其 API 见[图片生成](/zh/guides/image-generation)。
+
+### 图片耗时较长时
+
+大多数图片在一次调用内就能完成。在托管端点上，如果图片在 `wait_seconds` 秒后仍未完成，`generate_image` 会返回以 `image_` 开头的任务 ID。随后助手会用这个 ID 调用 `get_image`，直到状态变为 `completed`。每张图片只收费一次，12 小时内都可以取回。
 
 ### 视频参数
 
@@ -365,7 +371,8 @@ Flatkey 会为你允许的每个应用单独创建一个 API Key，并以应用�
 | `The model ... does not exist or you do not have access to it` 或 `No available channel for model ...` | 模型名称有误，或该模型当前不可用。让助手调用 `list_models` 换一个模型 |
 | `Invalid resolution for ...` | 改用提示里列出的取值之一，或不传 `resolution` |
 | 额度不足 | 用 `get_credits` 查看余额，然后在 [Flatkey 控制台](https://console.flatkey.ai)充值 |
-| 视频一直没有返回 | 让助手用拿到的任务 ID 调用 `get_video` |
+| 视频或图片一直没有返回 | 让助手用拿到的任务 ID 调用 `get_video`；如果是图片，则调用 `get_image` |
+| 应用里没有 `get_image` | 使用本地服务器时，这是正常现象。使用托管端点时，说明应用还在用旧的工具列表：请在应用的 MCP 设置里重新连接 Flatkey。在此之前，`get_video` 也接受图片的任务 ID |
 | 客户端里看不到这些工具 | 用 `node --version` 确认 Node.js 为 20 或更高版本，然后重启客户端 |
 | Claude Desktop 里仍然看不到这些工具 | 把 `command` 里的 `npx` 换成 `which npx` 输出的完整路径，然后退出并重新打开 Claude |
 | Claude 显示 `You already have a connector with this URL` | 删除旧的 Flatkey 连接器，再重新添加，登录方式选择 **OAuth** |

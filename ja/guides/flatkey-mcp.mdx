@@ -4,7 +4,7 @@ sidebarTitle: "Flatkey MCPサーバー"
 description: "Claude、Claude Code、Grok Build（旧Cursor）、Codex、VS Code、Gemini CLI、Hermes Agent、DeepSeek HarnessをFlatkey MCPサーバーに接続します。Flatkeyアカウントでサインインすれば、頼むだけで画像と動画を生成できます。"
 ---
 
-Flatkey MCPサーバーは、あらゆるMCPクライアントに画像・動画生成用の5つのツールを提供します。一度追加してFlatkeyアカウントでサインインすれば、あとはアシスタントに普段の言葉で画像や動画を頼むだけです。何もインストールせずにURLで接続することも、APIキーを使って自分のコンピューターで動かすこともできます。ソースコードは[GitHub](https://github.com/flatkey-ai/flatkey-mcp)にあります。
+Flatkeyは、1つのアカウントで画像・動画・テキストのモデルを使えるAIインフラプラットフォームです。FlatkeyのMCPサーバーを使うと、どのMCPクライアントからでも、Nano Banana 3やGPT Imageで画像を、SeedanceやKling、Wanで動画を作れます。一度追加してFlatkeyアカウントでサインインすれば、あとはアシスタントに普段の言葉で画像や動画を頼むだけです。何もインストールせずにURLで接続することも、APIキーを使って自分のコンピューターで動かすこともできます。ソースコードは[GitHub](https://github.com/flatkey-ai/flatkey-mcp)にあります。
 
 <CardGroup cols={2}>
   <Card title="シェル不要" icon="plug">
@@ -183,7 +183,7 @@ Flatkeyは、許可したアプリごとに個別のAPIキーを作成し、`Cla
 
 ## 自分のコンピューターでサーバーを動かす
 
-アシスタントがコンピューター上の画像ファイルを読み取ったり、結果をそこに保存したりする必要がある場合は、この方法を選びます。使える5つのツールは同じで、Node.jsとAPIキーが必要です。
+アシスタントがコンピューター上の画像ファイルを読み取ったり、結果をそこに保存したりする必要がある場合は、この方法を選びます。使えるツールは同じですが、`get_image` だけはありません。ローカルサーバーは画像ができるまで待つためです。Node.jsとAPIキーが必要です。
 
 <Tabs>
   <Tab title="Claude Code">
@@ -257,6 +257,7 @@ Flatkeyは、許可したアプリごとに個別のAPIキーを作成し、`Cla
 | ツール | 機能 | クレジット消費 |
 | --- | --- | --- |
 | `generate_image` | テキストから画像を生成。`reference_images` を渡すと編集やスタイル変更ができます | あり |
+| `get_image` | 生成中の画像を確認し、結果を返します。ホスト型エンドポイントのみ | なし |
 | `generate_video` | テキストから動画、画像から動画、最初と最後のフレーム、参照動画 | あり |
 | `get_video` | レンダリング中の動画を確認し、結果を返します | なし |
 | `list_models` | キーで使えるモデルIDを一覧表示。`image`、`video`、`audio`、`text` で絞り込めます | なし |
@@ -272,9 +273,14 @@ Flatkeyは、許可したアプリごとに個別のAPIキーを作成し、`Cla
 | `size` | 例: `1024x1024`、`1536x1024`。`seedream-5-0` と `seedream-4-5` では `2048x2048` のような大きいサイズが必要です。Gemini画像モデルでは使えません |
 | `n`, `quality` | 画像の枚数（1〜4）と、品質（`low`、`medium`、`high`）。GeminiとSeedreamの画像モデルでは使えません |
 | `output_format` | `png`、`jpeg`、`webp`、`gif` のいずれか。Gemini画像モデルでは使えません。`gif` はアニメーションになり、GPT画像モデルのみ対応します |
+| `wait_seconds` | 画像の完成を待つ秒数。最大50、デフォルトは45。ホスト型エンドポイントのみ |
 | `save_to` | 結果を保存するファイルまたはフォルダー。ローカルサーバーのみ |
 
 モデルとそのAPIについては[画像生成](/ja/guides/image-generation)を参照してください。
+
+### 画像に時間がかかる場合
+
+ほとんどの画像は1回の呼び出しで完成します。ホスト型エンドポイントで `wait_seconds` 秒たっても完成しない場合、`generate_image` は `image_` で始まるタスクIDを返します。その後、ステータスが `completed` になるまで、アシスタントがそのIDで `get_image` を呼び出します。料金がかかるのは1回だけで、画像は12時間受け取れます。
 
 ### 動画のオプション
 
@@ -365,7 +371,8 @@ Flatkeyは、許可したアプリごとに個別のAPIキーを作成し、`Cla
 | `The model ... does not exist or you do not have access to it`、または `No available channel for model ...` | モデル名の入力ミスか、そのモデルを現在利用できない状態です。アシスタントに `list_models` を呼び出させ、別のモデルを選びます |
 | `Invalid resolution for ...` | メッセージに表示された値のいずれかを使うか、`resolution` を省略します |
 | クレジット不足 | `get_credits` で残高を確認し、[Flatkeyコンソール](https://console.flatkey.ai)でチャージします |
-| 動画が届かない | 受け取ったタスクIDで `get_video` を呼び出すようアシスタントに頼みます |
+| 動画や画像が届かない | 受け取ったタスクIDで `get_video`（画像の場合は `get_image`）を呼び出すようアシスタントに頼みます |
+| アプリに `get_image` が表示されない | ローカルサーバーでは正常です。ホスト型エンドポイントでは、アプリが古いツール一覧を使っています。アプリのMCP設定でFlatkeyに接続し直してください。それまでは、`get_video` でも画像のタスクIDを使えます |
 | クライアントにツールが表示されない | `node --version` でNode.js 20以降であることを確認し、クライアントを再起動します |
 | Claude Desktopにツールがまだ表示されない | `command` の `npx` を `which npx` が出力するフルパスに置き換え、Claudeを終了して開き直します |
 | Claudeに `You already have a connector with this URL` と表示される | 古いFlatkeyコネクターを削除し、サインイン方法に **OAuth** を選んで追加し直してください |
