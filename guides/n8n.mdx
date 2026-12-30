@@ -1,10 +1,10 @@
 ---
-title: "Use DeepSeek in n8n with a Flatkey key"
+title: "Use Flatkey in n8n for images, videos and chat models"
 sidebarTitle: "n8n"
-description: "Connect n8n's AI Agent to Flatkey with one credential, paste a ready workflow, and run DeepSeek V4.1 Flash in your automations. You pay for the tokens you use, with no monthly plan."
+description: "One Flatkey key in n8n: make images with Nano Banana 3, make videos with Seedance, Kling and Wan, and run DeepSeek or Gemini in the AI Agent. You pay for what you use, with no monthly plan."
 ---
 
-[n8n](https://n8n.io) builds automations out of nodes. Its **AI Agent** node needs a model from an AI provider, and n8n accepts any provider that speaks the OpenAI format. You enter Flatkey's address and your key once. After that, every AI step in your workflows can use the models of your Flatkey account.
+[n8n](https://n8n.io) builds automations out of nodes. [Flatkey](https://flatkey.ai) is an AI infrastructure platform with one API key for AI models and tools. With one credential, your workflows can make images (Nano Banana 3, Seedream) and videos (Seedance 2.5, Kling 4.0, Wan 3.0), and use chat models such as Gemini and DeepSeek in an **AI Agent**.
 
 <Card title="Create a Flatkey key" icon="key" href="https://console.flatkey.ai/sign-up?redirect=%2Fkeys&utm_source=docs&utm_medium=guide&utm_campaign=docs_n8n_en">
   New accounts get bonus credits on their first payment, until January 31, 2027. The console shows what you pay and what you get.
@@ -20,7 +20,66 @@ description: "Connect n8n's AI Agent to Flatkey with one credential, paste a rea
   Create a separate key for n8n in [API Keys](https://console.flatkey.ai/keys) and give it its own credit limit. A workflow that repeats itself can send many requests, and the limit stops it.
 </Tip>
 
-## Step 1: Enter the key in n8n
+## Make pictures and videos
+
+Choose one of three ways: add our node, start with a finished workflow, or send the requests yourself.
+
+### Add the Flatkey node
+
+Our package [`@flatkey-ai/n8n-nodes-flatkey`](https://www.npmjs.com/package/@flatkey-ai/n8n-nodes-flatkey) adds a **Flatkey** node to n8n. The node makes pictures and videos. It waits until a video is finished and hands the file to the next node.
+
+n8n has verified the package, so you find it in n8n's own search, in n8n Cloud and on your own server.
+
+1. Open a workflow, click **+** and search for `Flatkey`.
+2. Choose **Flatkey** under **More from the community** and click **Install node**. Only an owner or an admin of the n8n instance can install it. After that, everyone on the instance can use it.
+3. Add the node to your workflow. Choose **Image** or **Video** and the operation **Generate**.
+4. Create a **Flatkey API** credential and paste your key. n8n tests it by reading your balance.
+5. Choose a model, write the prompt and click **Execute step**.
+
+<img src="/images/guides/n8n/flatkey-node.png" alt="The Flatkey node in n8n: a five-second video with Seedance 2.0 Mini in 720p" width="420" />
+
+An **AI Agent** can use the node too. Connect it under **Tool**, let the model fill in the prompt, and turn on the option **Return a Link** for pictures.
+
+The package also has a **Flatkey Chat Model** for the AI Agent. With it, the same credential is enough for pictures, videos and chat.
+
+<Note>
+  **Flatkey doesn't show up in the search?** In n8n Cloud, check that **Verified Community Nodes** is on in the admin panel, and restart the instance. On your own server, n8n loads the list of verified nodes from the internet every few hours. If your server can't reach it, open **Settings > Community nodes**, click **Install** and enter `@flatkey-ai/n8n-nodes-flatkey`. n8n 3 shows that button only with the environment variable `N8N_UNVERIFIED_PACKAGES_ENABLED=true`.
+</Note>
+
+<Warning>
+  Leave **Retry On Fail** off in the settings of this node. It repeats the whole step, and you pay for a second picture or video.
+</Warning>
+
+All models, options and costs of the node are in its [README](https://github.com/flatkey-ai/n8n-nodes-flatkey#readme).
+
+### Start with a finished workflow
+
+[Create vertical product video ads from one photo](https://n8n.io/workflows/26659-create-vertical-product-video-ads-from-one-photo-with-deepseek-and-seedance/) is our free workflow in n8n's template library. You upload a photo of a product. DeepSeek suggests three to six short ads and shows the price of each one. Seedance then films only the ads you tick. The workflow uses n8n's own nodes, so there is nothing to install.
+
+1. Open the page and click **Use for free**.
+2. Create a **Bearer Auth** credential with your Flatkey key. Select it in all five steps that call Flatkey: **Upload the photo**, **Check the photo**, **Write the ideas**, **Film the ads** and **Look at the clips**.
+3. Open **Settings** in the workflow and set `daily_limit_usd`, the most it may spend in one day.
+4. Start the workflow, fill in the form and leave the page open.
+
+### Without our package
+
+Use the **HTTP Request** node:
+
+1. **Authentication**: Generic Credential Type, then **Bearer Auth**. Paste your Flatkey key as the token.
+2. **Method**: POST. **URL**: `https://router.flatkey.ai/v1/images/generations` for a picture, or `https://router.flatkey.ai/v1/videos` for a Seedance video.
+3. Switch **Send Body** on, choose JSON and copy an example from [Image Generation](/guides/image-generation) or [Seedance](/guides/seedance).
+
+This way also reaches image models that our node doesn't list yet, such as GPT Image 2.6 (`gpt-image-2.6-flare`). It returns the picture as text. To get a file, add a **Convert to File** node, choose **Move Base64 String to File** and enter `data[0].b64_json` as the field.
+
+A video takes several minutes. The first request returns an `id`. Add a **Wait** node of 30 seconds, then a second HTTP Request with GET and `https://router.flatkey.ai/v1/videos/{{ $json.id }}`, and repeat both until `status` is `completed`. The file is then at `metadata.url`.
+
+## Use chat models in the AI Agent
+
+The **AI Agent** node needs a chat model. If you installed our package, connect the **Flatkey Chat Model** under **Chat Model**, and you're done.
+
+Without our package, use n8n's own OpenAI node. n8n accepts any provider that speaks the OpenAI format, so you enter Flatkey's address and your key once:
+
+### Step 1: Enter the key as an OpenAI credential
 
 1. In n8n, click the plus sign at the top left and choose **New credential**.
 2. Search for **OpenAI**, select it and click **Continue**.
@@ -40,7 +99,7 @@ description: "Connect n8n's AI Agent to Flatkey with one credential, paste a rea
   Use the address exactly as shown. Don't add `/chat/completions`. n8n adds that part itself.
 </Warning>
 
-## Step 2: Paste a ready workflow
+### Step 2: Paste a ready workflow
 
 This workflow is a chat with an AI Agent, a short memory and DeepSeek V4.1 Flash. Copy the whole block:
 
@@ -102,14 +161,14 @@ If a sentence comes back, everything is connected. The call also appears in the 
 
 Now make it yours. Swap the chat for another trigger, such as WhatsApp, Telegram or a webhook. Connect a calculator, an HTTP request or another workflow under **Tool**, and the model decides when to call it.
 
-## Add Flatkey to a workflow you already have
+### Add Flatkey to a workflow you already have
 
 1. In your **AI Agent**, click the plus sign under **Chat Model** and choose **OpenAI Chat Model**.
 2. Select the **Flatkey** credential.
 3. Set **Model** to **By ID** and enter `deepseek-v4-1-flash-1214`.
 4. Switch **Use Responses API** off.
 
-### The Custom Model Endpoint credential in n8n 2.50
+#### The Custom Model Endpoint credential in n8n 2.50
 
 From version 2.50, n8n also has a credential made for providers like Flatkey. Create a new credential of the type **Custom Model Endpoint**:
 
@@ -121,7 +180,7 @@ From version 2.50, n8n also has a credential made for providers like Flatkey. Cr
 
 In the AI Agent, choose **Custom Endpoint Chat Model** and enter the model name the same way. Leave **API Format** on **Chat Completions**. n8n doesn't test this credential when you save it, so send a short message to check it.
 
-## Choose a model
+### Choose a model
 
 | For | Model |
 | - | - |
@@ -130,7 +189,7 @@ In the AI Agent, choose **Custom Endpoint Chat Model** and enter the model name 
 
 All names are on [flatkey.ai/models](https://flatkey.ai/models). If you set **Model** to **From List**, n8n shows picture and video models too. An AI Agent can't use those.
 
-## Switch the thinking off
+### Switch the thinking off
 
 DeepSeek thinks before it answers, and the thinking counts as output tokens. A bot with short answers often doesn't need it. In the **OpenAI Chat Model**, click **Add Option**, choose **Extra Body** and enter:
 
@@ -140,58 +199,9 @@ DeepSeek thinks before it answers, and the thinking counts as output tokens. A b
 
 In the **Custom Endpoint Chat Model**, **Extra Body** is a field of its own. This works with the DeepSeek V4 models.
 
-## Make pictures and videos
-
-Choose one of three ways: start with a finished workflow, add our node, or send the requests yourself.
-
-### Start with a finished workflow
-
-[Create vertical product video ads from one photo](https://n8n.io/workflows/26659-create-vertical-product-video-ads-from-one-photo-with-deepseek-and-seedance/) is our free workflow in n8n's template library. You upload a photo of a product. DeepSeek suggests three to six short ads and shows the price of each one. Seedance then films only the ads you tick. The workflow uses n8n's own nodes, so there is nothing to install.
-
-1. Open the page and click **Use for free**.
-2. Create a **Bearer Auth** credential with your Flatkey key. Select it in all five steps that call Flatkey: **Upload the photo**, **Check the photo**, **Write the ideas**, **Film the ads** and **Look at the clips**.
-3. Open **Settings** in the workflow and set `daily_limit_usd`, the most it may spend in one day.
-4. Start the workflow, fill in the form and leave the page open.
-
-### Add the Flatkey node
-
-Our package [`@flatkey-ai/n8n-nodes-flatkey`](https://www.npmjs.com/package/@flatkey-ai/n8n-nodes-flatkey) adds a **Flatkey** node to n8n. The node makes pictures and videos. It waits until a video is finished and hands the file to the next node.
-
-1. Open **Settings > Community nodes** and click **Install**.
-2. Enter `@flatkey-ai/n8n-nodes-flatkey`, tick the box and click **Install**.
-3. Add the **Flatkey** node to your workflow. Choose **Image** or **Video** and the operation **Generate**.
-4. Create a **Flatkey API** credential and paste your key. n8n tests it by reading your balance.
-5. Choose a model, write the prompt and click **Execute step**.
-
-<img src="/images/guides/n8n/flatkey-node.png" alt="The Flatkey node in n8n: a five-second video with Seedance 2.0 Mini in 720p" width="420" />
-
-An **AI Agent** can use the node too. Connect it under **Tool**, let the model fill in the prompt, and turn on the option **Return a Link** for pictures.
-
-The package also has a **Flatkey Chat Model** for the AI Agent. With it, one credential is enough for chat, pictures and videos.
-
-<Note>
-  If the **Install** button is missing, your n8n accepts only packages that n8n has verified. n8n Cloud and n8n 3 do that. On your own server you can allow others with the environment variable `N8N_UNVERIFIED_PACKAGES_ENABLED=true`, or use the way without our package below.
-</Note>
-
-<Warning>
-  Leave **Retry On Fail** off in the settings of this node. It repeats the whole step, and you pay for a second picture or video.
-</Warning>
-
-All models, options and costs of the node are in its [README](https://github.com/flatkey-ai/n8n-nodes-flatkey#readme).
-
-### Without our package
-
-Use the **HTTP Request** node:
-
-1. **Authentication**: Generic Credential Type, then **Bearer Auth**. Paste your Flatkey key as the token.
-2. **Method**: POST. **URL**: `https://router.flatkey.ai/v1/images/generations` for a picture, or `https://router.flatkey.ai/v1/videos` for a Seedance video.
-3. Switch **Send Body** on, choose JSON and copy an example from [Image Generation](/guides/image-generation) or [Seedance](/guides/seedance).
-
-A video takes several minutes. The first request returns an `id`. Add a **Wait** node of 30 seconds, then a second HTTP Request with GET and `https://router.flatkey.ai/v1/videos/{{ $json.id }}`, and repeat both until `status` is `completed`. The file is then at `metadata.url`.
-
 ## What it costs
 
-You pay for the tokens each step uses. The current prices are on [flatkey.ai/models](https://flatkey.ai/models), and every call shows up with its tokens and cost in **Usage Logs** in the [Flatkey Console](https://console.flatkey.ai/usage-logs/common).
+You pay per use: images and videos by model, size and length, chat models by tokens. The current prices are on [flatkey.ai/models](https://flatkey.ai/models), and every call shows up with its cost in **Usage Logs** in the [Flatkey Console](https://console.flatkey.ai/usage-logs/common).
 
 DeepSeek models cost double in peak hours: 01:00 to 04:00 UTC and 06:00 to 10:00 UTC, Monday to Friday, except Chinese public holidays. If a workflow can wait, set its **Schedule Trigger** to another time.
 
