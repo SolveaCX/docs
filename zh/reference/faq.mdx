@@ -9,7 +9,11 @@ description: "回答有关 Flatkey 模型兼容性、计费、隐私、API 密�
 ## 快速入门
 
 <Accordion title="Flatkey 是什么？">
-  Flatkey 是一个 AI API 网关，通过一个兼容 OpenAI 的 API 密钥访问 OpenAI、Anthropic、Google、DeepSeek、Qwen、GLM 等厂商的 100 多个 AI 模型与 1000+ 个工具。它可以直接替换任何兼容 OpenAI 的客户端：将 `base_url` 改为 `https://router.flatkey.ai/v1`，使用 Flatkey 密钥，即可路由到任意模型。
+  Flatkey 是 AI 基础设施平台，一个 API 密钥即可使用 AI 模型和工具。用 Nano Banana 3 和 GPT Image 2.6 生成图片，用 Seedance 2.5、Kling 4.0 和 Wan 3.0 制作视频，用 GPT、Claude、Gemini、DeepSeek 等模型生成文本。使用兼容 OpenAI 的客户端时，将 `base_url` 设为 `https://router.flatkey.ai/v1`，即可开始接入。
+</Accordion>
+
+<Accordion title="可以用 Flatkey 生成图片和视频吗？">
+  可以。同一个 API 密钥可以使用 Nano Banana 3、GPT Image、Seedream 等图片模型，也可以使用 Seedance、Kling、Wan 等视频模型。先看[图片指南](/zh/guides/image-generation)或[视频指南](/zh/guides/video-generation)。如果想在 Claude、Grok Build 或 Codex 中直接生成，请连接 [Flatkey MCP 服务器](/zh/guides/flatkey-mcp)。
 </Accordion>
 
 <Accordion title="每个提供商都需要单独的 API 密钥吗？">
