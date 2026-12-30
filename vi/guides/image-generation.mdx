@@ -1,7 +1,7 @@
 ---
-title: "Tạo và Chỉnh Sửa Hình Ảnh với Mô Hình GPT, Seedream và Gemini qua Flatkey"
+title: "Tạo và chỉnh sửa hình ảnh với Nano Banana 3, GPT Image và Seedream"
 sidebarTitle: "Tạo & Chỉnh Sửa Hình Ảnh"
-description: "Tạo và chỉnh sửa hình ảnh qua Flatkey với các mô hình GPT Image, Seedream, Grok Imagine và Gemini, sử dụng API tương thích OpenAI Images hoặc API Gemini gốc."
+description: "Tạo và chỉnh sửa hình ảnh qua Flatkey với Nano Banana 3, GPT Image, Seedream, Grok Imagine và các mô hình Gemini khác, sử dụng API tương thích OpenAI Images hoặc API Gemini gốc."
 ---
 
 Flatkey cung cấp hai họ API hình ảnh. Sử dụng các endpoint tương thích OpenAI `/v1/images/generations` và `/v1/images/edits` cho các mô hình GPT Image và Grok Imagine. Các mô hình Seedream dùng `/v1/images/generations` cho cả việc tạo hình ảnh mới và chỉnh sửa. Sử dụng endpoint `generateContent` của Gemini gốc cho các mô hình hình ảnh Gemini.
@@ -14,6 +14,7 @@ Flatkey cung cấp hai họ API hình ảnh. Sử dụng các endpoint tương t
 
 | Mô hình | API |
 |---|---|
+| `gemini-nano-banana-3` | Native Gemini API |
 | `gpt-image-2.6-flare` | OpenAI Images API |
 | `gpt-image-2.6-sunburst` | OpenAI Images API |
 | `gpt-image-2` | OpenAI Images API |
@@ -22,7 +23,6 @@ Flatkey cung cấp hai họ API hình ảnh. Sử dụng các endpoint tương t
 | `seedream-5-0-flash` | OpenAI Images API, chỉ `/v1/images/generations` |
 | `seedream-4-5` | OpenAI Images API, chỉ `/v1/images/generations` |
 | `grok-imagine-image-2.0` | OpenAI Images API |
-| `gemini-nano-banana-3` | Native Gemini API |
 | `gemini-3-pro-image` | Native Gemini API |
 | `gemini-2.5-flash-image` | Native Gemini API |
 | `gemini-3.1-flash-image` | Native Gemini API |
@@ -30,7 +30,11 @@ Flatkey cung cấp hai họ API hình ảnh. Sử dụng các endpoint tương t
 
 Xem [Danh mục Mô hình](https://flatkey.ai/models) để có danh sách mô hình đầy đủ và giá hiện tại.
 
+Google gọi các mô hình hình ảnh Gemini của mình là Nano Banana. Nano Banana 3 là `gemini-nano-banana-3`, Nano Banana Pro là `gemini-3-pro-image` và Nano Banana 2 là `gemini-3.1-flash-image`.
+
 OpenAI ngừng `gpt-image-2` vào ngày 10 tháng 2 năm 2027. Với dự án mới, hãy dùng `gpt-image-2.6-flare` với cùng yêu cầu.
+
+Google công bố ngày ngừng hoạt động của `gemini-2.5-flash-image` là 15 tháng 3 năm 2027. Với dự án mới, hãy dùng `gemini-nano-banana-3` với cùng một yêu cầu.
 
 `grok-imagine-image-2.0` dùng `aspect_ratio`, ví dụ `16:9`, và `resolution`, `1k` hoặc `2k`, thay cho `size`. Mô hình này không hỗ trợ `mask`.
 
@@ -271,7 +275,7 @@ Yêu cầu phải bao gồm `"IMAGE"` trong `generationConfig.responseModalities
 ### Sử dụng curl
 
 ```bash
-curl https://router.flatkey.ai/v1beta/models/gemini-2.5-flash-image:generateContent \
+curl https://router.flatkey.ai/v1beta/models/gemini-nano-banana-3:generateContent \
   -H "Authorization: Bearer $FLATKEY_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -301,7 +305,7 @@ from pathlib import Path
 
 import requests
 
-model = "gemini-2.5-flash-image"
+model = "gemini-nano-banana-3"
 response = requests.post(
     f"https://router.flatkey.ai/v1beta/models/{model}:generateContent",
     headers={
@@ -335,7 +339,7 @@ print(output)
 ```javascript
 import { writeFileSync } from "node:fs";
 
-const model = "gemini-2.5-flash-image";
+const model = "gemini-nano-banana-3";
 const response = await fetch(
   `https://router.flatkey.ai/v1beta/models/${model}:generateContent`,
   {

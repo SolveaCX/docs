@@ -1,7 +1,7 @@
 ---
-title: "FlatkeyでGPT、Seedream、Geminiモデルを使って画像を生成・編集する"
+title: "Nano Banana 3、GPT Image、Seedreamで画像を生成・編集する"
 sidebarTitle: "画像生成・編集"
-description: "OpenAI Images互換APIまたはネイティブGemini APIを使用して、GPT Image、Seedream、Grok Imagine、GeminiのモデルでFlatkey経由で画像を生成・編集します。"
+description: "OpenAI Images互換APIまたはネイティブGemini APIを使用して、Nano Banana 3、GPT Image、Seedream、Grok Imagine、その他のGeminiモデルでFlatkey経由で画像を生成・編集します。"
 ---
 
 Flatkeyは2つの画像APIファミリーを提供しています。GPT ImageとGrok ImagineのモデルにはOpenAI互換の`/v1/images/generations`および`/v1/images/edits`エンドポイントを使用してください。Seedreamモデルは、新しい画像の生成にも編集にも`/v1/images/generations`を使用します。Gemini画像モデルにはネイティブGeminiの`generateContent`エンドポイントを使用してください。
@@ -14,6 +14,7 @@ Flatkeyは2つの画像APIファミリーを提供しています。GPT Imageと
 
 | モデル | API |
 |---|---|
+| `gemini-nano-banana-3` | ネイティブGemini API |
 | `gpt-image-2.6-flare` | OpenAI Images API |
 | `gpt-image-2.6-sunburst` | OpenAI Images API |
 | `gpt-image-2` | OpenAI Images API |
@@ -22,7 +23,6 @@ Flatkeyは2つの画像APIファミリーを提供しています。GPT Imageと
 | `seedream-5-0-flash` | OpenAI Images API（`/v1/images/generations`のみ） |
 | `seedream-4-5` | OpenAI Images API（`/v1/images/generations`のみ） |
 | `grok-imagine-image-2.0` | OpenAI Images API |
-| `gemini-nano-banana-3` | ネイティブGemini API |
 | `gemini-3-pro-image` | ネイティブGemini API |
 | `gemini-2.5-flash-image` | ネイティブGemini API |
 | `gemini-3.1-flash-image` | ネイティブGemini API |
@@ -30,7 +30,11 @@ Flatkeyは2つの画像APIファミリーを提供しています。GPT Imageと
 
 完全なモデル一覧と最新の料金については[モデルディレクトリ](https://flatkey.ai/models)をご覧ください。
 
+GoogleはGeminiの画像モデルを「Nano Banana」と呼んでいます。Nano Banana 3は`gemini-nano-banana-3`、Nano Banana Proは`gemini-3-pro-image`、Nano Banana 2は`gemini-3.1-flash-image`です。
+
 OpenAIは2027年2月10日に`gpt-image-2`の提供を終了します。新しいプロジェクトでは、同じリクエストで`gpt-image-2.6-flare`を使用してください。
+
+Googleは`gemini-2.5-flash-image`の提供終了日を2027年3月15日としています。新しいプロジェクトでは、同じリクエストのまま`gemini-nano-banana-3`を使用してください。
 
 `grok-imagine-image-2.0`では、`size`の代わりに`aspect_ratio`（例: `16:9`）と`resolution`（`1k`または`2k`）を使用します。`mask`はサポートされていません。
 
@@ -271,7 +275,7 @@ POST https://router.flatkey.ai/v1beta/models/{model}:generateContent
 ### curlを使用する
 
 ```bash
-curl https://router.flatkey.ai/v1beta/models/gemini-2.5-flash-image:generateContent \
+curl https://router.flatkey.ai/v1beta/models/gemini-nano-banana-3:generateContent \
   -H "Authorization: Bearer $FLATKEY_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -301,7 +305,7 @@ from pathlib import Path
 
 import requests
 
-model = "gemini-2.5-flash-image"
+model = "gemini-nano-banana-3"
 response = requests.post(
     f"https://router.flatkey.ai/v1beta/models/{model}:generateContent",
     headers={
@@ -335,7 +339,7 @@ print(output)
 ```javascript
 import { writeFileSync } from "node:fs";
 
-const model = "gemini-2.5-flash-image";
+const model = "gemini-nano-banana-3";
 const response = await fetch(
   `https://router.flatkey.ai/v1beta/models/${model}:generateContent`,
   {

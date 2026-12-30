@@ -1,16 +1,18 @@
 ---
 title: "Conheça o Flatkey"
 sidebarTitle: "Introdução"
-description: "Guias, exemplos de SDK e referência da API para desenvolver com o Flatkey."
+description: "Veja o que é o Flatkey e quais modelos de imagem, vídeo e texto você pode usar com uma única chave de API."
 ---
 
-Conecte GPT, Claude, Gemini, DeepSeek e outros modelos com uma única chave de API compatível com OpenAI. Defina o `base_url` do seu cliente como `https://router.flatkey.ai/v1` para começar.
+O Flatkey é uma plataforma de infraestrutura de IA com uma única chave de API para modelos e ferramentas de IA. Crie imagens com Nano Banana 3 e GPT Image 2.6. Crie vídeos com Seedance 2.5, Kling 4.0 e Wan 3.0. Gere texto com GPT, Claude, Gemini, DeepSeek e outros modelos.
+
+Para começar com um cliente compatível com OpenAI, defina o `base_url` dele como `https://router.flatkey.ai/v1`.
 
 ## O que o Flatkey oferece
 
 <CardGroup cols={2}>
   <Card title="Uma chave, todos os modelos" icon="key">
-    Uma única chave de API e URL base roteia para GPT, Claude, Gemini, DeepSeek, Qwen, GLM e mais. Sem chaves por provedor para gerenciar.
+    Uma única chave de API para modelos de imagem (Nano Banana 3, GPT Image, Seedream), de vídeo (Seedance, Kling, Wan) e de texto (GPT, Claude, Gemini, DeepSeek, Qwen, GLM). Sem chaves por provedor para gerenciar.
   </Card>
   <Card title="20% ou mais de economia na maioria dos modelos" icon="piggy-bank">
     A maioria dos modelos custa pelo menos 20% menos que a tabela da API oficial do mesmo modelo. Recarregue \$100 e receba \$15 em crédito bônus.
@@ -33,15 +35,19 @@ Conecte GPT, Claude, Gemini, DeepSeek e outros modelos com uma única chave de A
 
 O Flatkey oferece modelos destes fabricantes:
 
-| Provedor | Exemplos de modelos |
-|---|---|
-| OpenAI | gpt-5.6-sol, gpt-5.6-terra, gpt-6-sol, gpt-image-2 |
-| Anthropic | claude-opus-5, claude-sonnet-5, claude-haiku-5-5 |
-| Google | gemini-3.1-pro-preview, gemini-3.6-flash, gemini-3.1-flash-lite |
-| DeepSeek | deepseek-v4-1-flash, deepseek-v4-pro, deepseek-v4-flash |
-| Qwen | qwen3.5-plus, qwen3.7-max, qwen3.5-flash |
-| Z.ai / GLM | glm-5.4, glm-5-turbo, glm-5.2 |
-| ByteDance | seedance-2.0, seedance-2.5 |
+| Provedor | Modelos de imagem e vídeo | Modelos de texto |
+|---|---|---|
+| Google | gemini-nano-banana-3, gemini-3-pro-image | gemini-3.1-pro-preview, gemini-3.6-flash, gemini-3.1-flash-lite |
+| OpenAI | gpt-image-2.6-flare, gpt-image-2.6-sunburst | gpt-5.6-sol, gpt-5.6-terra, gpt-6-sol |
+| ByteDance | seedance-2.5, seedance-2.0, seedream-5-0-pro | - |
+| Kling | kling-4.0, kling-4.0-flash | - |
+| Wan | wan3.0-video, wan3.0-video-prime | - |
+| xAI | grok-imagine-image-2.0, grok-imagine-video-1.5 | grok-4.7, grok-4.6 |
+| MiniMax | MiniMax-H3 | MiniMax-M4 |
+| Anthropic | - | claude-opus-5, claude-sonnet-5, claude-haiku-5-5 |
+| DeepSeek | - | deepseek-v4-1-flash, deepseek-v4-pro, deepseek-v4-flash |
+| Qwen | - | qwen3.5-plus, qwen3.7-max, qwen3.5-flash |
+| Z.ai / GLM | - | glm-5.4, glm-5-turbo, glm-5.2 |
 
 Consulte o [Diretório de Modelos](https://flatkey.ai/models) completo para ver todos os modelos com preços em tempo real e dados de saúde.
 

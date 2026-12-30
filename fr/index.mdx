@@ -1,10 +1,12 @@
 ---
 title: "Documentation Flatkey"
 sidebarTitle: "Accueil"
-description: "Guides, exemples de SDK et référence API pour développer avec Flatkey."
+description: "Flatkey est une plateforme d'infrastructure IA avec une seule clé API pour les modèles d'image, de vidéo et de texte. Guides, exemples de SDK et référence API."
 ---
 
-Connectez GPT, Claude, Gemini, DeepSeek et d’autres modèles avec une seule clé API compatible OpenAI. Définissez le `base_url` de votre client sur `https://router.flatkey.ai/v1` pour commencer.
+Flatkey est une plateforme d’infrastructure IA avec une seule clé API pour les modèles et outils d’IA. Créez des images avec Nano Banana 3 et GPT Image 2.6. Créez des vidéos avec Seedance 2.5, Kling 4.0 et Wan 3.0. Générez du texte avec GPT, Claude, Gemini, DeepSeek et d’autres modèles.
+
+Pour commencer avec un client compatible OpenAI, définissez son `base_url` sur `https://router.flatkey.ai/v1`.
 
 <div className="fk-start-links">
 <CardGroup cols={2}>
@@ -44,7 +46,7 @@ Connectez GPT, Claude, Gemini, DeepSeek et d’autres modèles avec une seule cl
 
 <CardGroup cols={3}>
   <Card title="Une clé, tous les modèles" icon="key">
-    Accédez à GPT, Claude, Gemini, DeepSeek, Qwen, GLM et bien d'autres avec une seule clé API et une seule URL de base.
+    Une seule clé API pour les images (Nano Banana 3, GPT Image), la vidéo (Seedance, Kling, Wan) et le texte (GPT, Claude, Gemini, DeepSeek, Qwen, GLM).
   </Card>
   <Card title="20% d’économies ou plus sur la plupart des modèles" icon="piggy-bank">
     La plupart des modèles coûtent au moins 20% de moins que le tarif catalogue de l’API officielle du même modèle.
@@ -66,6 +68,12 @@ Connectez GPT, Claude, Gemini, DeepSeek et d’autres modèles avec une seule cl
 ## Explorer la documentation
 
 <CardGroup cols={2}>
+  <Card title="Génération d'images" icon="image" href="/fr/guides/image-generation">
+    Générez et modifiez des images avec Nano Banana 3, GPT Image et Seedream
+  </Card>
+  <Card title="Génération de vidéo" icon="video" href="/fr/guides/video-generation">
+    Créez des vidéos avec Seedance, Kling, Wan et MiniMax H3
+  </Card>
   <Card title="Authentification" icon="lock-keyhole" href="/fr/api-reference/authentication">
     Apprenez à créer et utiliser votre clé API Flatkey
   </Card>

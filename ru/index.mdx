@@ -1,10 +1,12 @@
 ---
 title: "Документация Flatkey"
 sidebarTitle: "Главная"
-description: "Руководства, примеры SDK и справочник API для работы с Flatkey."
+description: "Flatkey — платформа инфраструктуры ИИ: один API-ключ для моделей изображений, видео и текста. Руководства, примеры SDK и справочник API."
 ---
 
-Подключайте GPT, Claude, Gemini, DeepSeek и другие модели с одним OpenAI-совместимым API-ключом. Для начала задайте `base_url` клиента: `https://router.flatkey.ai/v1`.
+Flatkey — платформа инфраструктуры ИИ с одним API-ключом для моделей и инструментов ИИ. Создавайте изображения с Nano Banana 3 и GPT Image 2.6. Создавайте видео с Seedance 2.5, Kling 4.0 и Wan 3.0. Генерируйте текст с GPT, Claude, Gemini, DeepSeek и другими моделями.
+
+Чтобы начать работу с OpenAI-совместимым клиентом, задайте в нём `base_url`: `https://router.flatkey.ai/v1`.
 
 <div className="fk-start-links">
 <CardGroup cols={2}>
@@ -44,7 +46,7 @@ description: "Руководства, примеры SDK и справочник
 
 <CardGroup cols={3}>
   <Card title="Один ключ — все модели" icon="key">
-    Получите доступ к GPT, Claude, Gemini, DeepSeek, Qwen, GLM и другим моделям с помощью одного API-ключа и базового URL.
+    Один API-ключ для изображений (Nano Banana 3, GPT Image), видео (Seedance, Kling, Wan) и текста (GPT, Claude, Gemini, DeepSeek, Qwen, GLM).
   </Card>
   <Card title="Экономия от 20% на большинстве моделей" icon="piggy-bank">
     Большинство моделей как минимум на 20% дешевле официальной прейскурантной цены API той же модели.
@@ -66,6 +68,12 @@ description: "Руководства, примеры SDK и справочник
 ## Изучите документацию
 
 <CardGroup cols={2}>
+  <Card title="Генерация изображений" icon="image" href="/ru/guides/image-generation">
+    Создавайте и редактируйте изображения с Nano Banana 3, GPT Image и Seedream
+  </Card>
+  <Card title="Генерация видео" icon="video" href="/ru/guides/video-generation">
+    Создавайте видео с Seedance, Kling, Wan и MiniMax H3
+  </Card>
   <Card title="Аутентификация" icon="lock-keyhole" href="/ru/api-reference/authentication">
     Узнайте, как создать и использовать API-ключ Flatkey
   </Card>
