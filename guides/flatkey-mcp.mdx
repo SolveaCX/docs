@@ -4,7 +4,7 @@ sidebarTitle: "Flatkey MCP Server"
 description: "Connect Claude, Claude Code, Grok Build (formerly Cursor), Codex, VS Code, Gemini CLI, Hermes Agent, or DeepSeek Harness to the Flatkey MCP server. Sign in with your Flatkey account and generate images and video by asking."
 ---
 
-The Flatkey MCP server gives any MCP client five tools for image and video generation. You add it once and sign in with your Flatkey account. Then you ask your assistant for an image or a clip in plain language. Connect by URL and install nothing, or run the server on your computer with an API key. The source code is on [GitHub](https://github.com/flatkey-ai/flatkey-mcp).
+Flatkey is an AI infrastructure platform with one account for image, video, and text models. Its MCP server lets any MCP client make images with Nano Banana 3 or GPT Image and videos with Seedance, Kling, or Wan. You add it once and sign in with your Flatkey account. Then you ask your assistant for an image or a clip in plain language. Connect by URL and install nothing, or run the server on your computer with an API key. The source code is on [GitHub](https://github.com/flatkey-ai/flatkey-mcp).
 
 <CardGroup cols={2}>
   <Card title="No shell needed" icon="plug">
@@ -183,7 +183,7 @@ Scripts, servers, and apps without a sign-in send an API key as a Bearer token. 
 
 ## Run the server on your computer instead
 
-Choose this way if your assistant should read picture files from your computer or save the results there. It offers the same five tools and needs Node.js and an API key.
+Choose this way if your assistant should read picture files from your computer or save the results there. It has the same tools except `get_image`, because the local server waits until an image is done. You need Node.js and an API key.
 
 <Tabs>
   <Tab title="Claude Code">
@@ -257,6 +257,7 @@ To confirm the connection without spending credits, ask it to list your Flatkey 
 | Tool | What it does | Spends credits |
 | --- | --- | --- |
 | `generate_image` | Text to image. Pass `reference_images` to edit or restyle | Yes |
+| `get_image` | Checks an image that is still being made and returns the result. Hosted endpoint only | No |
 | `generate_video` | Text to video, image to video, first and last frame, reference videos | Yes |
 | `get_video` | Checks a video that is still rendering and returns the result | No |
 | `list_models` | Lists the model ids your key can use, filtered by `image`, `video`, `audio`, or `text` | No |
@@ -272,9 +273,14 @@ To confirm the connection without spending credits, ask it to list your Flatkey 
 | `size` | For example `1024x1024` or `1536x1024`. `seedream-5-0` and `seedream-4-5` need a larger one such as `2048x2048`. Not for Gemini image models |
 | `n`, `quality` | Number of images, 1 to 4, and `low`, `medium`, or `high` quality. Not for Gemini and Seedream image models |
 | `output_format` | `png`, `jpeg`, `webp`, or `gif`. Not for Gemini image models. `gif` makes an animation, with GPT image models only |
+| `wait_seconds` | How many seconds to wait for the finished image, up to 50. Defaults to 45. Hosted endpoint only |
 | `save_to` | File or folder to save the result to. Local server only |
 
 For the models and their APIs, see [Image generation](/guides/image-generation).
+
+### If an image takes longer
+
+Most images are ready within one call. On the hosted endpoint, if an image is not ready after `wait_seconds` seconds, `generate_image` returns a task id that starts with `image_`. Your assistant then calls `get_image` with that id until the status is `completed`. You pay for the image once, and you can fetch it for 12 hours.
 
 ### Video options
 
@@ -365,7 +371,8 @@ Reference videos cost extra: Seedance, Wan 3.0, HappyWan, and `MiniMax-H3` also 
 | `The model ... does not exist or you do not have access to it`, or `No available channel for model ...` | The name is mistyped, or the model cannot be used right now. Ask the assistant to call `list_models` and pick another one |
 | `Invalid resolution for ...` | Use one of the values that the message lists, or leave `resolution` out |
 | Insufficient credits | Ask for your balance with `get_credits`, then top up in the [Flatkey Console](https://console.flatkey.ai) |
-| The video never arrives | Ask the assistant to call `get_video` with the task id it was given |
+| The video or image never arrives | Ask the assistant to call `get_video`, or `get_image` for an image, with the task id it was given |
+| Your app does not show `get_image` | With the local server, this is normal. With the hosted endpoint, your app still uses an older list of tools: reconnect Flatkey in its MCP settings. Until then, `get_video` also accepts the task id of an image |
 | The client does not list the tools | Confirm Node.js 20 or newer with `node --version`, then restart the client |
 | The tools still do not appear in Claude Desktop | Replace `npx` in `command` with the full path that `which npx` prints, then quit and reopen Claude |
 | Claude says `You already have a connector with this URL` | Remove the old Flatkey connector, then add it again with **OAuth** as the sign-in method |

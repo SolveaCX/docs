@@ -4,7 +4,7 @@ sidebarTitle: "Server MCP Flatkey"
 description: "Hubungkan Claude, Claude Code, Grok Build (dulu Cursor), Codex, VS Code, Gemini CLI, Hermes Agent, atau DeepSeek Harness ke server MCP Flatkey. Masuk dengan akun Flatkey Anda, lalu buat gambar dan video cukup dengan meminta."
 ---
 
-Server MCP Flatkey memberi setiap klien MCP lima alat untuk membuat gambar dan video. Anda menambahkannya sekali dan masuk dengan akun Flatkey Anda. Setelah itu, Anda meminta gambar atau klip kepada asisten dengan bahasa sehari-hari. Hubungkan lewat URL tanpa memasang apa pun, atau jalankan server di komputer Anda dengan API key. Kode sumbernya ada di [GitHub](https://github.com/flatkey-ai/flatkey-mcp).
+Flatkey adalah platform infrastruktur AI dengan satu akun untuk model gambar, video, dan teks. Lewat server MCP Flatkey, setiap klien MCP dapat membuat gambar dengan Nano Banana 3 atau GPT Image dan video dengan Seedance, Kling, atau Wan. Anda menambahkannya sekali dan masuk dengan akun Flatkey Anda. Setelah itu, Anda meminta gambar atau klip kepada asisten dengan bahasa sehari-hari. Hubungkan lewat URL tanpa memasang apa pun, atau jalankan server di komputer Anda dengan API key. Kode sumbernya ada di [GitHub](https://github.com/flatkey-ai/flatkey-mcp).
 
 <CardGroup cols={2}>
   <Card title="Tanpa terminal" icon="plug">
@@ -183,7 +183,7 @@ Skrip, server, dan aplikasi yang tidak mendukung login mengirim API key sebagai 
 
 ## Jalankan server di komputer Anda
 
-Pilih cara ini jika asisten Anda perlu membaca file gambar dari komputer Anda atau menyimpan hasilnya di sana. Kelima alatnya sama, dan cara ini memerlukan Node.js dan API key.
+Pilih cara ini jika asisten Anda perlu membaca file gambar dari komputer Anda atau menyimpan hasilnya di sana. Alatnya sama kecuali `get_image`, karena server lokal menunggu sampai gambar selesai. Anda memerlukan Node.js dan API key.
 
 <Tabs>
   <Tab title="Claude Code">
@@ -257,6 +257,7 @@ Untuk memastikan koneksi tanpa memakai kredit, minta asisten menampilkan daftar 
 | Alat | Fungsi | Memakai kredit |
 | --- | --- | --- |
 | `generate_image` | Teks ke gambar. Sertakan `reference_images` untuk mengedit atau mengubah gaya | Ya |
+| `get_image` | Memeriksa gambar yang masih dibuat dan mengembalikan hasilnya. Hanya di endpoint yang di-hosting | Tidak |
 | `generate_video` | Teks ke video, gambar ke video, frame pertama dan terakhir, video referensi | Ya |
 | `get_video` | Memeriksa video yang masih dirender dan mengembalikan hasilnya | Tidak |
 | `list_models` | Menampilkan id model yang dapat dipakai key Anda, disaring menurut `image`, `video`, `audio`, atau `text` | Tidak |
@@ -272,9 +273,14 @@ Untuk memastikan koneksi tanpa memakai kredit, minta asisten menampilkan daftar 
 | `size` | Misalnya `1024x1024` atau `1536x1024`. `seedream-5-0` dan `seedream-4-5` perlu ukuran lebih besar seperti `2048x2048`. Tidak untuk model gambar Gemini |
 | `n`, `quality` | Jumlah gambar, 1 sampai 4, dan kualitas `low`, `medium`, atau `high`. Tidak untuk model gambar Gemini dan Seedream |
 | `output_format` | `png`, `jpeg`, `webp`, atau `gif`. Tidak untuk model gambar Gemini. `gif` menghasilkan animasi, hanya dengan model gambar GPT |
+| `wait_seconds` | Berapa detik menunggu gambar selesai, paling lama 50. Bawaannya 45. Hanya di endpoint yang di-hosting |
 | `save_to` | File atau folder tempat menyimpan hasil. Hanya server lokal |
 
 Untuk model dan API-nya, lihat [Pembuatan gambar](/id/guides/image-generation).
+
+### Jika gambar butuh waktu lebih lama
+
+Sebagian besar gambar selesai dalam satu panggilan. Di endpoint yang di-hosting, jika gambar belum selesai setelah `wait_seconds` detik, `generate_image` mengembalikan id tugas yang diawali `image_`. Asisten Anda kemudian memanggil `get_image` dengan id itu sampai statusnya `completed`. Anda membayar gambar itu satu kali dan dapat mengambilnya selama 12 jam.
 
 ### Opsi video
 
@@ -365,7 +371,8 @@ Video referensi dikenai biaya tambahan: Seedance, Wan 3.0, HappyWan, dan `MiniMa
 | `The model ... does not exist or you do not have access to it` atau `No available channel for model ...` | Namanya salah ketik, atau modelnya sedang tidak dapat dipakai. Minta asisten memanggil `list_models` dan memilih model lain |
 | `Invalid resolution for ...` | Gunakan salah satu nilai yang disebutkan dalam pesan, atau jangan sertakan `resolution` |
 | Kredit tidak cukup | Lihat saldo dengan `get_credits`, lalu isi ulang di [Konsol Flatkey](https://console.flatkey.ai) |
-| Video tidak kunjung datang | Minta asisten memanggil `get_video` dengan id tugas yang diterimanya |
+| Video atau gambar tidak kunjung datang | Minta asisten memanggil `get_video`, atau `get_image` untuk gambar, dengan id tugas yang diterimanya |
+| Aplikasi Anda tidak menampilkan `get_image` | Dengan server lokal, ini normal. Dengan endpoint yang di-hosting, aplikasi Anda masih memakai daftar alat yang lama: hubungkan ulang Flatkey di pengaturan MCP aplikasi itu. Sementara itu, `get_video` juga menerima id tugas gambar |
 | Klien tidak menampilkan alat | Pastikan Node.js 20 atau lebih baru dengan `node --version`, lalu mulai ulang klien |
 | Alat tetap tidak muncul di Claude Desktop | Ganti `npx` pada `command` dengan path lengkap yang ditampilkan `which npx`, lalu tutup dan buka lagi Claude |
 | Claude menampilkan `You already have a connector with this URL` | Hapus connector Flatkey yang lama, lalu tambahkan lagi dengan **OAuth** sebagai cara masuk |

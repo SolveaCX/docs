@@ -4,7 +4,7 @@ sidebarTitle: "Flatkey-MCP-Server"
 description: "Verbinden Sie Claude, Claude Code, Grok Build (früher Cursor), Codex, VS Code, Gemini CLI, Hermes Agent oder DeepSeek Harness mit dem Flatkey-MCP-Server. Melden Sie sich mit Ihrem Flatkey-Konto an und erzeugen Sie Bilder und Videos per Anfrage."
 ---
 
-Der Flatkey-MCP-Server stellt jedem MCP-Client fünf Werkzeuge für die Bild- und Videoerzeugung bereit. Sie fügen ihn einmal hinzu und melden sich mit Ihrem Flatkey-Konto an. Danach bitten Sie Ihren Assistenten in normaler Sprache um ein Bild oder einen Clip. Verbinden Sie sich per URL und installieren Sie nichts, oder lassen Sie den Server mit einem API-Schlüssel auf Ihrem Computer laufen. Der Quellcode steht auf [GitHub](https://github.com/flatkey-ai/flatkey-mcp).
+Flatkey ist eine KI-Infrastrukturplattform mit einem Konto für Bild-, Video- und Textmodelle. Über den Flatkey-MCP-Server erstellt jeder MCP-Client Bilder mit Nano Banana 3 oder GPT Image und Videos mit Seedance, Kling oder Wan. Sie fügen ihn einmal hinzu und melden sich mit Ihrem Flatkey-Konto an. Danach bitten Sie Ihren Assistenten in normaler Sprache um ein Bild oder einen Clip. Verbinden Sie sich per URL und installieren Sie nichts, oder lassen Sie den Server mit einem API-Schlüssel auf Ihrem Computer laufen. Der Quellcode steht auf [GitHub](https://github.com/flatkey-ai/flatkey-mcp).
 
 <CardGroup cols={2}>
   <Card title="Kein Terminal nötig" icon="plug">
@@ -183,7 +183,7 @@ Skripte, Server und Apps ohne Anmeldung senden einen API-Schlüssel als Bearer-T
 
 ## Den Server auf dem eigenen Computer ausführen
 
-Wählen Sie diesen Weg, wenn Ihr Assistent Bilddateien von Ihrem Computer lesen oder die Ergebnisse dort speichern soll. Er bietet dieselben fünf Werkzeuge und braucht Node.js und einen API-Schlüssel.
+Wählen Sie diesen Weg, wenn Ihr Assistent Bilddateien von Ihrem Computer lesen oder die Ergebnisse dort speichern soll. Er bietet dieselben Werkzeuge außer `get_image`, weil der lokale Server wartet, bis ein Bild fertig ist. Sie brauchen Node.js und einen API-Schlüssel.
 
 <Tabs>
   <Tab title="Claude Code">
@@ -257,6 +257,7 @@ Um die Verbindung zu prüfen, ohne Guthaben zu verbrauchen, lassen Sie ihn Ihre 
 | Werkzeug | Funktion | Verbraucht Guthaben |
 | --- | --- | --- |
 | `generate_image` | Text zu Bild. Mit `reference_images` lassen sich Bilder bearbeiten oder im Stil ändern | Ja |
+| `get_image` | Prüft ein Bild, das noch erstellt wird, und liefert das Ergebnis. Nur am gehosteten Endpunkt | Nein |
 | `generate_video` | Text zu Video, Bild zu Video, erstes und letztes Bild, Referenzvideos | Ja |
 | `get_video` | Prüft ein Video, das noch gerendert wird, und liefert das Ergebnis | Nein |
 | `list_models` | Listet die Modell-IDs auf, die Ihr Schlüssel nutzen kann, gefiltert nach `image`, `video`, `audio` oder `text` | Nein |
@@ -272,9 +273,14 @@ Um die Verbindung zu prüfen, ohne Guthaben zu verbrauchen, lassen Sie ihn Ihre 
 | `size` | Zum Beispiel `1024x1024` oder `1536x1024`. `seedream-5-0` und `seedream-4-5` brauchen eine größere Angabe wie `2048x2048`. Nicht für Gemini-Bildmodelle |
 | `n`, `quality` | Anzahl der Bilder, 1 bis 4, und Qualität `low`, `medium` oder `high`. Nicht für Bildmodelle von Gemini und Seedream |
 | `output_format` | `png`, `jpeg`, `webp` oder `gif`. Nicht für Gemini-Bildmodelle. `gif` erzeugt eine Animation, nur mit GPT-Bildmodellen |
+| `wait_seconds` | Wie viele Sekunden auf das fertige Bild gewartet wird, höchstens 50. Standard ist 45. Nur am gehosteten Endpunkt |
 | `save_to` | Datei oder Ordner, in dem das Ergebnis gespeichert wird. Nur lokaler Server |
 
 Die Modelle und ihre APIs finden Sie unter [Bildgenerierung](/de/guides/image-generation).
+
+### Wenn ein Bild länger dauert
+
+Die meisten Bilder sind in einem Aufruf fertig. Ist ein Bild am gehosteten Endpunkt nach `wait_seconds` Sekunden nicht fertig, liefert `generate_image` eine Aufgaben-ID, die mit `image_` beginnt. Ihr Assistent ruft danach mit dieser ID `get_image` auf, bis der Status `completed` lautet. Sie bezahlen das Bild nur einmal und können es 12 Stunden lang abrufen.
 
 ### Videooptionen
 
@@ -365,7 +371,8 @@ Referenzvideos kosten extra: Seedance, Wan 3.0, HappyWan und `MiniMax-H3` berech
 | `The model ... does not exist or you do not have access to it` oder `No available channel for model ...` | Der Name ist falsch geschrieben, oder das Modell ist derzeit nicht nutzbar. Lassen Sie den Assistenten `list_models` aufrufen und ein anderes wählen |
 | `Invalid resolution for ...` | Verwenden Sie einen der Werte aus der Meldung, oder lassen Sie `resolution` weg |
 | Guthaben reicht nicht aus | Fragen Sie Ihr Guthaben mit `get_credits` ab und laden Sie es in der [Flatkey-Konsole](https://console.flatkey.ai) auf |
-| Das Video kommt nie an | Bitten Sie den Assistenten, `get_video` mit der erhaltenen Aufgaben-ID aufzurufen |
+| Das Video oder das Bild kommt nie an | Bitten Sie den Assistenten, mit der erhaltenen Aufgaben-ID `get_video` aufzurufen, bei einem Bild `get_image` |
+| Ihre App zeigt `get_image` nicht an | Beim lokalen Server ist das normal. Beim gehosteten Endpunkt nutzt Ihre App noch eine ältere Werkzeugliste: Verbinden Sie Flatkey in den MCP-Einstellungen der App neu. Bis dahin nimmt `get_video` auch die Aufgaben-ID eines Bildes an |
 | Der Client zeigt die Werkzeuge nicht an | Prüfen Sie mit `node --version`, ob Node.js 20 oder neuer installiert ist, und starten Sie den Client neu |
 | Die Werkzeuge erscheinen in Claude Desktop weiterhin nicht | Ersetzen Sie `npx` in `command` durch den vollständigen Pfad, den `which npx` ausgibt, und beenden und öffnen Sie Claude erneut |
 | Claude meldet `You already have a connector with this URL` | Entfernen Sie den alten Flatkey-Connector und fügen Sie ihn mit **OAuth** als Anmeldemethode erneut hinzu |
