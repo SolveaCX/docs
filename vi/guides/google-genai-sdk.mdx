@@ -1,0 +1,205 @@
+---
+title: "Sử dụng Google Gen AI SDK với Flatkey"
+sidebarTitle: "Google Gen AI SDK"
+description: "Kết nối Gen AI SDK của Google với Flatkey bằng hai biến môi trường. Tạo hình ảnh với Nano Banana 3 và gọi các mô hình Gemini bằng một khóa, không cần sửa mã."
+---
+
+Flatkey là nền tảng hạ tầng AI với một khóa API cho các mô hình hình ảnh, video và văn bản. Với Gen AI SDK của Google cho Python và JavaScript, bạn dùng được các mô hình Gemini của Flatkey, từ Nano Banana 3 cho hình ảnh đến Gemini 4 Hydrogen cho văn bản.
+
+SDK đọc địa chỉ và khóa từ biến môi trường. Hãy đặt cả hai thành Flatkey, và mã đang dùng SDK sẽ chạy với khóa Flatkey của bạn.
+
+## Đặt hai biến môi trường
+
+Tạo khóa trên trang [Khóa API](/vi/dashboard/api-keys), sau đó đặt hai biến trong terminal khởi chạy chương trình của bạn:
+
+<CodeGroup>
+```bash macOS và Linux
+export GOOGLE_GEMINI_BASE_URL="https://router.flatkey.ai"
+export GEMINI_API_KEY="your-flatkey-api-key"
+```
+
+```powershell Windows PowerShell
+$env:GOOGLE_GEMINI_BASE_URL = "https://router.flatkey.ai"
+$env:GEMINI_API_KEY = "your-flatkey-api-key"
+```
+</CodeGroup>
+
+<Note>
+  Không thêm `/v1` hoặc `/v1beta`, vì SDK tự thêm đường dẫn. Nếu `GOOGLE_API_KEY` cũng được đặt, SDK sẽ dùng khóa đó và bỏ qua `GEMINI_API_KEY`, vì vậy hãy xóa biến này.
+</Note>
+
+## Cài đặt SDK
+
+<CodeGroup>
+```bash Python
+pip install -U google-genai
+```
+
+```bash Node.js
+npm install @google/genai@latest
+```
+</CodeGroup>
+
+Các ví dụ cần phiên bản 1.49.0 trở lên cho Python và 1.29.0 trở lên cho JavaScript. Riêng hai biến cũng hoạt động với phiên bản cũ hơn, từ 1.19.0 cho Python và từ 1.4.0 cho JavaScript.
+
+## Tạo hình ảnh với Nano Banana 3
+
+<CodeGroup>
+```python Python
+from pathlib import Path
+
+from google import genai
+from google.genai import types
+
+client = genai.Client()
+
+response = client.models.generate_content(
+    model="gemini-nano-banana-3",
+    contents="A ceramic mug on a wooden table, soft morning light",
+    config=types.GenerateContentConfig(
+        response_modalities=["TEXT", "IMAGE"],
+        image_config=types.ImageConfig(aspect_ratio="1:1", image_size="1K"),
+    ),
+)
+
+for part in response.candidates[0].content.parts:
+    if part.inline_data:
+        suffix = "jpg" if part.inline_data.mime_type == "image/jpeg" else "png"
+        Path(f"mug.{suffix}").write_bytes(part.inline_data.data)
+```
+
+```javascript Node.js
+import { writeFileSync } from "node:fs";
+import { GoogleGenAI } from "@google/genai";
+
+const ai = new GoogleGenAI({});
+
+const response = await ai.models.generateContent({
+  model: "gemini-nano-banana-3",
+  contents: "A ceramic mug on a wooden table, soft morning light",
+  config: {
+    responseModalities: ["TEXT", "IMAGE"],
+    imageConfig: { aspectRatio: "1:1", imageSize: "1K" },
+  },
+});
+
+for (const part of response.candidates[0].content.parts) {
+  if (part.inlineData) {
+    const suffix = part.inlineData.mimeType === "image/jpeg" ? "jpg" : "png";
+    writeFileSync(`mug.${suffix}`, Buffer.from(part.inlineData.data, "base64"));
+  }
+}
+```
+</CodeGroup>
+
+Về kích thước và tỷ lệ khung hình, xem [Các trường yêu cầu Gemini](/vi/guides/image-generation#các-trường-yêu-cầu-gemini).
+
+## Chỉnh sửa hình ảnh
+
+Gửi hình ảnh và chỉ dẫn trong cùng một yêu cầu. Lưu hình ảnh mới từ phản hồi như trong ví dụ trên.
+
+<CodeGroup>
+```python Python
+response = client.models.generate_content(
+    model="gemini-nano-banana-3",
+    contents=[
+        types.Part.from_bytes(
+            data=Path("product.jpg").read_bytes(),
+            mime_type="image/jpeg",
+        ),
+        "Keep the product as it is and replace the background with a dark green wall",
+    ],
+    config=types.GenerateContentConfig(response_modalities=["TEXT", "IMAGE"]),
+)
+```
+
+```javascript Node.js
+import { readFileSync } from "node:fs";
+
+const response = await ai.models.generateContent({
+  model: "gemini-nano-banana-3",
+  contents: [
+    {
+      inlineData: {
+        data: readFileSync("product.jpg", "base64"),
+        mimeType: "image/jpeg",
+      },
+    },
+    "Keep the product as it is and replace the background with a dark green wall",
+  ],
+  config: { responseModalities: ["TEXT", "IMAGE"] },
+});
+```
+</CodeGroup>
+
+## Nhận văn bản từ mô hình Gemini
+
+<CodeGroup>
+```python Python
+for chunk in client.models.generate_content_stream(
+    model="gemini-4-hydrogen",
+    contents="Write three names for a small coffee brand",
+):
+    print(chunk.text or "", end="")
+```
+
+```javascript Node.js
+const stream = await ai.models.generateContentStream({
+  model: "gemini-4-hydrogen",
+  contents: "Write three names for a small coffee brand",
+});
+
+for await (const chunk of stream) process.stdout.write(chunk.text ?? "");
+```
+</CodeGroup>
+
+## Đặt địa chỉ trong mã
+
+Nếu chương trình của bạn cũng gọi trực tiếp Google, đừng đặt các biến này. Thay vào đó, hãy tạo một client riêng cho Flatkey:
+
+<CodeGroup>
+```python Python
+import os
+
+from google import genai
+from google.genai import types
+
+flatkey = genai.Client(
+    api_key=os.environ["FLATKEY_API_KEY"],
+    http_options=types.HttpOptions(base_url="https://router.flatkey.ai"),
+)
+```
+
+```javascript Node.js
+import { GoogleGenAI } from "@google/genai";
+
+const flatkey = new GoogleGenAI({
+  apiKey: process.env.FLATKEY_API_KEY,
+  httpOptions: { baseUrl: "https://router.flatkey.ai" },
+});
+```
+</CodeGroup>
+
+## Sử dụng các chương trình khác dựa trên SDK
+
+Nhiều công cụ hình ảnh và tác nhân AI được xây dựng trên SDK này. Nếu một chương trình yêu cầu khóa API Gemini nhưng không có chỗ nhập địa chỉ, hãy khởi chạy chương trình với hai biến ở trên. Cách này hoạt động khi chương trình không tự đặt địa chỉ riêng và cho phép bạn chọn tên mô hình.
+
+## Những gì hoạt động qua Flatkey
+
+| Trong SDK | Qua Flatkey |
+|---|---|
+| `models.generate_content`, `models.generate_content_stream` | Hoạt động với các mô hình Gemini trong [Danh mục Mô hình](https://flatkey.ai/models) |
+| Hình ảnh trong yêu cầu (`Part.from_bytes`) | Hoạt động |
+| `models.count_tokens` | Không khả dụng. Hãy đọc `usage_metadata` trong phản hồi |
+| `files`, `caches`, `batches` và Live API | Không khả dụng. Hãy gửi hình ảnh ngay trong yêu cầu |
+| `models.generate_videos`, `models.generate_images` | Không khả dụng. Để tạo clip, xem [Tạo video](/vi/guides/video-generation) |
+
+## Khắc phục sự cố
+
+### Lỗi ghi `API key not valid`
+
+Thông báo này đến từ Google, nghĩa là SDK chưa đọc `GOOGLE_GEMINI_BASE_URL`. Hãy đặt biến trong chính terminal hoặc dịch vụ khởi chạy chương trình của bạn, rồi khởi chạy lại.
+
+### Lỗi ghi `Invalid token`
+
+Yêu cầu đã đến Flatkey với một khóa mà Flatkey không nhận ra. Hãy sao chép lại khóa từ trang [Khóa API](/vi/dashboard/api-keys) và kiểm tra rằng `GOOGLE_API_KEY` không được đặt.

@@ -1,0 +1,205 @@
+---
+title: "Usar el SDK Google Gen AI con Flatkey"
+sidebarTitle: "SDK Google Gen AI"
+description: "Conecta el SDK Gen AI de Google con Flatkey mediante dos variables de entorno. Crea imágenes con Nano Banana 3 y usa modelos Gemini con una sola clave, sin cambiar tu código."
+---
+
+Flatkey es una plataforma de infraestructura de IA con una sola clave de API para modelos de imagen, vídeo y texto. Con el SDK Gen AI de Google para Python y JavaScript accedes a sus modelos Gemini, desde Nano Banana 3 para imágenes hasta Gemini 4 Hydrogen para texto.
+
+El SDK lee su dirección y su clave de las variables de entorno. Apunta ambas a Flatkey y el código que ya usa el SDK funcionará con tu clave de Flatkey.
+
+## Define dos variables de entorno
+
+Crea una clave en la página [Claves API](/es/dashboard/api-keys) y define las dos variables en la terminal que inicia tu programa:
+
+<CodeGroup>
+```bash macOS y Linux
+export GOOGLE_GEMINI_BASE_URL="https://router.flatkey.ai"
+export GEMINI_API_KEY="your-flatkey-api-key"
+```
+
+```powershell Windows PowerShell
+$env:GOOGLE_GEMINI_BASE_URL = "https://router.flatkey.ai"
+$env:GEMINI_API_KEY = "your-flatkey-api-key"
+```
+</CodeGroup>
+
+<Note>
+  No añadas `/v1` ni `/v1beta`, porque el SDK completa la ruta. Si `GOOGLE_API_KEY` también está definida, el SDK usa esa clave e ignora `GEMINI_API_KEY`, así que elimínala.
+</Note>
+
+## Instala el SDK
+
+<CodeGroup>
+```bash Python
+pip install -U google-genai
+```
+
+```bash Node.js
+npm install @google/genai@latest
+```
+</CodeGroup>
+
+Los ejemplos necesitan la versión 1.49.0 o posterior para Python y la 1.29.0 o posterior para JavaScript. Las dos variables también funcionan en versiones anteriores, desde la 1.19.0 para Python y la 1.4.0 para JavaScript.
+
+## Crea una imagen con Nano Banana 3
+
+<CodeGroup>
+```python Python
+from pathlib import Path
+
+from google import genai
+from google.genai import types
+
+client = genai.Client()
+
+response = client.models.generate_content(
+    model="gemini-nano-banana-3",
+    contents="A ceramic mug on a wooden table, soft morning light",
+    config=types.GenerateContentConfig(
+        response_modalities=["TEXT", "IMAGE"],
+        image_config=types.ImageConfig(aspect_ratio="1:1", image_size="1K"),
+    ),
+)
+
+for part in response.candidates[0].content.parts:
+    if part.inline_data:
+        suffix = "jpg" if part.inline_data.mime_type == "image/jpeg" else "png"
+        Path(f"mug.{suffix}").write_bytes(part.inline_data.data)
+```
+
+```javascript Node.js
+import { writeFileSync } from "node:fs";
+import { GoogleGenAI } from "@google/genai";
+
+const ai = new GoogleGenAI({});
+
+const response = await ai.models.generateContent({
+  model: "gemini-nano-banana-3",
+  contents: "A ceramic mug on a wooden table, soft morning light",
+  config: {
+    responseModalities: ["TEXT", "IMAGE"],
+    imageConfig: { aspectRatio: "1:1", imageSize: "1K" },
+  },
+});
+
+for (const part of response.candidates[0].content.parts) {
+  if (part.inlineData) {
+    const suffix = part.inlineData.mimeType === "image/jpeg" ? "jpg" : "png";
+    writeFileSync(`mug.${suffix}`, Buffer.from(part.inlineData.data, "base64"));
+  }
+}
+```
+</CodeGroup>
+
+Para tamaños y relaciones de aspecto, consulta los [campos de solicitud de Gemini](/es/guides/image-generation#campos-de-solicitud-de-gemini).
+
+## Edita una imagen
+
+Envía la imagen y la instrucción en la misma solicitud. Guarda la nueva imagen de la respuesta como en el ejemplo anterior.
+
+<CodeGroup>
+```python Python
+response = client.models.generate_content(
+    model="gemini-nano-banana-3",
+    contents=[
+        types.Part.from_bytes(
+            data=Path("product.jpg").read_bytes(),
+            mime_type="image/jpeg",
+        ),
+        "Keep the product as it is and replace the background with a dark green wall",
+    ],
+    config=types.GenerateContentConfig(response_modalities=["TEXT", "IMAGE"]),
+)
+```
+
+```javascript Node.js
+import { readFileSync } from "node:fs";
+
+const response = await ai.models.generateContent({
+  model: "gemini-nano-banana-3",
+  contents: [
+    {
+      inlineData: {
+        data: readFileSync("product.jpg", "base64"),
+        mimeType: "image/jpeg",
+      },
+    },
+    "Keep the product as it is and replace the background with a dark green wall",
+  ],
+  config: { responseModalities: ["TEXT", "IMAGE"] },
+});
+```
+</CodeGroup>
+
+## Obtén texto de un modelo Gemini
+
+<CodeGroup>
+```python Python
+for chunk in client.models.generate_content_stream(
+    model="gemini-4-hydrogen",
+    contents="Write three names for a small coffee brand",
+):
+    print(chunk.text or "", end="")
+```
+
+```javascript Node.js
+const stream = await ai.models.generateContentStream({
+  model: "gemini-4-hydrogen",
+  contents: "Write three names for a small coffee brand",
+});
+
+for await (const chunk of stream) process.stdout.write(chunk.text ?? "");
+```
+</CodeGroup>
+
+## Define la dirección en tu código
+
+Si tu programa también llama directamente a Google, no definas las variables. En su lugar, crea un cliente propio para Flatkey:
+
+<CodeGroup>
+```python Python
+import os
+
+from google import genai
+from google.genai import types
+
+flatkey = genai.Client(
+    api_key=os.environ["FLATKEY_API_KEY"],
+    http_options=types.HttpOptions(base_url="https://router.flatkey.ai"),
+)
+```
+
+```javascript Node.js
+import { GoogleGenAI } from "@google/genai";
+
+const flatkey = new GoogleGenAI({
+  apiKey: process.env.FLATKEY_API_KEY,
+  httpOptions: { baseUrl: "https://router.flatkey.ai" },
+});
+```
+</CodeGroup>
+
+## Usa otros programas basados en el SDK
+
+Muchas herramientas de imagen y agentes de IA se basan en este SDK. Si un programa pide una clave de API de Gemini pero no una dirección, inícialo con las dos variables anteriores. Funciona cuando el programa no fija su propia dirección y te deja elegir el nombre del modelo.
+
+## Qué funciona a través de Flatkey
+
+| En el SDK | A través de Flatkey |
+|---|---|
+| `models.generate_content`, `models.generate_content_stream` | Funciona con los modelos Gemini del [Directorio de modelos](https://flatkey.ai/models) |
+| Imágenes en la solicitud (`Part.from_bytes`) | Funciona |
+| `models.count_tokens` | No disponible. Lee `usage_metadata` en la respuesta |
+| `files`, `caches`, `batches` y la Live API | No disponible. Envía las imágenes en la propia solicitud |
+| `models.generate_videos`, `models.generate_images` | No disponible. Para clips, consulta [Generación de vídeo](/es/guides/video-generation) |
+
+## Solución de problemas
+
+### El error dice `API key not valid`
+
+Este mensaje viene de Google, así que el SDK no leyó `GOOGLE_GEMINI_BASE_URL`. Define la variable en la misma terminal o servicio que inicia tu programa y vuelve a iniciarlo.
+
+### El error dice `Invalid token`
+
+La solicitud llegó a Flatkey con una clave que Flatkey no conoce. Copia de nuevo la clave desde la página [Claves API](/es/dashboard/api-keys) y comprueba que `GOOGLE_API_KEY` no esté definida.
