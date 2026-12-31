@@ -52,12 +52,13 @@ Endpoint menerima dua bentuk berbeda, dan setiap model hanya menerima satu di an
 
 | Model | Kolom prompt |
 | --- | --- |
-| `seedance-2.5` | array `content` |
+| `seedance-2.5`, `seedance-2.5-flash` | array `content` |
 | `seedance-2.0`, `seedance-2.0-fast`, `seedance-2.0-mini` | array `content` |
 | `MiniMax-H3` | array `content` |
 | `wan3.0-video`, `wan3.0-video-prime` | array `content` |
 | `happywan`, `happywan-prime` | array `content` |
-| `kling-4.0`, `kling-4.0-flash` | string `prompt` |
+| `magi-2` | array `content` |
+| `kling-4.0`, `kling-4.0-flash`, `kling-4.5-preview` | string `prompt` |
 | `grok-imagine-video` | string `prompt` |
 | `grok-imagine-video-1.5` | string `prompt` |
 
@@ -105,11 +106,18 @@ Tidak ada kumpulan nilai resolusi yang berlaku untuk semua model. Mengirim nilai
 | Model | Nilai yang diterima | Catatan |
 | --- | --- | --- |
 | `seedance-2.5` | `480p`, `720p`, `1080p` | |
-| `kling-4.0`, `kling-4.0-flash` | `720p`, `1080p` | |
+| `seedance-2.5-flash` | `480p`, `720p` | |
+| `seedance-2.0` | `480p`, `720p`, `1080p`, `4k` | |
+| `seedance-2.0-fast`, `seedance-2.0-mini` | `480p`, `720p` | |
+| `kling-4.0` | `720p`, `1080p` | |
+| `kling-4.0-flash` | `720p` | |
+| `kling-4.5-preview` | `480p`, `1080p` | |
 | `wan3.0-video`, `wan3.0-video-prime` | `480p`, `720p`, `1080p` | |
 | `happywan`, `happywan-prime` | `480p`, `720p`, `1080p` | |
+| `magi-2` | `1080p` | |
 | `MiniMax-H3` | `768P`, `2K` | Huruf besar `P`. Nilai lain mengembalikan `resolution must be 768P or 2K` |
 | `grok-imagine-video` | `720p` | Output adalah `848x480` terlepas dari nilai yang dikirim |
+| `grok-imagine-video-1.5` | `480p`, `720p`, `1080p` | |
 
 <Warning>
   Periksa panduan model sebelum memilih resolusi. `480p` ditolak oleh `kling-4.0`, dan `720p` ditolak oleh `MiniMax-H3`.
