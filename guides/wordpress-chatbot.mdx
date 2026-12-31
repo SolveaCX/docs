@@ -20,7 +20,7 @@ description: "Put a chatbot on your WordPress site with the Limb AI Chatbot plug
 - Limb AI Chatbot, version 2.1.9 or newer. Older versions don't list Flatkey. The version number is at the top right of the plugin's pages.
 - A Flatkey account with some balance.
 - A Flatkey API key. Keys start with `sk-`.
-- A key from OpenAI or Google Gemini, only if the chatbot should learn your pages and files. [Step 3](#step-3-let-it-learn-your-pages-and-files) explains why.
+- Only for a site that isn't public yet: a key from OpenAI or Google Gemini, if the chatbot should learn your pages and files. [Step 3](#step-3-let-it-learn-your-pages-and-files) explains why.
 
 <Tip>
   Create a separate key for your website in [API Keys](https://console.flatkey.ai/keys) and give it its own credit limit. Every visitor can write to the chatbot, and the limit caps what that can cost. In Limb, **Settings > Rate Limits** also limits the chats and messages per day.
@@ -46,10 +46,10 @@ Turn on **Playground** next to the heading and write a message. If an answer com
 
 ## Step 3: Let it learn your pages and files
 
-To answer from your content, Limb first turns it into numbers it can search, called embeddings. Flatkey has no embedding model, so this part needs a second key, from OpenAI or Google Gemini. Your Flatkey model still writes the answers.
+To answer from your content, Limb first turns it into numbers it can search, called embeddings. Flatkey has no embedding model, so another provider does this part. On a public site you need no second key for it: **Limb AI**, the plugin's own service, connects by itself and starts with free AI Credits (100 in December 2026). Your Flatkey model still writes the answers.
 
 1. Open the **Knowledge Base** tab and click **Settings**.
-2. Under the embedding models, choose OpenAI or Google Gemini, paste the key of that provider and choose a model.
+2. Under the embedding models, choose **Limb AI** if it isn't chosen yet. OpenAI and Google Gemini work too: paste the key of that provider and choose a model. You need one of the two while your site isn't public, for example on your own computer.
 3. Leave the vector storage on **Local**. It keeps the data in your WordPress database and is enough for about 10,000 items.
 4. Click **Add Knowledge** and choose a source, for example your WordPress pages, a web address, a sitemap or a PDF. Then click **Learn**.
 5. In the **Playground**, ask something that only your pages can answer.
@@ -77,7 +77,7 @@ DeepSeek models cost double in peak hours: 01:00 to 04:00 UTC and 06:00 to 10:00
 
 ## Tell your visitors
 
-Limb sends the messages of your visitors to `router.flatkey.ai`. Flatkey sends each request to a third-party provider that offers the model you chose. Name this in the privacy policy of your website. For Flatkey, see our [terms](https://flatkey.ai/terms) and our [privacy policy](https://flatkey.ai/privacy).
+Limb sends the messages of your visitors to `router.flatkey.ai`. Flatkey sends each request to a third-party provider that offers the model you chose. If the chatbot learns your pages, these texts and the searches in them also go to the provider of the embeddings, for example Limb AI. Name this in the privacy policy of your website. For Flatkey, see our [terms](https://flatkey.ai/terms) and our [privacy policy](https://flatkey.ai/privacy).
 
 ## Common errors and fixes
 
@@ -87,7 +87,8 @@ Limb sends the messages of your visitors to `router.flatkey.ai`. Flatkey sends e
 | **Test API Key** reports an invalid key | The key is mistyped, deleted, or has a space at the end | Copy the key again from [API Keys](https://console.flatkey.ai/keys) |
 | The chatbot stops answering, and the error speaks of quota | Your balance is empty, or the key has reached its own credit limit | [Top up](https://console.flatkey.ai/wallet), or raise the limit on the key |
 | The error says that the model wasn't found or has no channel | The model can't be used right now | Choose another model in **AI Settings** |
-| The chatbot doesn't know your pages | Nothing is learned yet, or the second key is missing | Do [Step 3](#step-3-let-it-learn-your-pages-and-files) and wait until **Learn** has finished |
+| The chatbot doesn't know your pages | Nothing is learned yet, or the provider of the embeddings isn't connected | Do [Step 3](#step-3-let-it-learn-your-pages-and-files) and wait until **Learn** has finished |
+| **Learn** stops halfway | With Limb AI, learning pauses when one run uses more than 30% of your credits | Learn the most important pages first, or choose OpenAI or Google Gemini for this part |
 
 <Note>
   Limb AI Chatbot is an independent plugin, and Flatkey is not part of it. Install it from the [WordPress plugin directory](https://wordpress.org/plugins/limb-chatbot/). Its own documentation is on [wpaichatbot.com](https://wpaichatbot.com/documentation/).
