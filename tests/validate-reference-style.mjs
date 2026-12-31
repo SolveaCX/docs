@@ -54,7 +54,9 @@ const englishOnlyPages = [
 // These guides exist in English and Portuguese only so far.
 const englishAndPortuguesePages = [
   "guides/pydantic-ai",
+  "guides/antigravity-cli",
   "guides/deepseek-harness",
+  "guides/gemini-cli",
   "guides/goose",
   "guides/hermes-agent",
   "guides/jev",
