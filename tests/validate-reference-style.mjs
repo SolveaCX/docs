@@ -66,10 +66,10 @@ const englishAndPortuguesePages = [
 for (const page of [...englishOnlyPages, ...englishAndPortuguesePages]) {
   assert.ok(navigationPages.includes(page), `${page} is missing from navigation`);
 }
-// Every locale carries the same 33 navigation pages, its index included.
+// Every locale carries the same 34 navigation pages, its index included.
 assert.equal(
   navigationPages.length,
-  languageCodes.length * 33 +
+  languageCodes.length * 34 +
     englishOnlyPages.length +
     englishAndPortuguesePages.length +
     clineAndVsCodePages.length,
