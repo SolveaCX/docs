@@ -1,0 +1,90 @@
+---
+title: "Coloque um chatbot de IA no WordPress com o Limb e o Flatkey"
+sidebarTitle: "Chatbot no WordPress"
+description: "Tenha um chatbot no seu site WordPress com o plugin Limb AI Chatbot e uma chave do Flatkey. Ele responde aos visitantes com base nas suas páginas e nos seus arquivos. Você paga pelos tokens de cada resposta, sem plano mensal no Flatkey."
+---
+
+O [Limb AI Chatbot](https://wpaichatbot.com/pt-br/) é um plugin que coloca um chatbot no seu site WordPress. Ele responde aos visitantes com base nos seus posts, nas suas páginas e nos seus arquivos. O [Flatkey](https://flatkey.ai/pt) é uma plataforma de infraestrutura de IA com uma só chave de API para modelos de imagem, vídeo e texto. O Limb usa os modelos de texto: você cola a sua chave e escolhe o modelo que escreve as respostas, como o Gemini 4 Hydrogen ou o DeepSeek V4.1 Flash.
+
+<Card title="Criar uma chave do Flatkey" icon="key" href="https://console.flatkey.ai/sign-up?redirect=%2Fkeys&lng=pt&utm_source=docs&utm_medium=guide&utm_campaign=docs_wordpress_pt">
+  Contas novas ganham créditos extras no primeiro pagamento, até 31 de janeiro de 2027. O console mostra quanto você paga e quanto recebe.
+</Card>
+
+## O que você precisa
+
+- Um site WordPress em que você possa instalar plugins.
+- O Limb AI Chatbot, versão 2.1.9 ou mais nova. As versões anteriores não mostram o Flatkey. O número da versão fica no alto, à direita, nas páginas do plugin.
+- Uma conta Flatkey com saldo. Você pode pagar com Pix ou cartão.
+- Uma chave de API do Flatkey. As chaves começam com `sk-`.
+- Uma chave da OpenAI ou do Google Gemini, só se o chatbot precisar aprender as suas páginas e os seus arquivos. O [Passo 3](#passo-3-ensine-as-suas-páginas-e-os-seus-arquivos) explica o motivo.
+
+<Tip>
+  Crie uma chave separada para o seu site em [Chaves de API](https://console.flatkey.ai/keys) e dê a ela um limite de crédito próprio. Qualquer visitante pode escrever para o chatbot, e o limite segura o gasto. No Limb, **Settings > Rate Limits** também limita as conversas e as mensagens por dia.
+</Tip>
+
+## Passo 1: Instale o plugin
+
+1. No WordPress, abra **Plugins > Adicionar plugin** e procure por `Limb AI Chatbot`.
+2. Clique em **Instalar agora** e depois em **Ativar**.
+3. Abra **AI Chatbot** no menu à esquerda. Na primeira vez, um assistente de configuração começa. Você pode pular o assistente e ajustar tudo nas abas, como nos próximos passos.
+
+## Passo 2: Conecte o Flatkey
+
+1. Na página **AI Chatbot**, abra a aba **AI Settings** e escolha **Flatkey**.
+2. Cole a sua chave em **Flatkey API Key** e clique em **Test API Key**.
+3. Em **Model**, escolha o modelo que escreve as respostas, por exemplo `deepseek-v4-1-flash-1214`.
+4. Em **AI Instructions**, escreva como o chatbot deve responder: o nome do seu negócio, o tom, os assuntos que ele deixa de fora e para onde ele manda quem quer falar com uma pessoa.
+5. Clique em **Save Changes**.
+
+<img src="/images/guides/wordpress-chatbot/limb-ai-settings.png" alt="A aba AI Settings do Limb com o Flatkey como provedor, uma chave de API e o DeepSeek V4.1 Flash como modelo" width="620" />
+
+Ligue o **Playground**, ao lado do título, e escreva uma mensagem. Se chegar uma resposta, está tudo conectado. As chamadas também aparecem no console do Flatkey, em **Registros de uso**.
+
+## Passo 3: Ensine as suas páginas e os seus arquivos
+
+Para responder com o seu conteúdo, o Limb primeiro o transforma em números que ele consegue pesquisar, os embeddings. O Flatkey não tem modelo de embedding. Por isso, esta parte precisa de uma segunda chave, da OpenAI ou do Google Gemini. Quem escreve as respostas continua sendo o seu modelo do Flatkey.
+
+1. Abra a aba **Knowledge Base** e clique em **Settings**.
+2. Nos modelos de embedding, escolha OpenAI ou Google Gemini, cole a chave desse provedor e escolha um modelo.
+3. Deixe o armazenamento dos vetores em **Local**. Os dados ficam no banco de dados do seu WordPress, e isso basta para cerca de 10.000 itens.
+4. Clique em **Add Knowledge** e escolha uma fonte, por exemplo as suas páginas do WordPress, um endereço da web, um sitemap ou um PDF. Depois clique em **Learn**.
+5. No **Playground**, pergunte algo que só as suas páginas respondem.
+
+<Tip>
+  Em um site pequeno, você pode pular este passo. Escreva em **AI Instructions** o que os visitantes mais perguntam, como horário, endereço e preços. Esse texto vai junto em cada mensagem, então seja breve.
+</Tip>
+
+## Passo 4: Coloque no seu site
+
+No alto, à direita, mude de **Draft** para **Live**. O botão do chat aparece no canto do seu site. Abra o site em uma janela anônima e faça uma pergunta como um visitante faria.
+
+## Escolha o modelo
+
+| Você quer | Modelo | 1.000 respostas no nosso teste pequeno custaram |
+| - | - | - |
+| Perguntas do dia a dia por um preço baixo | `deepseek-v4-1-flash-1214` | Até US$ 1,25, o dobro no horário de pico |
+| Um modelo mais forte para perguntas longas e difíceis | `gemini-4-hydrogen` | De US$ 1,40 a US$ 19 |
+
+Os custos vêm de 17 respostas no Limb 2.1.9, antes do lançamento, com os preços de 30 de dezembro de 2026. Uma resposta usou até três chamadas e 9.400 tokens de entrada, porque as instruções, os trechos das suas páginas e as mensagens anteriores vão junto. Todos os nomes de modelos e os preços atuais estão em [flatkey.ai/models](https://flatkey.ai/models).
+
+Alguns modelos pensam antes de responder. O raciocínio conta como saída, e o visitante espera mais. Se as respostas demorarem demais, escolha um modelo com "Flash" no nome.
+
+Os modelos DeepSeek custam o dobro no horário de pico: das 01:00 às 04:00 e das 06:00 às 10:00 UTC, de segunda a sexta, menos nos feriados da China. No horário de Brasília, isso é das 22h à 1h (de domingo a quinta) e das 3h às 7h (de segunda a sexta).
+
+## Avise os seus visitantes
+
+O Limb manda as mensagens dos seus visitantes para `router.flatkey.ai`. O Flatkey manda cada requisição a um provedor terceiro que oferece o modelo que você escolheu. Diga isso na política de privacidade do seu site. Para o Flatkey, veja os nossos [termos](https://flatkey.ai/terms) e a nossa [política de privacidade](https://flatkey.ai/privacy).
+
+## Erros comuns e soluções
+
+| O que aparece | Causa provável | Solução |
+| - | - | - |
+| O Flatkey não está na lista de provedores | O plugin é anterior à versão 2.1.9 | Atualize em **Plugins**, no WordPress |
+| O **Test API Key** diz que a chave é inválida | A chave está errada, foi apagada ou tem um espaço no fim | Copie a chave de novo em [Chaves de API](https://console.flatkey.ai/keys) |
+| O chatbot para de responder, e o erro fala em "quota" | O seu saldo acabou, ou a chave chegou ao próprio limite | [Recarregue](https://console.flatkey.ai/wallet) ou aumente o limite da chave |
+| O erro diz que o modelo não existe ou não tem canal | O modelo não pode ser usado agora | Escolha outro modelo em **AI Settings** |
+| O chatbot não conhece as suas páginas | Ele ainda não aprendeu nada, ou falta a segunda chave | Faça o [Passo 3](#passo-3-ensine-as-suas-páginas-e-os-seus-arquivos) e espere o **Learn** terminar |
+
+<Note>
+  O Limb AI Chatbot é um plugin independente, e o Flatkey não faz parte dele. Instale pelo [diretório de plugins do WordPress](https://br.wordpress.org/plugins/limb-chatbot/). A documentação dele, em inglês, está em [wpaichatbot.com](https://wpaichatbot.com/documentation/).
+</Note>

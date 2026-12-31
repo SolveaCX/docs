@@ -377,6 +377,7 @@
                   "guides/hermes-agent",
                   "guides/goose",
                   "guides/n8n",
+                  "guides/wordpress-chatbot",
                   "guides/janitor-ai-sillytavern"
                 ]
               },
@@ -789,7 +790,8 @@
                   "pt/guides/openclaw",
                   "pt/guides/hermes-agent",
                   "pt/guides/goose",
-                  "pt/guides/n8n"
+                  "pt/guides/n8n",
+                  "pt/guides/wordpress-chatbot"
                 ]
               },
               {
