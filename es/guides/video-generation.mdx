@@ -52,12 +52,13 @@ El endpoint acepta dos formatos distintos, y cada modelo solo admite uno de ello
 
 | Modelo | Campo de prompt |
 | --- | --- |
-| `seedance-2.5` | array `content` |
+| `seedance-2.5`, `seedance-2.5-flash` | array `content` |
 | `seedance-2.0`, `seedance-2.0-fast`, `seedance-2.0-mini` | array `content` |
 | `MiniMax-H3` | array `content` |
 | `wan3.0-video`, `wan3.0-video-prime` | array `content` |
 | `happywan`, `happywan-prime` | array `content` |
-| `kling-4.0`, `kling-4.0-flash` | cadena `prompt` |
+| `magi-2` | array `content` |
+| `kling-4.0`, `kling-4.0-flash`, `kling-4.5-preview` | cadena `prompt` |
 | `grok-imagine-video` | cadena `prompt` |
 | `grok-imagine-video-1.5` | cadena `prompt` |
 
@@ -105,11 +106,18 @@ No existe un conjunto de valores de resolución compartido. Enviar uno no compat
 | Modelo | Valores aceptados | Notas |
 | --- | --- | --- |
 | `seedance-2.5` | `480p`, `720p`, `1080p` | |
-| `kling-4.0`, `kling-4.0-flash` | `720p`, `1080p` | |
+| `seedance-2.5-flash` | `480p`, `720p` | |
+| `seedance-2.0` | `480p`, `720p`, `1080p`, `4k` | |
+| `seedance-2.0-fast`, `seedance-2.0-mini` | `480p`, `720p` | |
+| `kling-4.0` | `720p`, `1080p` | |
+| `kling-4.0-flash` | `720p` | |
+| `kling-4.5-preview` | `480p`, `1080p` | |
 | `wan3.0-video`, `wan3.0-video-prime` | `480p`, `720p`, `1080p` | |
 | `happywan`, `happywan-prime` | `480p`, `720p`, `1080p` | |
+| `magi-2` | `1080p` | |
 | `MiniMax-H3` | `768P`, `2K` | `P` en mayúscula. Otros valores devuelven `resolution must be 768P or 2K` |
 | `grok-imagine-video` | `720p` | La salida es `848x480` independientemente |
+| `grok-imagine-video-1.5` | `480p`, `720p`, `1080p` | |
 
 <Warning>
   Consulta la guía propia del modelo antes de elegir una resolución. `480p` es rechazado por `kling-4.0`, y `720p` es rechazado por `MiniMax-H3`.

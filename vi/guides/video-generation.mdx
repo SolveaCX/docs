@@ -52,12 +52,13 @@ Endpoint chấp nhận hai dạng khác nhau, và mỗi model chỉ dùng đúng
 
 | Model | Trường prompt |
 | --- | --- |
-| `seedance-2.5` | Mảng `content` |
+| `seedance-2.5`, `seedance-2.5-flash` | Mảng `content` |
 | `seedance-2.0`, `seedance-2.0-fast`, `seedance-2.0-mini` | Mảng `content` |
 | `MiniMax-H3` | Mảng `content` |
 | `wan3.0-video`, `wan3.0-video-prime` | Mảng `content` |
 | `happywan`, `happywan-prime` | Mảng `content` |
-| `kling-4.0`, `kling-4.0-flash` | Chuỗi `prompt` |
+| `magi-2` | Mảng `content` |
+| `kling-4.0`, `kling-4.0-flash`, `kling-4.5-preview` | Chuỗi `prompt` |
 | `grok-imagine-video` | Chuỗi `prompt` |
 | `grok-imagine-video-1.5` | Chuỗi `prompt` |
 
@@ -105,11 +106,18 @@ Không có tập hợp giá trị độ phân giải chung. Gửi giá trị kh�
 | Model | Giá trị được chấp nhận | Ghi chú |
 | --- | --- | --- |
 | `seedance-2.5` | `480p`, `720p`, `1080p` | |
-| `kling-4.0`, `kling-4.0-flash` | `720p`, `1080p` | |
+| `seedance-2.5-flash` | `480p`, `720p` | |
+| `seedance-2.0` | `480p`, `720p`, `1080p`, `4k` | |
+| `seedance-2.0-fast`, `seedance-2.0-mini` | `480p`, `720p` | |
+| `kling-4.0` | `720p`, `1080p` | |
+| `kling-4.0-flash` | `720p` | |
+| `kling-4.5-preview` | `480p`, `1080p` | |
 | `wan3.0-video`, `wan3.0-video-prime` | `480p`, `720p`, `1080p` | |
 | `happywan`, `happywan-prime` | `480p`, `720p`, `1080p` | |
+| `magi-2` | `1080p` | |
 | `MiniMax-H3` | `768P`, `2K` | Chữ `P` viết hoa. Các giá trị khác trả về `resolution must be 768P or 2K` |
 | `grok-imagine-video` | `720p` | Đầu ra là `848x480` bất kể giá trị nào |
+| `grok-imagine-video-1.5` | `480p`, `720p`, `1080p` | |
 
 <Warning>
   Kiểm tra hướng dẫn riêng của model trước khi chọn độ phân giải. `480p` bị từ chối bởi `kling-4.0`, và `720p` bị từ chối bởi `MiniMax-H3`.
