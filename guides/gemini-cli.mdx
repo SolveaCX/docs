@@ -1,0 +1,147 @@
+---
+title: "Use Gemini CLI with a Flatkey key"
+sidebarTitle: "Gemini CLI"
+description: "Connect Gemini CLI, Google's open-source coding agent, to Flatkey with three settings. Run it on Gemini 3.8 Flash and let it create images and videos. You pay for what you use, with no monthly plan."
+---
+
+[Gemini CLI](https://github.com/google-gemini/gemini-cli) is Google's open-source coding agent for the terminal. It writes and edits code, runs commands, and searches the web. Since June 18, 2026, it no longer runs on a free Google account or on Google AI Pro and Ultra, but it still accepts an API key. With a Flatkey key, you pay for the tokens you use.
+
+Flatkey is an AI infrastructure platform with one API key for image, video, and text models. The agent can therefore also create images with Nano Banana 3 and GPT Image, and videos with Seedance, Kling, and Wan.
+
+Google says that Gemini CLI isn't tuned for the Gemini 4 models. For those, use [Antigravity CLI](/guides/antigravity-cli), Google's newer agent, with the same key.
+
+<Card title="Create a Flatkey key" icon="key" href="https://console.flatkey.ai/sign-up?redirect=%2Fkeys&utm_source=docs&utm_medium=guide&utm_campaign=docs_geminicli_en">
+  New accounts get bonus credits on their first payment, until January 31, 2027. The console shows what you pay and what you get.
+</Card>
+
+## What you need
+
+- Gemini CLI. Install it with `npm install -g @google/gemini-cli`, which needs Node.js 20 or newer. This guide is written for version 0.74.1, and `gemini --version` shows yours.
+- A Flatkey account with some balance.
+- A Flatkey API key. Keys start with `sk-`.
+
+<Tip>
+  Create a separate key for Gemini CLI in [API Keys](https://console.flatkey.ai/keys) and give it its own credit limit. The agent can work through a task on its own for a long time, and the limit stops it.
+</Tip>
+
+## Step 1: Set your key, the address, and the model
+
+<CodeGroup>
+```bash macOS and Linux
+export GEMINI_API_KEY="sk-your-flatkey-key"
+export GOOGLE_GEMINI_BASE_URL="https://router.flatkey.ai"
+export GEMINI_MODEL="gemini-3.8-flash"
+```
+
+```powershell Windows PowerShell
+$env:GEMINI_API_KEY = "sk-your-flatkey-key"
+$env:GOOGLE_GEMINI_BASE_URL = "https://router.flatkey.ai"
+$env:GEMINI_MODEL = "gemini-3.8-flash"
+```
+</CodeGroup>
+
+The address has no `/v1` at the end. The third line names the model. Without it, Gemini CLI asks for a model that Flatkey doesn't have, and you get an error.
+
+The three settings last until you close the terminal window. To keep them, save them in the file `~/.gemini/.env` instead:
+
+```text ~/.gemini/.env
+GEMINI_API_KEY=sk-your-flatkey-key
+GOOGLE_GEMINI_BASE_URL=https://router.flatkey.ai
+GEMINI_MODEL=gemini-3.8-flash
+```
+
+On Windows, `~` is your user folder, for example `C:\Users\Ana`. Gemini CLI reads only the first `.env` file it finds. If your project has a `.env` of its own, add the three `export` lines to your shell profile, `~/.zshrc` or `~/.bashrc`, instead.
+
+### If you used Gemini CLI with a Google account before
+
+Gemini CLI remembers that sign-in and opens it again. Change the method in `~/.gemini/settings.json` and keep the other lines of the file:
+
+```json ~/.gemini/settings.json
+{
+  "security": {
+    "auth": {
+      "selectedType": "gemini-api-key"
+    }
+  }
+}
+```
+
+## Step 2: Start the agent
+
+Go to an empty folder and run:
+
+```bash
+gemini
+```
+
+The first start asks three things:
+
+1. **Do you trust the files in this folder?**: choose **Trust folder**.
+2. **How would you like to authenticate for this project?**: **Use Gemini API Key** is already selected. Press Enter.
+3. The field for the key is already filled in. Press Enter.
+
+The name of the model is at the bottom right. Give the agent a small task:
+
+```text
+Create a file hello.txt with a greeting.
+```
+
+Gemini CLI shows you the change and asks before it saves the file. Allow it. If the file appears, everything is connected. The calls also appear in the Flatkey console under **Usage Logs**.
+
+For one question without the chat, run `gemini -p "What does this project do?"` in a folder that you trust.
+
+## Create images and videos
+
+Flatkey's MCP server gives the agent tools for images and videos. Add it once:
+
+```bash
+gemini mcp add --transport http --scope user flatkey https://console.flatkey.ai/mcp
+```
+
+Then start `gemini`, type `/mcp auth flatkey`, and answer **Yes**. Your browser opens Flatkey. Sign in and click **Allow**. Now ask for what you want, for example:
+
+```text
+Make a 16:9 product photo of a matte black water bottle on wet stone with Nano Banana 3.
+```
+
+```text
+Turn that photo into a 5-second video with Seedance 2.5.
+```
+
+The agent answers with links. They are temporary, so save what you want to keep. You pay for each image and each video. To test the connection without cost, ask: "Show my Flatkey credit balance."
+
+Flatkey creates a separate key for this connection. You find it in [API Keys](https://console.flatkey.ai/keys), where you can give it a limit or delete it. More about the tools is in the [MCP server guide](/guides/flatkey-mcp).
+
+## Change the model
+
+| You want to | Do this |
+| - | - |
+| Use another model for one session | Start with `gemini -m gemini-3.1-pro-preview` |
+| Use another model every time | Change `GEMINI_MODEL` |
+| See the model and the tokens used | Type `/stats` in the chat |
+
+`gemini-3.8-flash` is the cheaper choice for everyday work, and `gemini-3.1-pro-preview` is the larger model for harder tasks. All model names are on [flatkey.ai/models](https://flatkey.ai/models).
+
+## What it costs
+
+You pay for the tokens each step uses. Every step of a task is a call of its own. It carries the earlier steps, the instructions of the program, and the list of its tools, so even a short question sends several thousand tokens. The current prices are on [flatkey.ai/models](https://flatkey.ai/models). The real amounts are in **Usage Logs** in the [Flatkey Console](https://console.flatkey.ai/usage-logs/common).
+
+For side tasks, such as a web search, Gemini CLI uses smaller Gemini models. That's why other model names can appear in your Usage Logs.
+
+## Common errors and fixes
+
+| What you see | Likely cause | Fix |
+| - | - | - |
+| "API Error" and, in the same line, "Invalid token" | The key is mistyped, deleted, or has a space at the end | Copy the key again, repeat step 1, and restart `gemini` |
+| "API Error" and, in the same line, "Insufficient user quota" | Your balance is empty | [Top up](https://console.flatkey.ai/wallet) |
+| "API Error" and, in the same line, "API token quota is insufficient" | The key has reached its own credit limit | Raise the limit on the key in [API Keys](https://console.flatkey.ai/keys) |
+| "The model ... does not exist or you do not have access to it" | `GEMINI_MODEL` is missing or mistyped | Set it to `gemini-3.8-flash` and restart `gemini` |
+| "API Error" and, in the same line, "Invalid URL" | The address has `/v1` at the end | Set `GOOGLE_GEMINI_BASE_URL` to `https://router.flatkey.ai` |
+| "you must specify the GEMINI_API_KEY environment variable" | This terminal window doesn't know your key. A `.env` file in your project can hide the one in `~/.gemini`, and `gemini -p` skips it in a folder that you haven't trusted yet | Set the key in the same window or in your shell profile |
+| "Invalid auth method selected" or "Please set an Auth method" | You ran `gemini -p` before you started the chat for the first time | Start `gemini` once without `-p`, or save the lines for `~/.gemini/settings.json` from step 1 |
+| The browser opens a Google sign-in | Gemini CLI remembers your earlier Google account | Change the method in `~/.gemini/settings.json`, as described in step 1 |
+| "Rate limit reached. Cooling down..." or "This is taking a bit longer" | The model is busy, or you sent many requests at once | Gemini CLI tries again by itself. If it takes too long, choose another model |
+
+<Note>
+  Gemini CLI is an open-source project by Google, and Flatkey is not part of it. Install it only from the package `@google/gemini-cli` or from [Google's repository](https://github.com/google-gemini/gemini-cli).
+</Note>

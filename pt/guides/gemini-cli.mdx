@@ -1,0 +1,147 @@
+---
+title: "Use o Gemini CLI com uma chave do Flatkey"
+sidebarTitle: "Gemini CLI"
+description: "Conecte o Gemini CLI, o agente de programação de código aberto do Google, ao Flatkey com três configurações. Use o Gemini 3.8 Flash e crie imagens e vídeos. Você paga pelo que usa, sem plano mensal."
+---
+
+O [Gemini CLI](https://github.com/google-gemini/gemini-cli) é o agente de programação de código aberto do Google para o terminal. Ele escreve e edita código, executa comandos e pesquisa na web. Desde 18 de junho de 2026, ele não funciona mais com uma conta gratuita do Google nem com o Google AI Pro e o Ultra, mas ainda aceita uma chave de API. Com uma chave do Flatkey, você paga pelos tokens que usa.
+
+O Flatkey é uma plataforma de infraestrutura de IA, com uma só chave de API para modelos de imagem, vídeo e texto. Por isso, o agente também cria imagens com o Nano Banana 3 e o GPT Image, e vídeos com o Seedance, o Kling e o Wan.
+
+O Google diz que o Gemini CLI não foi ajustado para os modelos Gemini 4. Para usar esses modelos, escolha o [Antigravity CLI](/pt/guides/antigravity-cli), o agente mais novo do Google, com a mesma chave.
+
+<Card title="Criar uma chave do Flatkey" icon="key" href="https://console.flatkey.ai/sign-up?redirect=%2Fkeys&lng=pt&utm_source=docs&utm_medium=guide&utm_campaign=docs_geminicli_pt">
+  Contas novas ganham créditos extras no primeiro pagamento, até 31 de janeiro de 2027. O console mostra quanto você paga e quanto recebe.
+</Card>
+
+## O que você precisa
+
+- Gemini CLI. Instale com `npm install -g @google/gemini-cli`, que precisa do Node.js 20 ou mais novo. Este guia foi escrito para a versão 0.74.1, e `gemini --version` mostra a sua.
+- Uma conta Flatkey com saldo. Você pode pagar com Pix ou cartão.
+- Uma chave de API do Flatkey. As chaves começam com `sk-`.
+
+<Tip>
+  Crie uma chave separada para o Gemini CLI em [Chaves de API](https://console.flatkey.ai/keys) e dê a ela um limite de crédito próprio. O agente pode trabalhar sozinho em uma tarefa por muito tempo, e o limite segura isso.
+</Tip>
+
+## Passo 1: Defina a chave, o endereço e o modelo
+
+<CodeGroup>
+```bash macOS e Linux
+export GEMINI_API_KEY="sk-sua-chave-do-flatkey"
+export GOOGLE_GEMINI_BASE_URL="https://router.flatkey.ai"
+export GEMINI_MODEL="gemini-3.8-flash"
+```
+
+```powershell Windows PowerShell
+$env:GEMINI_API_KEY = "sk-sua-chave-do-flatkey"
+$env:GOOGLE_GEMINI_BASE_URL = "https://router.flatkey.ai"
+$env:GEMINI_MODEL = "gemini-3.8-flash"
+```
+</CodeGroup>
+
+O endereço não leva `/v1` no fim. A terceira linha define o modelo. Sem ela, o Gemini CLI pede um modelo que o Flatkey não tem, e aparece um erro.
+
+As três configurações valem até você fechar a janela do terminal. Para mantê-las, salve tudo no arquivo `~/.gemini/.env`:
+
+```text ~/.gemini/.env
+GEMINI_API_KEY=sk-sua-chave-do-flatkey
+GOOGLE_GEMINI_BASE_URL=https://router.flatkey.ai
+GEMINI_MODEL=gemini-3.8-flash
+```
+
+No Windows, `~` é a sua pasta de usuário, por exemplo `C:\Users\Ana`. O Gemini CLI lê só o primeiro arquivo `.env` que encontra. Se o seu projeto tem um `.env` próprio, adicione as três linhas com `export` ao perfil do seu shell, `~/.zshrc` ou `~/.bashrc`.
+
+### Se você já usou o Gemini CLI com uma conta do Google
+
+O Gemini CLI lembra esse acesso e tenta entrar de novo com ele. Troque o método em `~/.gemini/settings.json` e mantenha as outras linhas do arquivo:
+
+```json ~/.gemini/settings.json
+{
+  "security": {
+    "auth": {
+      "selectedType": "gemini-api-key"
+    }
+  }
+}
+```
+
+## Passo 2: Inicie o agente
+
+Entre em uma pasta vazia e rode:
+
+```bash
+gemini
+```
+
+Na primeira vez, ele pergunta três coisas:
+
+1. **Do you trust the files in this folder?**: escolha **Trust folder**.
+2. **How would you like to authenticate for this project?**: **Use Gemini API Key** já está selecionado. Aperte Enter.
+3. O campo da chave já está preenchido. Aperte Enter.
+
+O nome do modelo fica no canto inferior direito. Dê ao agente uma tarefa pequena:
+
+```text
+Crie um arquivo hello.txt com uma saudação.
+```
+
+O Gemini CLI mostra a mudança e pergunta antes de salvar o arquivo. Permita. Se o arquivo aparecer, está tudo conectado. As chamadas também aparecem no console do Flatkey, em **Registros de uso**.
+
+Para fazer uma pergunta só, sem abrir a conversa, rode `gemini -p "O que este projeto faz?"` em uma pasta em que você confia.
+
+## Crie imagens e vídeos
+
+O servidor MCP do Flatkey dá ao agente ferramentas para imagens e vídeos. Adicione o servidor uma vez:
+
+```bash
+gemini mcp add --transport http --scope user flatkey https://console.flatkey.ai/mcp
+```
+
+Depois inicie o `gemini`, digite `/mcp auth flatkey` e responda **Yes**. O navegador abre o Flatkey. Entre na sua conta e clique em **Permitir**. Agora é só pedir, por exemplo:
+
+```text
+Crie uma foto de produto em 16:9 de uma garrafa de água preta fosca sobre uma pedra molhada com o Nano Banana 3.
+```
+
+```text
+Transforme essa foto em um vídeo de 5 segundos com o Seedance 2.5.
+```
+
+O agente responde com links. Eles são temporários, então salve o que quiser guardar. Você paga por cada imagem e por cada vídeo. Para testar a conexão sem gastar nada, peça: "Mostre o meu saldo no Flatkey."
+
+O Flatkey cria uma chave separada para essa conexão. Ela fica em [Chaves de API](https://console.flatkey.ai/keys), onde você pode definir um limite ou excluir a chave. O [guia do servidor MCP](/pt/guides/flatkey-mcp) explica melhor as ferramentas.
+
+## Troque o modelo
+
+| Você quer | Faça assim |
+| - | - |
+| Usar outro modelo em uma sessão | Inicie com `gemini -m gemini-3.1-pro-preview` |
+| Usar outro modelo sempre | Mude `GEMINI_MODEL` |
+| Ver o modelo e os tokens usados | Digite `/stats` na conversa |
+
+O `gemini-3.8-flash` é a opção mais barata para o dia a dia, e o `gemini-3.1-pro-preview` é o modelo maior, para tarefas mais difíceis. Todos os nomes de modelos estão em [flatkey.ai/pt/models](https://flatkey.ai/pt/models).
+
+## Quanto custa
+
+Você paga pelos tokens que cada etapa usa. Cada etapa de uma tarefa é uma chamada. Ela leva junto as etapas anteriores, as instruções do programa e a lista de ferramentas, então até uma pergunta curta envia vários milhares de tokens. Os preços atuais estão em [flatkey.ai/pt/models](https://flatkey.ai/pt/models). Os valores reais estão em **Registros de uso** no [Console do Flatkey](https://console.flatkey.ai/usage-logs/common).
+
+Para tarefas auxiliares, como uma pesquisa na web, o Gemini CLI usa modelos Gemini menores. Por isso, outros nomes de modelos podem aparecer nos seus registros de uso.
+
+## Erros comuns e soluções
+
+| O que aparece | Causa provável | O que fazer |
+| - | - | - |
+| "API Error" e, na mesma linha, "Token inválido" ou "Invalid token" | A chave foi digitada errada, foi excluída ou tem um espaço no fim | Copie a chave de novo, repita o passo 1 e reinicie o `gemini` |
+| "API Error" e, na mesma linha, "Cota de usuário insuficiente" ou "Insufficient user quota" | O saldo acabou | [Recarregue](https://console.flatkey.ai/wallet) |
+| "API Error" e, na mesma linha, "A cota do API Token é insuficiente" ou "API token quota is insufficient" | A chave chegou ao próprio limite de crédito | Aumente o limite da chave em [Chaves de API](https://console.flatkey.ai/keys) |
+| "O modelo ... não existe ou você não tem acesso a ele", ou o mesmo em inglês | `GEMINI_MODEL` está faltando ou tem um erro de digitação | Use `gemini-3.8-flash` e reinicie o `gemini` |
+| "API Error" e, na mesma linha, "Invalid URL" | O endereço tem `/v1` no fim | Use `https://router.flatkey.ai` em `GOOGLE_GEMINI_BASE_URL` |
+| "you must specify the GEMINI_API_KEY environment variable" | Esta janela do terminal não conhece a sua chave. Um arquivo `.env` do seu projeto pode esconder o de `~/.gemini`, e o `gemini -p` não lê esse arquivo em uma pasta em que você ainda não confiou | Defina a chave na mesma janela ou no perfil do seu shell |
+| "Invalid auth method selected" ou "Please set an Auth method" | Você usou o `gemini -p` antes de abrir a conversa pela primeira vez | Inicie o `gemini` uma vez sem `-p` ou salve em `~/.gemini/settings.json` as linhas do passo 1 |
+| O navegador abre a página de acesso do Google | O Gemini CLI lembra a sua conta do Google | Troque o método em `~/.gemini/settings.json`, como no passo 1 |
+| "Rate limit reached. Cooling down..." ou "This is taking a bit longer" | O modelo está ocupado, ou você enviou muitos pedidos de uma vez | O Gemini CLI tenta de novo sozinho. Se demorar demais, escolha outro modelo |
+
+<Note>
+  O Gemini CLI é um projeto de código aberto do Google, e o Flatkey não faz parte dele. Instale só pelo pacote `@google/gemini-cli` ou pelo [repositório do Google](https://github.com/google-gemini/gemini-cli).
+</Note>

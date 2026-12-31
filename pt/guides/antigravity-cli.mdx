@@ -1,0 +1,155 @@
+---
+title: "Use o Antigravity CLI com uma chave do Flatkey"
+sidebarTitle: "Antigravity CLI"
+description: "Conecte o Antigravity CLI, o agente de programação do Google para o terminal, ao Flatkey. Use o Gemini 4 Hydrogen e crie imagens e vídeos. Você paga pelo que usa, sem plano mensal."
+---
+
+O [Antigravity CLI](https://antigravity.google/docs/overview/?tab=cli) é o agente de programação do Google para o terminal. Ele escreve e edita código, executa comandos e pesquisa na web. Com uma chave do Flatkey, ele usa modelos Gemini que você paga por token, então não precisa de um plano do Google.
+
+O Flatkey é uma plataforma de infraestrutura de IA, com uma só chave de API para modelos de imagem, vídeo e texto. Por isso, o agente também cria imagens com o Nano Banana 3 e o GPT Image, e vídeos com o Seedance, o Kling e o Wan.
+
+Você ainda usa o Gemini CLI? Ele tem [um guia próprio](/pt/guides/gemini-cli).
+
+<Card title="Criar uma chave do Flatkey" icon="key" href="https://console.flatkey.ai/sign-up?redirect=%2Fkeys&lng=pt&utm_source=docs&utm_medium=guide&utm_campaign=docs_antigravity_pt">
+  Contas novas ganham créditos extras no primeiro pagamento, até 31 de janeiro de 2027. O console mostra quanto você paga e quanto recebe.
+</Card>
+
+## O que você precisa
+
+- Antigravity CLI, instalado pela [página do Google](https://antigravity.google/docs/getting-started?tab=cli#download-and-install). Este guia foi escrito para a versão 1.6.7, e `agy --version` mostra a sua.
+- Uma conta Flatkey com saldo. Você pode pagar com Pix ou cartão.
+- Uma chave de API do Flatkey. As chaves começam com `sk-`.
+
+<Tip>
+  Crie uma chave separada para o Antigravity CLI em [Chaves de API](https://console.flatkey.ai/keys) e dê a ela um limite de crédito próprio. O agente pode trabalhar sozinho em uma tarefa por muito tempo, e o limite segura isso.
+</Tip>
+
+## Passo 1: Troque a conta do Google por uma chave
+
+O Antigravity CLI entra com uma conta do Google até que o arquivo de configurações diga outra coisa. Abra `~/.gemini/antigravity-cli/settings.json` em um editor de texto, ou crie o arquivo, e coloque estas duas linhas:
+
+```json ~/.gemini/antigravity-cli/settings.json
+{
+  "modelProvider": "gemini",
+  "model": "Gemini 4 Hydrogen (Medium)"
+}
+```
+
+Se o arquivo já tem outras linhas, mantenha todas. No Windows, `~` é a sua pasta de usuário, por exemplo `C:\Users\Ana`.
+
+A segunda linha define o modelo. Sem ela, o agente começa com o Gemini 4 Neon em esforço alto, que custa mais.
+
+## Passo 2: Coloque a sua chave e o endereço do Flatkey
+
+<CodeGroup>
+```bash macOS e Linux
+export GEMINI_API_KEY="sk-sua-chave-do-flatkey"
+export GOOGLE_GEMINI_BASE_URL="https://router.flatkey.ai"
+```
+
+```powershell Windows PowerShell
+$env:GEMINI_API_KEY = "sk-sua-chave-do-flatkey"
+$env:GOOGLE_GEMINI_BASE_URL = "https://router.flatkey.ai"
+```
+</CodeGroup>
+
+O endereço não leva `/v1` no fim. As duas configurações valem até você fechar a janela do terminal. Para mantê-las no macOS e no Linux, adicione as duas linhas ao perfil do seu shell, `~/.zshrc` ou `~/.bashrc`. No Windows, procure por **Editar as variáveis de ambiente para sua conta** no menu Iniciar e adicione as duas lá.
+
+<Note>
+  O Gemini CLI e o SDK Gen AI do Google leem as mesmas duas variáveis e, por isso, também passam a usar o Flatkey. Se você usa um deles com uma chave do Google, defina as variáveis só na janela em que inicia o `agy`.
+</Note>
+
+## Passo 3: Inicie o agente
+
+Entre em uma pasta vazia e rode:
+
+```bash
+agy
+```
+
+Na primeira vez, aparecem três telas:
+
+1. **Choose your color scheme**: escolha uma opção e vá em **Next**.
+2. **Terms of Service & Data Use**: a caixa permite que o Google colete e use o que você faz no programa. Ela vem desmarcada, e um Enter marcaria a caixa. Se você não quer isso, vá até **Done** com a seta para baixo e a seta para a direita e aperte Enter.
+3. **Do you trust the contents of this project?**: escolha **Yes, I trust this folder**.
+
+O cabeçalho agora mostra **Gemini API key** e **Gemini 4 Hydrogen (Medium)**. Dê ao agente uma tarefa pequena:
+
+```text
+Crie um arquivo hello.txt com uma saudação.
+```
+
+Ele pergunta antes de criar o arquivo. Escolha **Yes, allow creation**. Se o arquivo aparecer, está tudo conectado. As chamadas também aparecem no console do Flatkey, em **Registros de uso**.
+
+Para fazer uma pergunta só, sem abrir a conversa, rode `agy -p "O que este projeto faz?"`. Nesse modo, o agente não consegue pedir a sua permissão, então ele não cria nem altera arquivos. Para isso, use a conversa.
+
+## Crie imagens e vídeos
+
+O servidor MCP do Flatkey dá ao agente ferramentas para imagens e vídeos. Adicione o servidor uma vez:
+
+```bash
+agy mcp add flatkey https://console.flatkey.ai/mcp
+```
+
+Depois conecte o servidor à sua conta:
+
+1. Inicie o `agy` e digite `/mcp`.
+2. Escolha `flatkey`, que aparece com **Auth Needed**, e aperte Enter.
+3. Vá até **Authenticate** com a seta para a direita e aperte Enter.
+4. Entre na sua conta do Flatkey no navegador e clique em **Permitir**.
+5. Copie o código da página que aparece em seguida e cole no terminal.
+
+Agora é só pedir, por exemplo:
+
+```text
+Crie uma foto de produto em 16:9 de uma garrafa de água preta fosca sobre uma pedra molhada com o Nano Banana 3.
+```
+
+```text
+Transforme essa foto em um vídeo de 5 segundos com o Seedance 2.5.
+```
+
+O agente responde com links. Eles são temporários, então salve o que quiser guardar. Você paga por cada imagem e por cada vídeo. Para testar a conexão sem gastar nada, peça: "Mostre o meu saldo no Flatkey."
+
+O Flatkey cria uma chave separada para essa conexão, com o nome `antigravity.google (MCP)`. Ela fica em [Chaves de API](https://console.flatkey.ai/keys), onde você pode definir um limite ou excluir a chave. O [guia do servidor MCP](/pt/guides/flatkey-mcp) explica melhor as ferramentas.
+
+## Troque o modelo
+
+| Você quer | Digite na conversa |
+| - | - |
+| Usar outro modelo | `/model gemini-4-argon` ou `/model gemini-3.8-flash` |
+| Ver todos os modelos e definir o esforço | `/model` |
+
+O Antigravity CLI oferece o Gemini 4 Hydrogen, Neon, Carbon e Argon, o Gemini 3.8, 3.7 e 3.6 Flash e o Gemini 3.1 Pro. O Flatkey tem todos eles. O agente lembra a sua escolha. Com um esforço maior, o modelo pensa por mais tempo e usa mais tokens.
+
+Ele não aceita modelos de outras empresas. Para DeepSeek, Kimi ou GLM, use o [OpenCode](/pt/guides/opencode), o [goose](/pt/guides/goose) ou o [Claude Code](/pt/guides/claude-code) com a mesma chave do Flatkey.
+
+## Quanto custa
+
+Você paga pelos tokens que cada etapa usa. Cada etapa de uma tarefa é uma chamada. Ela leva junto as etapas anteriores, as instruções do programa e a lista de ferramentas, então até uma pergunta curta envia vários milhares de tokens. Os preços atuais estão em [flatkey.ai/pt/models](https://flatkey.ai/pt/models). Os valores reais estão em **Registros de uso** no [Console do Flatkey](https://console.flatkey.ai/usage-logs/common).
+
+Para os títulos das conversas e as pesquisas na web, o programa usa o Gemini 3.1 Flash-Lite. Por isso, esse modelo também pode aparecer nos seus registros de uso.
+
+## O que ainda exige uma conta do Google
+
+Os modelos Claude no Antigravity, o Orchestrator, a voz e as conversas na nuvem fazem parte dos planos do Google e [não funcionam com uma chave de API](https://antigravity.google/docs/gemini-api/).
+
+Este guia vale só para o programa de terminal. O aplicativo do Antigravity para computador também tem um campo para uma chave de API, mas espera uma chave do Google. As extensões para editores de código não aceitam chave de API.
+
+Para voltar à sua conta do Google, apague a linha `modelProvider` do arquivo de configurações e inicie o `agy` de novo.
+
+## Erros comuns e soluções
+
+| O que aparece | Causa provável | O que fazer |
+| - | - | - |
+| "Error 401" e, na mesma linha, "Token inválido" ou "Invalid token" | A chave foi digitada errada, foi excluída ou tem um espaço no fim | Copie a chave de novo, repita o passo 2 e reinicie o `agy` |
+| "Error 402" e, na mesma linha, "Cota de usuário insuficiente" ou "Insufficient user quota" | O saldo acabou | [Recarregue](https://console.flatkey.ai/wallet) |
+| "Error 403" e, na mesma linha, "A cota do API Token é insuficiente" ou "API token quota is insufficient" | A chave chegou ao próprio limite de crédito | Aumente o limite da chave em [Chaves de API](https://console.flatkey.ai/keys) |
+| "Error 404" e, na mesma linha, "Invalid URL" | O endereço tem `/v1` no fim | Use `https://router.flatkey.ai` em `GOOGLE_GEMINI_BASE_URL` |
+| "the GEMINI_API_KEY environment variable is not set" | Esta janela do terminal não conhece a sua chave | Repita o passo 2 na mesma janela |
+| Um pedido para entrar com o Google, ou "authentication required" | O programa não encontra `"modelProvider": "gemini"` | Confira a pasta e o nome do arquivo do passo 1 |
+| "Model unavailable (attempt 2/9), retrying in 5s..." | O modelo está ocupado, ou você enviou muitos pedidos de uma vez | O programa tenta de novo sozinho. Aperte Esc para parar ou escolha outro modelo |
+
+<Note>
+  O Antigravity CLI é um programa do Google, e o Flatkey não faz parte dele. Instale só pelo site oficial do Google, [antigravity.google](https://antigravity.google).
+</Note>
